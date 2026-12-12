@@ -110,3 +110,12 @@
 - [x] Documenter les pilotes disponibles et les sponsors recommandés sans simuler de connexion.
 - [x] Vérifier les interactions et les affichages ordinateur/mobile.
 - [ ] Raccorder de nouveaux réseaux Cake, TUNE ou Affise : nécessite un sponsor choisi, son compte autorisé et ses identifiants.
+
+# Espaces pilotes & connexions sponsors
+- [x] Ajouter les pilotes TUNE/Affise avec contrats API bornés et tests.
+- [x] Créer un espace et une connexion par pilote, plusieurs comptes et offres filtrées.
+- [x] Ajouter les revenus disponibles (Cake et TUNE) et les liens des campagnes avec macros.
+- [x] Vérifier les pages, les protections d’activation et les tests.
+- [ ] Vérifier les synchronisations TUNE/Affise réelles : attend les comptes, adresses réseau et clés de l’utilisateur.
+
+- [ ] Reporting quotidien Affise/Everflow : nécessite validation des montants affiliés et du contrat de réponse avec le compte réel ; journal financier et liens disponibles.

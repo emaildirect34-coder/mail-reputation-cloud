@@ -36,3 +36,7 @@
 - Creative ZIP images are stored privately and served as public marketing imagery only when referenced by an offer HTML; reject non-raster MIME signatures, arbitrary paths, and archives with missing images.
 
 - Keep the sponsor catalog and revenue pages in the dashboard theme with account-scoped URL filters and a local wrapping table; why: driver badges and compact offer models must not alter shared tables or delivery rules.
+
+- Driver workspaces reuse shared catalog/revenue components under templates and finance leaf paths; why: existing worker task gates remain intact and account data never crosses drivers.
+- TUNE/Affise adapters use bounded HTTPS affiliate calls and per-account credentials; auto activation applies only to new verified, email-approved offers with creative and tracking, while user pauses survive refresh.
+- Sponsor campaign tracking views leave recipient email and independent click IDs unresolved until verified public clicks; why: previews must not expose recipients or invent attribution.

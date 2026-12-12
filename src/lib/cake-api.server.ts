@@ -72,7 +72,7 @@ async function request(
   for (const [k, v] of Object.entries(args)) url.searchParams.set(k, v);
   return new TextDecoder().decode(await boundedCakeFetch(url));
 }
-export async function syncCakeCreatives(id: string) {
+export async function syncCakeCreatives(id: string, newOfferIds: string[] = []) {
   const connection = await cakeConnection(id),
     today = new Date().toISOString().slice(0, 10);
   const summary = parseCakeSummary(
@@ -152,11 +152,25 @@ export async function syncCakeCreatives(id: string) {
         },
       );
     }
-    // A network campaign being active does not authorize the dashboard to start sending.
+    const { offerCanActivate, importedOfferStatus } = await import("./sponsor-drivers");
+    const canActivate = offerCanActivate("cake", {
+      cake_campaign_id: campaign.campaign_id,
+      email_allowed: emailAllowed,
+      html,
+      tracking_url: tracking,
+    });
+    // Auto activation is opt-in per account and never changes a user-paused existing offer.
+
     const saved = await db
       .from("sponsor_offers")
       .update({
         cake_campaign_id: campaign.campaign_id,
+        network_approved: /^active$/i.test(campaign.status_name),
+        ...(connection.account.auto_activate_imports &&
+        canActivate &&
+        newOfferIds.includes(offer.data.id)
+          ? { status: importedOfferStatus(canActivate, true) }
+          : {}),
         approved_subjects: campaign.subject_lines,
         approved_from_lines: campaign.from_lines,
         email_allowed: emailAllowed,

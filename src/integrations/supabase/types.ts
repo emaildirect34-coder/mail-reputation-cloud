@@ -2326,6 +2326,7 @@ export type Database = {
       sponsor_accounts: {
         Row: {
           affiliate_number: string
+          auto_activate_imports: boolean
           campaign_api_url: string
           created_at: string
           created_by: string
@@ -2337,6 +2338,7 @@ export type Database = {
           link_template: string
           login_url: string
           name: string
+          network_id: string
           provider: string
           reporting_api_url: string
           status: string
@@ -2345,6 +2347,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           affiliate_number?: string
+          auto_activate_imports?: boolean
           campaign_api_url?: string
           created_at?: string
           created_by: string
@@ -2356,6 +2359,7 @@ export type Database = {
           link_template?: string
           login_url?: string
           name: string
+          network_id?: string
           provider?: string
           reporting_api_url?: string
           status?: string
@@ -2363,6 +2367,7 @@ export type Database = {
         }
         Update: {
           affiliate_number?: string
+          auto_activate_imports?: boolean
           campaign_api_url?: string
           created_at?: string
           created_by?: string
@@ -2374,6 +2379,7 @@ export type Database = {
           link_template?: string
           login_url?: string
           name?: string
+          network_id?: string
           provider?: string
           reporting_api_url?: string
           status?: string
@@ -2592,6 +2598,7 @@ export type Database = {
           model: string
           monthly_cap: number | null
           name: string
+          network_approved: boolean
           payout: number
           rules: string
           status: string
@@ -2620,6 +2627,7 @@ export type Database = {
           model?: string
           monthly_cap?: number | null
           name: string
+          network_approved?: boolean
           payout?: number
           rules?: string
           status?: string
@@ -2647,6 +2655,7 @@ export type Database = {
           model?: string
           monthly_cap?: number | null
           name?: string
+          network_approved?: boolean
           payout?: number
           rules?: string
           status?: string

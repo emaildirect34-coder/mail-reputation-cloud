@@ -58,6 +58,7 @@ import { Route as DashboardCampaignsListRouteImport } from './routes/dashboard.c
 import { Route as DashboardCampaignsNewRouteImport } from './routes/dashboard.campaigns_.new'
 import { Route as DashboardFinanceSponsorsRouteImport } from './routes/dashboard.finance_.sponsors'
 import { Route as DashboardLogsSmtpRouteImport } from './routes/dashboard.logs_.smtp'
+import { Route as DashboardTemplatesDriverRouteImport } from './routes/dashboard.templates_.$driver'
 import { Route as ApiPublicAgentCampaignControlRouteImport } from './routes/api/public/agent/campaign-control'
 import { Route as ApiPublicAgentConfigRouteImport } from './routes/api/public/agent/config'
 import { Route as ApiPublicAgentDanePublicationRouteImport } from './routes/api/public/agent/dane-publication'
@@ -74,6 +75,8 @@ import { Route as ApiPublicJobsWebhookRetriesRouteImport } from './routes/api/pu
 import { Route as ApiPublicPostbackTokenRouteImport } from './routes/api/public/postback/$token'
 import { Route as ApiPublicTTokenRouteImport } from './routes/api/public/t/$token'
 import { Route as ApiPublicUnsubTokenRouteImport } from './routes/api/public/unsub/$token'
+import { Route as DashboardFinanceSponsorsDriverRouteImport } from './routes/dashboard.finance_.sponsors_.$driver'
+import { Route as DashboardTemplatesDriverConnectRouteImport } from './routes/dashboard.templates_.$driver_.connect'
 import { Route as ApiPublicCreativeOfferFileRouteImport } from './routes/api/public/creative/$offer/$file'
 
 const IndexRoute = IndexRouteImport.update({
@@ -324,6 +327,12 @@ const DashboardLogsSmtpRoute = DashboardLogsSmtpRouteImport.update({
   path: '/logs/smtp',
   getParentRoute: () => DashboardRoute,
 } as any)
+const DashboardTemplatesDriverRoute =
+  DashboardTemplatesDriverRouteImport.update({
+    id: '/templates_/$driver',
+    path: '/templates/$driver',
+    getParentRoute: () => DashboardRoute,
+  } as any)
 const ApiPublicAgentCampaignControlRoute =
   ApiPublicAgentCampaignControlRouteImport.update({
     id: '/api/public/agent/campaign-control',
@@ -411,6 +420,18 @@ const ApiPublicUnsubTokenRoute = ApiPublicUnsubTokenRouteImport.update({
   path: '/api/public/unsub/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DashboardFinanceSponsorsDriverRoute =
+  DashboardFinanceSponsorsDriverRouteImport.update({
+    id: '/finance_/sponsors_/$driver',
+    path: '/finance/sponsors/$driver',
+    getParentRoute: () => DashboardRoute,
+  } as any)
+const DashboardTemplatesDriverConnectRoute =
+  DashboardTemplatesDriverConnectRouteImport.update({
+    id: '/templates_/$driver_/connect',
+    path: '/templates/$driver/connect',
+    getParentRoute: () => DashboardRoute,
+  } as any)
 const ApiPublicCreativeOfferFileRoute =
   ApiPublicCreativeOfferFileRouteImport.update({
     id: '/api/public/creative/$offer/$file',
@@ -468,6 +489,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/campaigns/new': typeof DashboardCampaignsNewRoute
   '/dashboard/finance/sponsors': typeof DashboardFinanceSponsorsRoute
   '/dashboard/logs/smtp': typeof DashboardLogsSmtpRoute
+  '/dashboard/templates/$driver': typeof DashboardTemplatesDriverRoute
   '/api/public/agent/campaign-control': typeof ApiPublicAgentCampaignControlRoute
   '/api/public/agent/config': typeof ApiPublicAgentConfigRoute
   '/api/public/agent/dane-publication': typeof ApiPublicAgentDanePublicationRoute
@@ -484,6 +506,8 @@ export interface FileRoutesByFullPath {
   '/api/public/postback/$token': typeof ApiPublicPostbackTokenRoute
   '/api/public/t/$token': typeof ApiPublicTTokenRoute
   '/api/public/unsub/$token': typeof ApiPublicUnsubTokenRoute
+  '/dashboard/finance/sponsors/$driver': typeof DashboardFinanceSponsorsDriverRoute
+  '/dashboard/templates/$driver/connect': typeof DashboardTemplatesDriverConnectRoute
   '/api/public/creative/$offer/$file': typeof ApiPublicCreativeOfferFileRoute
 }
 export interface FileRoutesByTo {
@@ -535,6 +559,7 @@ export interface FileRoutesByTo {
   '/dashboard/campaigns/new': typeof DashboardCampaignsNewRoute
   '/dashboard/finance/sponsors': typeof DashboardFinanceSponsorsRoute
   '/dashboard/logs/smtp': typeof DashboardLogsSmtpRoute
+  '/dashboard/templates/$driver': typeof DashboardTemplatesDriverRoute
   '/api/public/agent/campaign-control': typeof ApiPublicAgentCampaignControlRoute
   '/api/public/agent/config': typeof ApiPublicAgentConfigRoute
   '/api/public/agent/dane-publication': typeof ApiPublicAgentDanePublicationRoute
@@ -551,6 +576,8 @@ export interface FileRoutesByTo {
   '/api/public/postback/$token': typeof ApiPublicPostbackTokenRoute
   '/api/public/t/$token': typeof ApiPublicTTokenRoute
   '/api/public/unsub/$token': typeof ApiPublicUnsubTokenRoute
+  '/dashboard/finance/sponsors/$driver': typeof DashboardFinanceSponsorsDriverRoute
+  '/dashboard/templates/$driver/connect': typeof DashboardTemplatesDriverConnectRoute
   '/api/public/creative/$offer/$file': typeof ApiPublicCreativeOfferFileRoute
 }
 export interface FileRoutesById {
@@ -604,6 +631,7 @@ export interface FileRoutesById {
   '/dashboard/campaigns_/new': typeof DashboardCampaignsNewRoute
   '/dashboard/finance_/sponsors': typeof DashboardFinanceSponsorsRoute
   '/dashboard/logs_/smtp': typeof DashboardLogsSmtpRoute
+  '/dashboard/templates_/$driver': typeof DashboardTemplatesDriverRoute
   '/api/public/agent/campaign-control': typeof ApiPublicAgentCampaignControlRoute
   '/api/public/agent/config': typeof ApiPublicAgentConfigRoute
   '/api/public/agent/dane-publication': typeof ApiPublicAgentDanePublicationRoute
@@ -620,6 +648,8 @@ export interface FileRoutesById {
   '/api/public/postback/$token': typeof ApiPublicPostbackTokenRoute
   '/api/public/t/$token': typeof ApiPublicTTokenRoute
   '/api/public/unsub/$token': typeof ApiPublicUnsubTokenRoute
+  '/dashboard/finance_/sponsors_/$driver': typeof DashboardFinanceSponsorsDriverRoute
+  '/dashboard/templates_/$driver_/connect': typeof DashboardTemplatesDriverConnectRoute
   '/api/public/creative/$offer/$file': typeof ApiPublicCreativeOfferFileRoute
 }
 export interface FileRouteTypes {
@@ -674,6 +704,7 @@ export interface FileRouteTypes {
     | '/dashboard/campaigns/new'
     | '/dashboard/finance/sponsors'
     | '/dashboard/logs/smtp'
+    | '/dashboard/templates/$driver'
     | '/api/public/agent/campaign-control'
     | '/api/public/agent/config'
     | '/api/public/agent/dane-publication'
@@ -690,6 +721,8 @@ export interface FileRouteTypes {
     | '/api/public/postback/$token'
     | '/api/public/t/$token'
     | '/api/public/unsub/$token'
+    | '/dashboard/finance/sponsors/$driver'
+    | '/dashboard/templates/$driver/connect'
     | '/api/public/creative/$offer/$file'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -741,6 +774,7 @@ export interface FileRouteTypes {
     | '/dashboard/campaigns/new'
     | '/dashboard/finance/sponsors'
     | '/dashboard/logs/smtp'
+    | '/dashboard/templates/$driver'
     | '/api/public/agent/campaign-control'
     | '/api/public/agent/config'
     | '/api/public/agent/dane-publication'
@@ -757,6 +791,8 @@ export interface FileRouteTypes {
     | '/api/public/postback/$token'
     | '/api/public/t/$token'
     | '/api/public/unsub/$token'
+    | '/dashboard/finance/sponsors/$driver'
+    | '/dashboard/templates/$driver/connect'
     | '/api/public/creative/$offer/$file'
   id:
     | '__root__'
@@ -809,6 +845,7 @@ export interface FileRouteTypes {
     | '/dashboard/campaigns_/new'
     | '/dashboard/finance_/sponsors'
     | '/dashboard/logs_/smtp'
+    | '/dashboard/templates_/$driver'
     | '/api/public/agent/campaign-control'
     | '/api/public/agent/config'
     | '/api/public/agent/dane-publication'
@@ -825,6 +862,8 @@ export interface FileRouteTypes {
     | '/api/public/postback/$token'
     | '/api/public/t/$token'
     | '/api/public/unsub/$token'
+    | '/dashboard/finance_/sponsors_/$driver'
+    | '/dashboard/templates_/$driver_/connect'
     | '/api/public/creative/$offer/$file'
   fileRoutesById: FileRoutesById
 }
@@ -1202,6 +1241,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardLogsSmtpRouteImport
       parentRoute: typeof DashboardRoute
     }
+    '/dashboard/templates_/$driver': {
+      id: '/dashboard/templates_/$driver'
+      path: '/templates/$driver'
+      fullPath: '/dashboard/templates/$driver'
+      preLoaderRoute: typeof DashboardTemplatesDriverRouteImport
+      parentRoute: typeof DashboardRoute
+    }
     '/api/public/agent/campaign-control': {
       id: '/api/public/agent/campaign-control'
       path: '/api/public/agent/campaign-control'
@@ -1314,6 +1360,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicUnsubTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dashboard/finance_/sponsors_/$driver': {
+      id: '/dashboard/finance_/sponsors_/$driver'
+      path: '/finance/sponsors/$driver'
+      fullPath: '/dashboard/finance/sponsors/$driver'
+      preLoaderRoute: typeof DashboardFinanceSponsorsDriverRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/templates_/$driver_/connect': {
+      id: '/dashboard/templates_/$driver_/connect'
+      path: '/templates/$driver/connect'
+      fullPath: '/dashboard/templates/$driver/connect'
+      preLoaderRoute: typeof DashboardTemplatesDriverConnectRouteImport
+      parentRoute: typeof DashboardRoute
+    }
     '/api/public/creative/$offer/$file': {
       id: '/api/public/creative/$offer/$file'
       path: '/api/public/creative/$offer/$file'
@@ -1365,6 +1425,9 @@ interface DashboardRouteChildren {
   DashboardCampaignsNewRoute: typeof DashboardCampaignsNewRoute
   DashboardFinanceSponsorsRoute: typeof DashboardFinanceSponsorsRoute
   DashboardLogsSmtpRoute: typeof DashboardLogsSmtpRoute
+  DashboardTemplatesDriverRoute: typeof DashboardTemplatesDriverRoute
+  DashboardFinanceSponsorsDriverRoute: typeof DashboardFinanceSponsorsDriverRoute
+  DashboardTemplatesDriverConnectRoute: typeof DashboardTemplatesDriverConnectRoute
 }
 
 const DashboardRouteChildren: DashboardRouteChildren = {
@@ -1408,6 +1471,9 @@ const DashboardRouteChildren: DashboardRouteChildren = {
   DashboardCampaignsNewRoute: DashboardCampaignsNewRoute,
   DashboardFinanceSponsorsRoute: DashboardFinanceSponsorsRoute,
   DashboardLogsSmtpRoute: DashboardLogsSmtpRoute,
+  DashboardTemplatesDriverRoute: DashboardTemplatesDriverRoute,
+  DashboardFinanceSponsorsDriverRoute: DashboardFinanceSponsorsDriverRoute,
+  DashboardTemplatesDriverConnectRoute: DashboardTemplatesDriverConnectRoute,
 }
 
 const DashboardRouteWithChildren = DashboardRoute._addFileChildren(

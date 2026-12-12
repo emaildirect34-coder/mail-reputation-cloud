@@ -16,6 +16,8 @@ const empty = {
   provider: "manual",
   currency: "EUR",
   affiliateNumber: "",
+  networkId: "",
+  autoActivateImports: false,
   campaignApiUrl: "",
   reportingApiUrl: "",
   loginUrl: "",
@@ -29,8 +31,10 @@ const cls = "h-9 w-full min-w-0 rounded-md border border-input bg-background px-
 export function SponsorAccountEditor({
   account,
   onClose,
+  initialProvider = "manual",
 }: {
   account: Account | null;
+  initialProvider?: string;
   onClose: () => void;
 }) {
   const [draft, setDraft] = useState(empty);
@@ -42,6 +46,8 @@ export function SponsorAccountEditor({
             provider: account.provider,
             currency: account.currency,
             affiliateNumber: account.affiliate_number,
+            networkId: account.network_id,
+            autoActivateImports: account.auto_activate_imports,
             campaignApiUrl: account.campaign_api_url,
             reportingApiUrl: account.reporting_api_url,
             loginUrl: account.login_url,
@@ -51,9 +57,9 @@ export function SponsorAccountEditor({
             status: account.status,
             apiKey: "",
           }
-        : empty,
+        : { ...empty, provider: initialProvider },
     );
-  }, [account]);
+  }, [account, initialProvider]);
   const save = useServerFn(saveSponsorAccount),
     cache = useQueryClient();
   const mutation = useMutation({
@@ -70,7 +76,11 @@ export function SponsorAccountEditor({
     onError: () =>
       toast.error("Enregistrement impossible : vérifiez les paramètres et vos droits."),
   });
-  const field = (key: keyof typeof empty, label: string, type = "text") => (
+  const field = (
+    key: Exclude<keyof typeof empty, "autoActivateImports">,
+    label: string,
+    type = "text",
+  ) => (
     <label className="grid gap-1 text-sm">
       {label}
       <Input
@@ -128,6 +138,16 @@ export function SponsorAccountEditor({
               >
                 Everflow
               </Button>
+              {["tune", "affise"].map((provider) => (
+                <Button
+                  key={provider}
+                  type="button"
+                  variant="outline"
+                  onClick={() => setDraft({ ...empty, provider })}
+                >
+                  {provider === "tune" ? "TUNE" : "Affise"}
+                </Button>
+              ))}
               <Button type="button" variant="outline" onClick={() => setDraft(empty)}>
                 Import manuel
               </Button>
@@ -141,7 +161,9 @@ export function SponsorAccountEditor({
         )}
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {field("name", "Nom du sponsor")}
-          {field("affiliateNumber", "Numéro affilié")}
+          {draft.provider === "tune"
+            ? field("networkId", "Identifiant réseau TUNE")
+            : field("affiliateNumber", "Numéro affilié")}
           <label className="grid gap-1 text-sm">
             Pilote API
             <select
@@ -153,6 +175,8 @@ export function SponsorAccountEditor({
               <option value="manual">Manuel / import</option>
               <option value="everflow">Everflow</option>
               <option value="cake">Cake · hôte cx3 vérifié</option>
+              <option value="tune">TUNE</option>
+              <option value="affise">Affise</option>
             </select>
           </label>
           <label className="grid gap-1 text-sm">
@@ -172,8 +196,8 @@ export function SponsorAccountEditor({
         <fieldset className="rounded-lg border border-border p-4">
           <legend className="px-2 font-medium">Paramètres API</legend>
           <div className="grid gap-3 sm:grid-cols-2">
-            {field("campaignApiUrl", "Adresse API campagnes", "url")}
-            {field("reportingApiUrl", "Adresse API reporting", "url")}
+            {draft.provider !== "tune" && field("campaignApiUrl", "Adresse API campagnes", "url")}
+            {draft.provider === "cake" && field("reportingApiUrl", "Adresse API reporting", "url")}
             {draft.provider !== "manual" &&
               field(
                 "apiKey",
@@ -181,6 +205,19 @@ export function SponsorAccountEditor({
                 "password",
               )}
           </div>
+          {draft.provider === "tune" && (
+            <p className="mt-3 text-xs text-muted-foreground">
+              Dans le portail du réseau TUNE, ouvrez l’accès API affilié et copiez le Network ID et
+              la clé. L’adresse API sera construite à partir du Network ID.
+            </p>
+          )}
+          {draft.provider === "affise" && (
+            <p className="mt-3 text-xs text-muted-foreground">
+              Dans votre compte Affise, copiez la clé API affilié et l’origine HTTPS de l’API
+              fournie par votre responsable (hôte réseau affise.com). Les domaines API personnalisés
+              nécessitent validation.
+            </p>
+          )}
           <p className="mt-3 text-xs text-muted-foreground">
             Les clés enregistrées ne sont jamais réaffichées. Laissez le champ vide pour conserver
             la connexion. Pour cx3, la connexion sécurisée du projet est utilisée si aucune clé
@@ -209,9 +246,9 @@ export function SponsorAccountEditor({
           {field("linkTemplate", "Modèle de lien")}
           <p className="mt-3 text-xs text-muted-foreground">
             Modèle conservé comme référence. Pour le suivi réel, renseignez le lien autorisé dans
-            chaque offre avec {"{click_id}"} dans s1 ; ne transmettez jamais l’adresse email du
-            destinataire dans l’URL. Les nouvelles offres Cake sont importées en pause jusqu’à
-            vérification.
+            chaque offre avec {"{click_id}"} dans s1 ; [email] ne doit être transmis au sponsor que
+            si votre consentement et vos règles de confidentialité le permettent. Les offres non
+            autorisées restent en pause.
           </p>
         </fieldset>
         <label className="grid gap-1 text-sm">
@@ -221,6 +258,16 @@ export function SponsorAccountEditor({
             value={draft.description}
             onChange={(e) => setDraft({ ...draft, description: e.target.value })}
           />
+        </label>
+        <label className="flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            aria-label="Activer automatiquement les nouvelles offres prêtes"
+            checked={draft.autoActivateImports}
+            onChange={(e) => setDraft({ ...draft, autoActivateImports: e.target.checked })}
+          />
+          Activer automatiquement les nouvelles offres prêtes (autorisation réseau et email, créatif
+          et lien affilié requis)
         </label>
         <label className="flex items-center gap-2 text-sm">
           <input

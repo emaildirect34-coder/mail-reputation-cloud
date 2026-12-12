@@ -406,11 +406,13 @@ async function prepareScheduledForecast(
   if (data.scheduleTimeZone !== timeZone) throw new Error('Le fuseau horaire du compte a changé. Rechargez la page.');
   const scheduledAt = data.recipientLocalTime ? null : scheduledInstant(data.schedule, timeZone);
   const offer = data.sponsorOfferId
-    ? await db.from('sponsor_offers').select('status,delivery_paused,brand_id').eq('id', data.sponsorOfferId).maybeSingle()
+    ? await db.from('sponsor_offers').select('*,sponsor_accounts(provider)').eq('id', data.sponsorOfferId).maybeSingle()
     : null;
   if (offer) {
     check(offer.error);
     if (offer.data?.status !== 'active' || offer.data.delivery_paused) throw new Error('Cette offre sponsor est inactive ou suspendue.');
+    const {offerCanActivate}=await import('./sponsor-drivers');
+    if(!offerCanActivate(offer.data.sponsor_accounts.provider,offer.data))throw new Error('Autorisation réseau et email, créatif et lien affilié requis.');
   }
   const { keep } = await campaignAudience(db, data, offer?.data?.brand_id ?? null);
   const asOf = new Date().toISOString();
@@ -559,9 +561,11 @@ export const launchCampaign = createServerFn({ method: 'POST' }).middleware([req
     if (scheduledAt && Date.parse(scheduledAt) <= Date.now()) throw new Error('Choisissez une date de programmation future.');
     let sponsorBrandId: string | null = null;
     if (data.sponsorOfferId) {
-      const offer = await db.from('sponsor_offers').select('*').eq('id', data.sponsorOfferId).single();
+      const offer = await db.from('sponsor_offers').select('*,sponsor_accounts(provider)').eq('id', data.sponsorOfferId).single();
       check(offer.error);
       if (offer.data?.status !== 'active' || offer.data.delivery_paused) throw new Error('Cette offre sponsor est inactive ou suspendue.');
+      const {offerCanActivate}=await import('./sponsor-drivers');
+      if(!offerCanActivate(offer.data.sponsor_accounts.provider,offer.data))throw new Error('Autorisation réseau et email, créatif et lien affilié requis.');
       sponsorBrandId = offer.data.brand_id ?? null;
       if (data.monitorPlacement && process.env['SPONSOR_AUDIT_HOSTS']) {
         const { trackableHref } = await import('./tracking-request');
