@@ -10,8 +10,8 @@ import { LaunchPanel } from "@/components/dash/launch-panel";
 import { CampaignInboxTest } from "@/components/dash/campaign-inbox-test";
 import { AiDiagnostic } from '@/components/dash/ai-diagnostic';
 import { useServerFn } from '@tanstack/react-start';
-import { useQuery } from '@tanstack/react-query';
-import { campaignOffers } from '@/lib/finance.functions';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { campaignOffers, setSponsorOfferStatus } from '@/lib/finance.functions';
 import { EmailPreview, MACROS } from '@/components/dash/email-preview';
 import { VisualEmailEditor } from '@/components/dash/visual-email-editor';
 import { SubjectOptimizer } from '@/components/dash/subject-optimizer';
@@ -82,6 +82,8 @@ function Builder() {
   });
   const readOffers=useServerFn(campaignOffers);
   const sponsorOffers=useQuery({queryKey:['campaign-offers'],queryFn:()=>readOffers()});
+  const qc=useQueryClient();const activateFn=useServerFn(setSponsorOfferStatus);
+  const activate=useMutation({mutationFn:(id:string)=>activateFn({data:{id,active:true}}),onSuccess:()=>{toast.success('Offre activée');qc.invalidateQueries({queryKey:['campaign-offers']});},onError:(e:Error)=>toast.error(e.message)});
   const readServers = useServerFn(inboxTestServers);
   const inventory = useQuery({ queryKey: ['campaign-send-servers'], queryFn: () => readServers() });
   const readProfiles = useServerFn(readSenderProfiles);
@@ -245,7 +247,9 @@ function Builder() {
             </select>
           </Row>}
           <Sub title="Sélectionner l'offre" icon={<Pointer />}>
-            <select aria-label="Offre sponsor" className={inCls} value={d.sponsorOfferId} onChange={e=>{const o=sponsorOffers.data?.find(o=>o.id===e.target.value);setD(p=>({...p,sponsorOfferId:o?.id??'',offer:o?.name??'',subject:o?.subject||p.subject,body:o?.html||p.body}));}}><option value="">Sélectionner une offre...</option>{(sponsorOffers.data??[]).map(o=><option key={o.id} value={o.id}>{o.name} · {o.payout} {o.currency}</option>)}</select>
+            <select aria-label="Offre sponsor" className={inCls} value={d.sponsorOfferId} onChange={e=>{const o=sponsorOffers.data?.find(o=>o.id===e.target.value);setD(p=>({...p,sponsorOfferId:o?.id??'',offer:o?.name??'',subject:o?.subject||p.subject,body:o?.html||p.body}));}}><option value="">Sélectionner une offre...</option>{[['active','Offres actives'],['paused','Kits prêts · en pause']].map(([st,label])=>{const list=(sponsorOffers.data??[]).filter(o=>(o.status==='active')===(st==='active'));return list.length?<optgroup key={st} label={label}>{list.map(o=><option key={o.id} value={o.id}>{o.name} · {o.payout} {o.currency}{o.status!=='active'?' · en pause':''}</option>)}</optgroup>:null;})}</select>
+            {sponsorOffers.data&&!sponsorOffers.data.length&&<p className="text-xs text-muted-foreground">Aucune offre prête. Importez un kit dans <Link to="/dashboard/templates" className="underline">Offres Sponsors</Link>.</p>}
+            {(()=>{const sel=sponsorOffers.data?.find(o=>o.id===d.sponsorOfferId);return sel&&sel.status!=='active'?<div className="flex items-center justify-between gap-2 rounded-md border border-amber-500/40 bg-amber-500/10 p-2 text-xs"><span className="min-w-0">Cette offre est en pause : activez-la pour pouvoir l'envoyer.</span><Button type="button" size="sm" className="shrink-0" disabled={activate.isPending} onClick={()=>activate.mutate(sel.id)}>Activer</Button></div>:null;})()}
             {sponsorOffers.error&&<p role="alert" className="text-xs text-destructive">{sponsorOffers.error.message}</p>}
           </Sub>
 

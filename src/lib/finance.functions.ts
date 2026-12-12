@@ -25,7 +25,7 @@ export const readSponsors=createServerFn({method:'POST'}).middleware([requireSup
 });
 export const campaignOffers=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).handler(async({context})=>{
   await authorize(context,'/dashboard/campaigns');
-  const r=await context.supabase.from('sponsor_offers').select('id,name,subject,html,tracking_url,currency,payout,account_id').eq('status','active');check(r.error);return r.data??[];
+  const r=await context.supabase.from('sponsor_offers').select('id,name,subject,html,tracking_url,currency,payout,account_id,status,creative_import_status').or('status.eq.active,creative_import_status.eq.imported').order('name');check(r.error);return r.data??[];
 });
 export const saveSponsorAccount=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(i=>accountInput.parse(i)).handler(async({data,context})=>{
   await authorize(context,'/dashboard/templates',true);
