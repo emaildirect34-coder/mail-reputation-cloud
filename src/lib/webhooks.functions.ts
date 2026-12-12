@@ -13,7 +13,7 @@ export const listWebhooks = createServerFn({ method: 'POST' }).middleware([requi
   await admin(context);
   const r = await context.supabase.from('webhook_endpoints').select('*').order('created_at');
   if (r.error) throw new Error('Lecture impossible');
-  const {supabaseAdmin}=await import('@/integrations/supabase/client.server');const serviceDb:any=supabaseAdmin;
+  const {supabaseAdmin}=await import('@/integrations/supabase/client.server');const serviceDb=supabaseAdmin;
   const q = await serviceDb.from('webhook_retry_deliveries').select('id,endpoint_id,event,attempt_count,status,next_attempt_at,last_status,last_error,created_at,sent_at').order('created_at', { ascending: false }).limit(100);
   if (q.error && q.error.code !== 'PGRST205') throw new Error('Lecture de la file de relance impossible');
   const metricRows=await serviceDb.from('webhook_delivery_attempts').select('ok,duration_ms,created_at').gte('created_at',new Date(Date.now()-24*60*60_000).toISOString()).order('created_at',{ascending:false}).limit(500);

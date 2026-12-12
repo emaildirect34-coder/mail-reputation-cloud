@@ -8,7 +8,7 @@ import { readCampaignVersion, readCampaignVersions } from '@/lib/sending.functio
 
 type Version = Awaited<ReturnType<typeof readCampaignVersion>>;
 const date = (value: string) => new Date(value).toLocaleString('fr-FR');
-const sources = { existing: 'État initial archivé', created: 'Création', edited: 'Modification', sponsor: 'Lien sponsor modifié' };
+const sources: Record<string, string> = { existing: 'État initial archivé', created: 'Création', edited: 'Modification', sponsor: 'Lien sponsor modifié' };
 const priorityNames: Record<number, string> = { '-1': 'Basse', 0: 'Normale', 1: 'Haute' };
 
 function VersionText({ before, after }: { before: string; after: string }) {

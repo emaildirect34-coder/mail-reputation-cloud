@@ -1,3 +1,4 @@
+import { nullableRpc } from '@/lib/database-rpc';
 import { createServerFn } from '@tanstack/react-start';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/integrations/supabase/types';
@@ -31,7 +32,7 @@ export const saveEmailTemplate = createServerFn({ method: 'POST' }).middleware([
   .inputValidator(input => z.object({ id: uuid.nullable(), name, subject, html }).parse(input))
   .handler(async ({ context, data }) => {
     const db = await admin(context);
-    const result = await db.rpc('save_email_template', { _id: data.id, _name: data.name, _subject: data.subject, _html: data.html });
+    const result = await nullableRpc(db, 'save_email_template', { _id: data.id, _name: data.name, _subject: data.subject, _html: data.html });
     if (result.error?.code === 'PGRST202') throw new Error('Applique la migration 0077 pour activer les modèles enregistrés.');
     if (result.error || !result.data?.[0]) throw new Error('Impossible d’enregistrer ce modèle.');
     const { recordAuditEvent } = await import('./audit-log.server');

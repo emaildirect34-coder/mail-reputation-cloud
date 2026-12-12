@@ -1,3 +1,4 @@
+import { nullableRpc } from '@/lib/database-rpc';
 import { createFileRoute } from '@tanstack/react-router';
 import { campaignTopics, campaignTopicLabels, isCampaignTopic, parseTopicPreferences } from '@/lib/campaign-topics';
 import { parseSponsorPreference, sponsorPreferenceForms } from '@/lib/sponsor-preferences';
@@ -139,7 +140,7 @@ export const Route = createFileRoute('/preferences/$token')({
         const { data, error } = sponsor
           ? await db.rpc('set_recipient_sponsor_option', { _token: token, _scope: 'campaign', _brand: sponsor.id, _blocked: sponsor.blocked })
           : action === 'topics'
-          ? await db.rpc('set_recipient_topics', { _token: token, _topics: topics })
+          ? await nullableRpc(db, 'set_recipient_topics', { _token: token, _topics: topics })
           : action === 'snooze' ? await db.rpc('set_recipient_snooze', { _token: token, _days: Number(days) })
           : cadence === 'digest' ? await db.rpc('set_recipient_digest', { _token: token })
           : await db.rpc('set_recipient_preferences', { _token: token, _weekly: cadence === 'weekly' });

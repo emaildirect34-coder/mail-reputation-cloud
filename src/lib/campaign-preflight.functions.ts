@@ -46,7 +46,7 @@ export const preflightCampaignLinks = createServerFn({ method: 'POST' }).middlew
   .handler(async ({ context, data }) => {
     const role = await context.supabase.rpc('has_role', { _user_id: context.userId, _role: 'superadmin' });
     if (role.error || !role.data) throw new Error('Accès réservé au Superadmin.');
-    const allowed = new Set((process.env.CAMPAIGN_AUDIT_HOSTS ?? '').split(',').map(x => x.trim().toLowerCase().replace(/\.$/, '')).filter(Boolean));
+    const allowed = new Set((process.env['CAMPAIGN_AUDIT_HOSTS'] ?? '').split(',').map(x => x.trim().toLowerCase().replace(/\.$/, '')).filter(Boolean));
     const { items: refs, truncated } = await references(data.html);
     const results: Result[] = [];
     for (let offset = 0; offset < refs.length; offset += 4) {

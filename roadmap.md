@@ -86,4 +86,4 @@
 # Studio campagne Cortex
 - [x] Réorganiser la page existante en studio unique fidèle aux captures, avec les options actuelles.
 - [x] Vérifier le brouillon, les contrôles et les affichages ordinateur/mobile.
-- [ ] Résoudre les erreurs de types du lot Codex : bloqué par les changements de schéma non appliqués ; hors refonte visuelle.
+- [x] Appliquer les changements Codex 0047–0086, régénérer les types et résoudre les incompatibilités ; 132 tests réussis.

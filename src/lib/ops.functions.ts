@@ -1,3 +1,4 @@
+import { nullableRpc } from '@/lib/database-rpc';
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
@@ -164,7 +165,7 @@ export const readShaping = createServerFn({ method: 'POST' }).middleware([requir
   const plansOut = (plans.data ?? []).map((p: any) => ({ ...p, address: addr.get(p.ip_id) ?? '—' }));
   const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
   const { routingDomains, sourceReputation } = await import('./isp-source-routing');
-  const history = await supabaseAdmin.rpc('source_isp_history', { _server: null, _domains: routingDomains });
+  const history = await nullableRpc(supabaseAdmin, 'source_isp_history', { _server: null, _domains: routingDomains });
   return { rules, plans: plansOut, signals: events.data ?? [],
     matrix: sourceReputation(history.data ?? []), matrixAvailable: !history.error,
     matrixEnabled: process.env['KUMO_ISP_SOURCE_ROUTING'] === 'true',
@@ -226,7 +227,7 @@ export const placementNew = createServerFn({ method: 'POST' }).middleware([requi
   if (!r.configured) return { configured: false, test: null };
   const test = r.body as { id: string; token: string; seeds: PlacementSeed[]; expires_at: string };
   const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
-  const saved = await (supabaseAdmin as any).from('seed_placement_runs').insert({
+  const saved = await supabaseAdmin.from('seed_placement_runs').insert({
     placement_id: test.id, token: test.token, status: 'waiting', seeds: test.seeds, started_by: context.userId,
     expires_at: test.expires_at ?? new Date(Date.now() + 48 * 3600_000).toISOString(),
   });
@@ -243,7 +244,7 @@ export const placementResult = createServerFn({ method: 'POST' }).middleware([re
       const result = r.body as { id: string; token: string; status: 'waiting' | 'done'; seeds: PlacementSeed[] };
       const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
       const completedAt = result.status === 'done' ? new Date().toISOString() : null;
-      const saved = await (supabaseAdmin as any).from('seed_placement_runs').update({ seeds: result.seeds, status: result.status, checked_at: new Date().toISOString(), completed_at: completedAt }).eq('placement_id', data.id);
+      const saved = await supabaseAdmin.from('seed_placement_runs').update({ seeds: result.seeds, status: result.status, checked_at: new Date().toISOString(), completed_at: completedAt }).eq('placement_id', data.id);
       if (saved.error) throw new Error('Le résultat est disponible, mais son historique n’a pas pu être actualisé. Appliquez la migration 0086.');
       return { configured: true, result, error: null };
     } catch (e) {
@@ -255,7 +256,7 @@ export const placementResult = createServerFn({ method: 'POST' }).middleware([re
 export const placementHistory = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   await gate(context, '/dashboard/inbox-tester');
   const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
-  const result = await (supabaseAdmin as any).from('seed_placement_runs').select('placement_id,status,seeds,started_at,completed_at').order('started_at', { ascending: false }).limit(100);
+  const result = await supabaseAdmin.from('seed_placement_runs').select('placement_id,status,seeds,started_at,completed_at').order('started_at', { ascending: false }).limit(100);
   if (result.error) {
     if (['PGRST205','42P01'].includes(result.error.code)) return null;
     throw new Error('Historique de placement indisponible.');
@@ -266,7 +267,10 @@ export const placementHistory = createServerFn({ method: 'POST' }).middleware([r
     const entry = providers.get(seed.provider) ?? { provider: seed.provider, observations: 0, inbox: 0, promotions: 0, spam: 0, missing: 0, pending: 0 };
     entry.observations++; entry[seed.placement]++; providers.set(seed.provider, entry);
   }
-  return { runs: rows.map((r: any) => ({ id: r.placement_id, status: r.status, started_at: r.started_at, completed_at: r.completed_at,
-    counts: Object.fromEntries(['inbox','promotions','spam','missing','pending'].map(key => [key, Array.isArray(r.seeds) ? r.seeds.filter((s: PlacementSeed) => s.placement === key).length : 0])) })),
+  return { runs: rows.map(r => {
+    const counts = { inbox: 0, promotions: 0, spam: 0, missing: 0, pending: 0 };
+    for (const seed of (Array.isArray(r.seeds) ? r.seeds : []) as PlacementSeed[]) counts[seed.placement]++;
+    return { id: r.placement_id, status: r.status, started_at: r.started_at, completed_at: r.completed_at, counts };
+  }),
     providers: [...providers.values()].sort((a,b) => a.provider.localeCompare(b.provider)), total: rows.length };
 });

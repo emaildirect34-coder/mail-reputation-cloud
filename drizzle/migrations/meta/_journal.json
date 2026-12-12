@@ -176,6 +176,13 @@
       "when": 1794371389782,
       "tag": "0024_codex_0039_0046",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1797101154011,
+      "tag": "0025_codex_campaign_compatibility_0047_0086",
+      "breakpoints": true
     }
   ]
 }

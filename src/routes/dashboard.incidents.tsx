@@ -16,7 +16,7 @@ export const Route = createFileRoute('/dashboard/incidents')({
 
 type Report = NonNullable<Awaited<ReturnType<typeof readOperationsIncidents>>>;
 type Incident = Report['incidents'][number];
-const kindLabels = { campaign_blocked: 'Campagne bloquée', campaign_stalled:'Envoi sans progression', injection_uncertain: 'Injection à vérifier', agent_offline: 'Agent d’envoi indisponible' };
+const kindLabels: Record<string, string> = { campaign_blocked: 'Campagne bloquée', campaign_stalled:'Envoi sans progression', injection_uncertain: 'Injection à vérifier', agent_offline: 'Agent d’envoi indisponible' };
 const number = new Intl.NumberFormat('fr-FR');
 const date = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
 

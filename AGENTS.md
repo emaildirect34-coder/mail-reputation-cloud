@@ -23,3 +23,5 @@
 - Codex/VPS work communicates only via the HTTP contracts in docs/CODEX.md; why: server code and the dashboard evolve independently.
 - Before any Cloudflare publish, domains self-heal their zone (matched by name across accounts) and sending IP (from a connected server); why: a stale zone or empty IP silently blocked SPF/DKIM publication.
 - Inbound mail for sending domains (ISP FBL/ARF, async bounces, mailto unsubscribe) is accepted by KumoMTA, logged and dropped; the VPS events script forwards it (complaints via ingestion, mailto tokens to /api/public/unsub); why: one suppression path for every opt-out channel.
+
+- Use the narrow nullableRpc adapter for existing PostgreSQL functions that explicitly accept SQL NULL; generated argument types omit nullability, so preserve null instead of changing defaults or editing generated clients.

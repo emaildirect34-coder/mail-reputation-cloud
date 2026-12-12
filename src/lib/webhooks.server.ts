@@ -1,3 +1,4 @@
+import type { Json } from '@/integrations/supabase/types';
 // Outgoing webhooks: HMAC-SHA256 signed JSON POSTs to registered endpoints.
 export const WEBHOOK_EVENTS = ['delivered', 'bounce', 'deferred', 'complaint', 'unsubscribe', 'daily_report', 'tls_expiration', 'test'] as const;
 export type WebhookEvent = (typeof WEBHOOK_EVENTS)[number];
@@ -29,12 +30,12 @@ export async function deliver(db: any, ep: { id: string; url: string; secret: st
 export async function fireWebhooks(event: WebhookEvent, data: unknown) {
   try {
     const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
-    const db: any = supabaseAdmin;
+    const db = supabaseAdmin;
     const r = await db.from('webhook_endpoints').select('id,url,secret,fail_count,sent_count').eq('active', true).contains('events', [event]);
     await Promise.all((r.data ?? []).map(async ep => {
       const result = await deliver(db, ep, event, data);
       if (!result.ok) {
-        const queued = await db.from('webhook_retry_deliveries').insert({ endpoint_id: ep.id, event, payload: data, attempt_count: 1, next_attempt_at: new Date(Date.now() + 60_000).toISOString(), last_status: result.status || null, last_error: result.error });
+        const queued = await db.from('webhook_retry_deliveries').insert({ endpoint_id: ep.id, event, payload: data as Exclude<Json, null>, attempt_count: 1, next_attempt_at: new Date(Date.now() + 60_000).toISOString(), last_status: result.status || null, last_error: result.error });
         if (queued.error) console.error('Webhook retry could not be queued', ep.id, queued.error.code);
       }
     }));

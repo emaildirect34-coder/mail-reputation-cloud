@@ -1,3 +1,4 @@
+import { nullableRpc } from '@/lib/database-rpc';
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import type { SupabaseClient } from '@supabase/supabase-js';
@@ -126,7 +127,7 @@ export const previewContactSegment = createServerFn({ method: 'POST' }).middlewa
   .inputValidator(input => segmentInput.parse(input))
   .handler(async ({ context, data }) => {
     const db = await requireAdmin(context);
-    const result = await db.rpc('preview_contact_segment', {
+    const result = await nullableRpc(db, 'preview_contact_segment', {
       _list: data.listId, _segment: data.segmentId, _provider: data.provider, _preference: data.preference,
     }).single();
     if (result.error || (data.segmentId && !result.data.revision)) throw new Error('Aperçu du segment indisponible.');

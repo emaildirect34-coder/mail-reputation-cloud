@@ -1,3 +1,4 @@
+import { nullableRpc } from '@/lib/database-rpc';
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import type { SupabaseClient } from '@supabase/supabase-js';
@@ -95,7 +96,7 @@ export const manageOperationsIncident = createServerFn({ method: 'POST' }).middl
   ]).parse(input))
   .handler(async ({ data, context }) => {
     const { db } = await incidentAccess(context);
-    const result = await db.rpc('manage_operations_incident', {
+    const result = await nullableRpc(db, 'manage_operations_incident', {
       _id: data.id, _actor: context.userId, _action: data.action,
       ...(data.action === 'assign' ? { _assignee: data.assignee } : {}),
       ...(data.action === 'resolve' && data.note ? { _note: data.note } : {}),

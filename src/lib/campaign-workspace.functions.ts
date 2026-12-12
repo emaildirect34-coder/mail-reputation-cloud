@@ -1,3 +1,4 @@
+import { nullableRpc } from '@/lib/database-rpc';
 import { createServerFn } from '@tanstack/react-start';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
@@ -34,7 +35,7 @@ export const saveCampaignCalendarDay = createServerFn({ method: 'POST' }).middle
   .inputValidator(input => z.object({ day, reason: z.string().trim().min(1).max(160).nullable() }).parse(input))
   .handler(async ({ context, data }) => {
     const db = await requireCampaignAdmin(context);
-    const result = await db.rpc('set_campaign_no_send_day', { _day: data.day, _reason: data.reason });
+    const result = await nullableRpc(db, 'set_campaign_no_send_day', { _day: data.day, _reason: data.reason });
     if (result.error || !result.data) throw new Error('Impossible de modifier ce jour. Vérifie la date et le motif.');
     return true;
   });
@@ -45,7 +46,7 @@ export const saveCampaignEditorialWorkflow = createServerFn({ method: 'POST' }).
     state: z.enum(['draft','review','approved']), dueOn: z.string().date().nullable(),
   }).parse(input))
   .handler(async ({ context, data }) => {
-    const db = await requireCampaignAdmin(context) as any; // migration 0086 table is newer than generated Supabase types
+    const db = await requireCampaignAdmin(context);
     const result = await db.from('campaign_editorial_workflow').upsert({
       campaign_id: data.campaignId, brief: data.brief, owner: data.owner, state: data.state,
       due_on: data.dueOn, updated_by: context.userId, updated_at: new Date().toISOString(),
@@ -56,7 +57,7 @@ export const saveCampaignEditorialWorkflow = createServerFn({ method: 'POST' }).
 
 export const readCampaignEditorialWorkflow = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const db = await requireCampaignAdmin(context) as any; // migration 0086 table is newer than generated Supabase types
+    const db = await requireCampaignAdmin(context);
     const result = await db.from('campaign_editorial_workflow').select('campaign_id,brief,owner,state,due_on,updated_at')
       .order('due_on', { ascending: true, nullsFirst: false }).limit(200);
     if (unavailable(result.error)) return null;

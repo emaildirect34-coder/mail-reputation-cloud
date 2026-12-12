@@ -63,7 +63,7 @@ function CampaignEditorialWorkflow({ campaigns }: { campaigns: { id: string; nam
   const selectCampaign = (id: string) => {
     setCampaignId(id);
     const row = query.data?.find(x => x.campaign_id === id);
-    setBrief(row?.brief ?? ''); setOwner(row?.owner ?? ''); setState(row?.state ?? 'draft'); setDueOn(row?.due_on ?? '');
+    setBrief(row?.brief ?? ''); setOwner(row?.owner ?? ''); setState(row?.state === 'approved' ? 'approved' : row?.state === 'review' ? 'review' : 'draft'); setDueOn(row?.due_on ?? '');
   };
   const name = (id: string) => campaigns.find(c => c.id === id)?.name ?? 'Campagne archivée ou non programmée';
   return <div className="space-y-3 rounded-md border p-3">

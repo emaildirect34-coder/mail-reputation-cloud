@@ -1,3 +1,4 @@
+import { nullableRpc } from '@/lib/database-rpc';
 import { createHash, randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import type { SupabaseClient } from '@supabase/supabase-js';
@@ -22,7 +23,7 @@ async function findDuplicates(
   const asOf = new Date().toISOString();
   let overlap = 0;
   for (let offset = 0; offset < recipients.length; offset += 2500) {
-    const result = await db.rpc('find_campaign_duplicates', {
+    const result = await nullableRpc(db, 'find_campaign_duplicates', {
       ...criteria, _recipients: recipients.slice(offset, offset + 2500), _as_of: asOf,
     }).single();
     if (result.error) throw new Error('Vérification des doublons indisponible.');
@@ -45,7 +46,7 @@ export async function withCampaignDuplicateReview<T>(
   const { duplicateConfirmation, ...draft } = input;
   const criteria = { _body: md5(html.replaceAll('\r\n', '\n')), _offer: draft.sponsorOfferId ?? null };
   const lease = { ...criteria, _token: randomUUID() };
-  const result = await db.rpc('lease_campaign_duplicate_review', lease);
+  const result = await nullableRpc(db, 'lease_campaign_duplicate_review', lease);
   if (result.error?.code === 'PGRST202') throw new Error('La vérification des doublons nécessite la migration 0063.');
   if (result.error) throw new Error('Vérification des doublons indisponible.');
   if (!result.data) throw new Error('Une campagne avec ce contenu ou cette offre est en cours de préparation. Réessayez dans un instant.');
@@ -53,7 +54,7 @@ export async function withCampaignDuplicateReview<T>(
   let renewedAt = Date.now();
   async function renew(force = false) {
     if (!force && Date.now() - renewedAt < 60_000) return;
-    const refresh = await db.rpc('lease_campaign_duplicate_review', { ...lease, _renew: true });
+    const refresh = await nullableRpc(db, 'lease_campaign_duplicate_review', { ...lease, _renew: true });
     if (refresh.error || !refresh.data) throw new Error('La vérification des doublons a expiré. Relancez la préparation.');
     renewedAt = Date.now();
   }

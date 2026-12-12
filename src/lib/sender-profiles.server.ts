@@ -1,3 +1,4 @@
+import { nullableRpc } from '@/lib/database-rpc';
 import { createHash, randomInt } from 'node:crypto';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/integrations/supabase/types';
@@ -15,7 +16,7 @@ export async function assertSenderProfile(
   serverId: string,
 ) {
   if (!data.senderProfileId) return;
-  const result = await db.rpc('sender_profile_usable', {
+  const result = await nullableRpc(db, 'sender_profile_usable', {
     _profile: data.senderProfileId, _server: serverId, _from_name: data.fromName, _from_email: data.fromEmail, _reply_to: data.replyTo || null,
   });
   if (result.error?.code === 'PGRST202') throw new Error('Les profils expéditeur nécessitent la migration 0068.');

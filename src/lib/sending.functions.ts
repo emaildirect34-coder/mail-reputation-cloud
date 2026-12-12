@@ -1,3 +1,4 @@
+import { nullableRpc } from '@/lib/database-rpc';
 import { createServerFn } from '@tanstack/react-start';
 import { getRequest } from '@tanstack/react-start/server';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
@@ -24,7 +25,7 @@ export const readDeliverySourceQuality = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const db = await admin(context);
-    const result = await db.rpc('read_sponsor_delivery_quality', { _offer: null });
+    const result = await nullableRpc(db, 'read_sponsor_delivery_quality', { _offer: null });
     if (result.error?.code === 'PGRST202') return null;
     check(result.error);
     return result.data ?? [];
@@ -289,16 +290,16 @@ async function campaignAudience(db: Awaited<ReturnType<typeof admin>>, data: Cam
   let formatExcluded = 0;
   let cursor: string | null = null;
   for (;;) {
-    const args: Database['public']['Functions']['campaign_audience_page']['Args'] = {
+    const args: { _list: string; _after: string | null; _with_time_zone: boolean; _digest: boolean } = {
       _list: data.listId, _after: cursor, _with_time_zone: data.recipientLocalTime === true || !!data.sendWindow, _digest: data.weeklyDigest,
     };
-    const result = await db.rpc('campaign_audience_page', args);
+    const result = await nullableRpc(db, 'campaign_audience_page', args);
     if (result.error?.code === 'PGRST202') throw new Error('Appliquez les migrations jusqu’à 0035 pour préparer les destinataires.');
     check(result.error);
     const page = result.data ?? [];
     const last = page.at(-1);
     if (!last) break;
-    const filtered = segment ? await db.rpc('filter_contact_segment_page', {
+    const filtered = segment ? await nullableRpc(db, 'filter_contact_segment_page', {
       _list: data.listId, _ids: page.map(contact => contact.id), _provider: segment.provider, _preference: segment.preference,
     }) : null;
     if (filtered?.error) throw new Error('Le segment ne peut pas être appliqué à cette liste.');
@@ -442,7 +443,7 @@ export const forecastSenderDomainQuota = createServerFn({ method: 'POST' }).midd
     const windowEnd = data.sendWindow ? clockMinutes(data.sendWindow.end) : null;
     async function collectDraftDays() {
       if (!slots.size) return;
-      const result = await db.rpc('forecast_sender_domain_draft_days', {
+      const result = await nullableRpc(db, 'forecast_sender_domain_draft_days', {
         _slots: [...slots.values()], _window_start: windowStart, _window_end: windowEnd, _deadline: draftDeadline,
       });
       if (result.error?.code === 'PGRST202') throw new Error('La prévision de saturation nécessite la migration 0067.');
@@ -503,7 +504,7 @@ export const forecastCampaignConflicts = createServerFn({ method: 'POST' }).midd
     const campaigns = new Map<string, z.infer<typeof conflictCampaign>>();
     let overlap = 0, draftAtRisk = 0;
     for (let offset = 0; offset < all.length; offset += 2500) {
-      const result = await db.rpc('forecast_campaign_conflicts', {
+      const result = await nullableRpc(db, 'forecast_campaign_conflicts', {
         _recipients: all.slice(offset, offset + 2500), _server: data.serverIds[0]!, _priority: data.sendPriority ?? 0,
         _as_of: asOf, _cap_hours: capHours, _window_start: data.sendWindow ? clockMinutes(data.sendWindow.start) : null,
         _window_end: data.sendWindow ? clockMinutes(data.sendWindow.end) : null,
@@ -767,7 +768,7 @@ export const setCampaignServerCapacity = createServerFn({ method: 'POST' }).midd
   .inputValidator(input => z.object({ serverId: z.string().uuid(), perMinute: z.number().int().min(1).max(100000).nullable() }).parse(input))
   .handler(async ({ context, data }) => {
     const db = await admin(context);
-    const result = await db.rpc('set_server_campaign_capacity', { _server: data.serverId, _per_minute: data.perMinute });
+    const result = await nullableRpc(db, 'set_server_campaign_capacity', { _server: data.serverId, _per_minute: data.perMinute });
     check(result.error);
     if (!result.data) throw new Error('Serveur indisponible.');
     return { ok: true };

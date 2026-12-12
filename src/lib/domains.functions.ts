@@ -1,3 +1,4 @@
+import { nullableRpc } from '@/lib/database-rpc';
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
@@ -34,7 +35,7 @@ export const setSenderDomainQuota = createServerFn({ method: 'POST' }).middlewar
     const db = await admin(context) as SupabaseClient<Database>;
     const domain = await db.from('sending_domains').select('id').eq('domain', data.domain).maybeSingle();
     if (domain.error || !domain.data) throw new Error('Domaine d’envoi introuvable.');
-    const result = await db.rpc('set_sender_domain_quota', { _domain: data.domain, _daily_limit: data.limit });
+    const result = await nullableRpc(db, 'set_sender_domain_quota', { _domain: data.domain, _daily_limit: data.limit });
     if (result.error || !result.data) throw new Error('Impossible d’enregistrer le plafond de ce domaine.');
     const { recordAuditEvent } = await import('./audit-log.server');
     await recordAuditEvent(db, { actorId: context.userId, action: 'domain.quota_changed', entityType: 'sending_domain', entityId: data.domain, summary: { limit: data.limit } });
@@ -157,7 +158,7 @@ export const syncDomainDns = createServerFn({ method: "POST" }).middleware([requ
 
 export const listDnsRevisions=createServerFn({method:'POST'}).middleware([requireSupabaseAuth])
  .inputValidator(i=>z.object({domainId:z.string().uuid()}).parse(i))
- .handler(async ({context,data})=>{const db=await admin(context);const {data:rows,error}=await db.from('dns_config_revisions').select('id,domain_id,reason,created_at,created_by,managed_records,records').eq('domain_id',data.domainId).order('created_at',{ascending:false}).limit(30);if(error)throw new Error('Historique DNS indisponible. Appliquez la migration 0085.');return rows??[];});
+ .handler(async ({context,data})=>{const db=await admin(context) as SupabaseClient<Database>;const {data:rows,error}=await db.from('dns_config_revisions').select('id,domain_id,reason,created_at,created_by,managed_records,records').eq('domain_id',data.domainId).order('created_at',{ascending:false}).limit(30);if(error)throw new Error('Historique DNS indisponible. Appliquez la migration 0085.');return (rows??[]).map(row=>({...row,records:Array.isArray(row.records)?row.records:[],managed_records:z.array(z.object({name:z.string(),type:z.string()})).parse(row.managed_records)}));});
 
 export const restoreDnsRevision=createServerFn({method:'POST'}).middleware([requireSupabaseAuth])
  .inputValidator(i=>z.object({revisionId:z.string().uuid(),confirmed:z.literal(true)}).parse(i))

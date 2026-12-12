@@ -1,3 +1,4 @@
+import { nullableRpc } from '@/lib/database-rpc';
 import { createFileRoute } from '@tanstack/react-router';
 import { checkPostbackDiagnostic, parsePostback, postbackReferenceFingerprint, purchasePostbackSignal, sha256Hex } from '@/lib/postback';
 import { readTrackingBody } from '@/lib/tracking-request';
@@ -84,12 +85,12 @@ async function handle(request: Request, token: string) {
     _amount: pb.amountCents, _currency: pb.currency ?? account.data.currency,
     _description: ('Postback — ' + campaign.data.name).slice(0, 1000), _by: account.data.created_by,
   };
-  let recorded = await db.rpc('record_sponsor_purchase_postback', {
+  let recorded = await nullableRpc(db, 'record_sponsor_purchase_postback', {
     ...entry, _click_id: pb.clickId, _event: signal.event, _purchase_status: signal.status,
     _public_origin: publicUrl?.protocol === 'https:' && !publicUrl.username && !publicUrl.password ? publicUrl.origin : '',
   });
   if (recorded.error?.code === 'PGRST202' || recorded.error?.code === '42883') {
-    recorded = await db.rpc('record_sponsor_postback', entry);
+    recorded = await nullableRpc(db, 'record_sponsor_postback', entry);
   }
   if (recorded.error) return refuse('service', 'service indisponible', 503);
   if (!recorded.data) return refuse('transaction_conflict', 'transaction d’une autre campagne', 409);

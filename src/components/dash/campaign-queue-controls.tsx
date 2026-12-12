@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { type readCampaignDeliveryMonitor, retryConfirmedCampaignMessages, setCampaignPriority, setCampaignServerCapacity } from '@/lib/sending.functions';
 
 type Monitor = Awaited<ReturnType<typeof readCampaignDeliveryMonitor>>;
-type ServerQueue = Monitor['queuePriority'][number];
+type ServerQueue = Omit<Monitor['queuePriority'][number], 'waiting_reason'> & { waiting_reason: string | null };
 const waitingReasons: Record<string, string> = {
   capacity: 'En attente du plafond du serveur.',
   priority: 'Une campagne de priorité supérieure est prête à partir avant celle-ci.',
