@@ -82,3 +82,7 @@
 - [x] Tracking clics/ouvertures sur vos sous-domaines (t.domaine, Caddy sur serveurs)
 - [x] Régulation dynamique par FAI + FBL (ralentit auto selon plaintes/rebonds/reports de la dernière heure)
 - [x] Postback S2S : conversions sponsors en temps réel (URL par compte, {click_id}, dédoublonnage par transaction)
+
+# Studio campagne Cortex
+- [ ] Réorganiser la page existante en studio unique fidèle aux captures, avec les options actuelles.
+- [ ] Vérifier le brouillon, les contrôles et les affichages ordinateur/mobile.
