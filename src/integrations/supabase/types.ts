@@ -2460,6 +2460,51 @@ export type Database = {
           },
         ]
       }
+      sponsor_daily_stats: {
+        Row: {
+          account_id: string
+          cake_offer_id: string
+          clicks: number
+          conversions: number
+          currency: string
+          offer_name: string
+          report_date: string
+          revenue_cents: number
+          synced_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          account_id: string
+          cake_offer_id: string
+          clicks: number
+          conversions: number
+          currency: string
+          offer_name: string
+          report_date: string
+          revenue_cents: number
+          synced_at?: string
+        }
+        Update: {
+          account_id?: string
+          cake_offer_id?: string
+          clicks?: number
+          conversions?: number
+          currency?: string
+          offer_name?: string
+          report_date?: string
+          revenue_cents?: number
+          synced_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sponsor_daily_stats_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "sponsor_accounts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       sponsor_link_monitor: {
         Row: {
           active_until: string
@@ -2529,12 +2574,17 @@ export type Database = {
       sponsor_offers: {
         Row: {
           account_id: string
+          approved_from_lines: string[]
+          approved_subjects: string[]
           brand_id: string | null
+          cake_campaign_id: string | null
           category: string
           created_at: string
+          creative_import_status: string
           currency: string
           daily_cap: number | null
           delivery_paused: boolean
+          email_allowed: boolean
           external_id: string | null
           geo: string[]
           html: string
@@ -2552,12 +2602,17 @@ export type Database = {
         ComputedFields: never
         Insert: {
           account_id: string
+          approved_from_lines?: string[]
+          approved_subjects?: string[]
           brand_id?: string | null
+          cake_campaign_id?: string | null
           category?: string
           created_at?: string
+          creative_import_status?: string
           currency?: string
           daily_cap?: number | null
           delivery_paused?: boolean
+          email_allowed?: boolean
           external_id?: string | null
           geo?: string[]
           html?: string
@@ -2574,12 +2629,17 @@ export type Database = {
         }
         Update: {
           account_id?: string
+          approved_from_lines?: string[]
+          approved_subjects?: string[]
           brand_id?: string | null
+          cake_campaign_id?: string | null
           category?: string
           created_at?: string
+          creative_import_status?: string
           currency?: string
           daily_cap?: number | null
           delivery_paused?: boolean
+          email_allowed?: boolean
           external_id?: string | null
           geo?: string[]
           html?: string

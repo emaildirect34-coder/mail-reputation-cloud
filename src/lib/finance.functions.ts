@@ -42,8 +42,34 @@ export const saveSponsorAccount=createServerFn({method:'POST'}).middleware([requ
 });
 export const saveSponsorOffer=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(i=>offerInput.parse(i)).handler(async({data,context})=>{
   await authorize(context,'/dashboard/templates',true);
-  const row={account_id:data.accountId,external_id:data.externalId??null,name:data.name,category:data.category,model:data.model,payout:data.payout,currency:data.currency,geo:data.geo,status:data.status,tracking_url:data.trackingUrl,subject:data.subject,html:data.html,rules:data.rules};
+  const account=await context.supabase.from('sponsor_accounts').select('provider').eq('id',data.accountId).single();check(account.error);
+  if(account.data?.provider==='cake'&&data.status==='active'){
+    const existing=data.id?await context.supabase.from('sponsor_offers').select('cake_campaign_id,email_allowed,html,tracking_url').eq('id',data.id).eq('account_id',data.accountId).maybeSingle():null;
+    const {cakeOfferReady}=await import('./cake-reporting');
+    if(!existing?.data||!cakeOfferReady({...existing.data,html:data.html,tracking_url:data.trackingUrl}))throw new Error('Importez la campagne Cake approuvée, son créatif et son lien avant activation.');
+  }
+  const row={account_id:data.accountId,...(data.externalId?{external_id:data.externalId}:{}),name:data.name,category:data.category,model:data.model,payout:data.payout,currency:data.currency,geo:data.geo,status:data.status,tracking_url:data.trackingUrl,subject:data.subject,html:data.html,rules:data.rules};
   const r=data.id?await context.supabase.from('sponsor_offers').update(row).eq('id',data.id):await context.supabase.from('sponsor_offers').insert(row);check(r.error);return {ok:true};
+});
+export const importSponsorCreative=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(input=>{
+  if(!(input instanceof FormData))throw new Error('Fichier requis');
+  const id=z.string().uuid().parse(input.get('id'));const file=input.get('file');
+  if(!(file instanceof File)||file.size>2_000_000||!file.size||!(/\.(zip|html?)$/i.test(file.name)))throw new Error('Choisissez un kit ZIP ou HTML de moins de 2 Mo');
+  return {id,file};
+}).handler(async({data,context})=>{
+  await authorize(context,'/dashboard/templates',true);
+  const {decodeCreative}=await import('./cake-reporting');const bytes=new Uint8Array(await data.file.arrayBuffer());
+  const {storeCreativeBundle}=await import('./cake-api.server');
+  const html=/\.zip$/i.test(data.file.name)?await storeCreativeBundle(bytes,data.id):decodeCreative(bytes);
+  const result=await context.supabase.from('sponsor_offers').update({html,creative_import_status:'imported'}).eq('id',data.id).select('id').single();check(result.error);return {ok:true};
+});
+export const setSponsorOfferStatus=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(i=>z.object({id:z.string().uuid(),active:z.boolean()}).parse(i)).handler(async({data,context})=>{
+  await authorize(context,'/dashboard/templates',true);
+  const offer=await context.supabase.from('sponsor_offers').select('*,sponsor_accounts(provider)').eq('id',data.id).single();check(offer.error);
+  if(!offer.data)throw new Error('Offre introuvable');
+  const {cakeOfferReady}=await import('./cake-reporting');
+  if(data.active&&offer.data.sponsor_accounts.provider==='cake'&&!cakeOfferReady(offer.data))throw new Error('Campagne approuvée, autorisation email, créatif et lien requis.');
+  check((await context.supabase.from('sponsor_offers').update({status:data.active?'active':'paused'}).eq('id',data.id)).error);return {ok:true};
 });
 export const syncSponsorOffers=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(i=>z.object({id:z.string().uuid()}).parse(i)).handler(async({data,context})=>{
   await authorize(context,'/dashboard/templates',true);
@@ -182,8 +208,36 @@ export const readSponsorLinkMonitoring = createServerFn({ method: 'POST' })
     };
   });
 
+export const syncSponsorRevenue = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
+  .inputValidator(input => z.object({ id: z.string().uuid(), from: day, to: day }).parse(input))
+  .handler(async ({ data, context }) => {
+    await authorize(context, '/dashboard/finance', true);
+    verifyReportPeriod(data);
+    const { syncCakeRevenue } = await import('./cake-api.server');
+    try { return await syncCakeRevenue(data.id, data.from, data.to); }
+    catch { throw new Error('Synchronisation des revenus interrompue. Vérifiez la connexion Cake et les droits reporting.'); }
+  });
+export const readSponsorRevenue = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
+  .inputValidator(input => z.object({ from: day, to: day }).parse(input))
+  .handler(async ({ data, context }) => {
+    const isAdmin = await authorize(context, '/dashboard/finance');
+    verifyReportPeriod(data);
+    const [accounts, offers, payments] = await Promise.all([
+      context.supabase.from('sponsor_accounts').select('id,name,currency,provider,synced_at'),
+      context.supabase.from('sponsor_offers').select('id,account_id,external_id,name,status,cake_campaign_id,creative_import_status,email_allowed'),
+      context.supabase.from('finance_entries').select('account_id,offer_id,amount_cents,currency,occurred_on,external_id').eq('kind','revenue').eq('status','paid').gte('occurred_on',data.from).lte('occurred_on',data.to).limit(1000),
+    ]);
+    for (const r of [accounts,offers,payments]) check(r.error);
+    if (payments.data?.length===1000) throw new Error('Réduisez la période des paiements.');
+    const rows: Database['public']['Tables']['sponsor_daily_stats']['Row'][]=[];
+    for(let offset=0;offset<10000;offset+=1000){
+      const r=await context.supabase.from('sponsor_daily_stats').select('*').gte('report_date',data.from).lte('report_date',data.to).order('report_date').order('account_id').order('cake_offer_id').range(offset,offset+999);
+      check(r.error); rows.push(...(r.data??[])); if((r.data??[]).length<1000)break;if(offset===9000)throw new Error('Réduisez la période du rapport.');
+    }
+    return { rows, accounts:accounts.data??[],offers:offers.data??[],payments:payments.data??[],isAdmin };
+  });
 const reportPeriod = z.object({ campaignId: z.string().uuid(), from: day, to: day });
-function verifyReportPeriod({ from, to }: z.infer<typeof reportPeriod>) {
+function verifyReportPeriod({ from, to }: {from:string;to:string}) {
   const interval = Date.parse(to) - Date.parse(from);
   if (interval < 0 || interval > 30 * 86_400_000) throw new Error('Choisis une période de 1 à 31 jours.');
 }

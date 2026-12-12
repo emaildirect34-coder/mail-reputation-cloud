@@ -93,3 +93,13 @@
 - [x] Ajouter Cake et les paramètres sponsors avec clés privées côté serveur.
 - [x] Vérifier les tests, l’interface et la synchronisation réelle Cake.
 - [x] Appliquer la devise USD confirmée ; relancer et vérifier l’import.
+
+# Cake — créatifs et suivi sponsors
+- [x] Synchroniser campagnes approuvées, créatifs HTML et liens Cake avec macros.
+- [x] Synchroniser revenus quotidiens USD sans doubler le journal financier.
+- [x] Organiser les offres et créer le suivi sponsors avec clics, conversions et paiements déclarés.
+- [x] Vérifier synchronisation réelle, tests et affichage ordinateur/mobile.
+- [ ] Connexion automatique portail : bloquée, aucun contrat d’authentification Cake documenté.
+- [ ] Paiements Cake automatiques : bloqués, API reporting ne confirme pas les encaissements.
+- [x] Extraire et conserver les images relatives des kits ; vérifier leur affichage réel.
+- [ ] Google Drive privé automatique : nécessite une connexion Drive et l’identification du dossier autorisé.

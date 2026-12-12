@@ -22,9 +22,9 @@ import { campaignVersionKey } from '@/lib/campaign-version';
 import { isCampaignTopic } from '@/lib/campaign-topics';
 
 export const Route = createFileRoute("/dashboard/campaigns_/new")({
-  validateSearch: (search: Record<string, unknown>): { campaign?: string; version?: number } => {
+  validateSearch: (search: Record<string, unknown>): { campaign?: string; version?: number; offer?:string } => {
     const result = campaignVersionKey.safeParse({ id: search['campaign'], version: search['version'] });
-    return result.success ? { campaign: result.data.id, version: result.data.version } : {};
+    return {...result.success ? { campaign: result.data.id, version: result.data.version } : {},...typeof search['offer']==='string'?{offer:search['offer']}:{}};
   },
   head: () => ({ meta: [
     { title: "Campaign Builder — Email Direct" },
@@ -104,6 +104,14 @@ function Builder() {
   }
   const sendDraft = digestMode ? { ...d, body: content, ampHtml: '', sponsorOfferId: '' } : { ...d, digestText: '' };
   const selectedServer = inventory.data?.find(server => server.id === d.serverId);
+  useEffect(()=>{
+    if(!search.offer||!sponsorOffers.data)return;
+    const selected=sponsorOffers.data.find(o=>o.id===search.offer);
+    if(selected){setD(p=>({...p,sponsorOfferId:selected.id,offer:selected.name,subject:selected.subject||p.subject,body:selected.html||p.body}));toast.success('Offre chargée dans le Studio');}
+    else toast.error('Cette offre doit être active avant de la charger.');
+    void navigate({search:prev=>{const next={...prev};delete next.offer;return next;},replace:true});
+  },[search.offer,sponsorOffers.data,navigate]);
+
   useEffect(() => { setHasDraft(Boolean(localStorage.getItem(storageKey))); }, []);
   useEffect(() => { if (live) setPreview(content); }, [content, live]);
   const u = (k: keyof Draft, v: string) => setD(p => ({ ...p, [k]: v }));

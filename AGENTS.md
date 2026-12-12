@@ -29,3 +29,8 @@
 - Cake sponsor sync uses an explicit reviewed HTTPS host allowlist and bounded XML reads; never log provider URLs/bodies or parser errors because the affiliate API can echo its query credentials.
 - New Cake offers remain paused without a campaign tracking link; refresh preserves approved links, creatives and activation, and never treats preview links as sending URLs.
 - The seeded cx3 account uses CX3_CAKE_API_KEY server-side as a fallback to its per-account credential; the binding is scoped to its account ID so other sponsors cannot reuse it.
+- Cake daily reports are upserted by account/offer/date in sponsor_daily_stats, separate from finance_entries; never sum reports with S2S conversions or infer paid status from reported revenue.
+- Cake creatives are downloaded only from the reviewed HTTPS dc.ashx host with bounded ZIP/HTML decoding; readiness requires an approved campaign, email permission, HTML and an affiliate link, and activation remains explicit.
+- Resolve sponsor macros only after the public click handler verifies the literal campaign link; preserve independent click IDs and encode each macro value so recipient data cannot change the destination.
+- Sponsor revenue reporting lives under the finance access area with full-width stacked panels; the portal button is navigation, never a simulated authenticated session.
+- Creative ZIP images are stored privately and served as public marketing imagery only when referenced by an offer HTML; reject non-raster MIME signatures, arbitrary paths, and archives with missing images.

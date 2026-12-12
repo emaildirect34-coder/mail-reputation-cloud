@@ -1,0 +1,7 @@
+ALTER TABLE public.sponsor_offers ADD COLUMN cake_campaign_id text, ADD COLUMN approved_subjects text[] NOT NULL DEFAULT '{}', ADD COLUMN approved_from_lines text[] NOT NULL DEFAULT '{}', ADD COLUMN creative_import_status text NOT NULL DEFAULT 'not_imported', ADD COLUMN email_allowed boolean NOT NULL DEFAULT false;
+CREATE TABLE public.sponsor_daily_stats (account_id uuid NOT NULL REFERENCES public.sponsor_accounts(id), cake_offer_id text NOT NULL, report_date date NOT NULL, offer_name text NOT NULL, clicks bigint NOT NULL CHECK(clicks>=0), conversions bigint NOT NULL CHECK(conversions>=0), revenue_cents bigint NOT NULL CHECK(revenue_cents>=0), currency text NOT NULL CHECK(currency IN ('USD','EUR','GBP')), synced_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY(account_id,cake_offer_id,report_date));
+CREATE INDEX sponsor_daily_stats_date ON public.sponsor_daily_stats(report_date,account_id);
+GRANT SELECT ON public.sponsor_daily_stats TO authenticated;
+GRANT ALL ON public.sponsor_daily_stats TO service_role;
+ALTER TABLE public.sponsor_daily_stats ENABLE ROW LEVEL SECURITY;
+CREATE POLICY sponsor_daily_stats_read ON public.sponsor_daily_stats FOR SELECT TO authenticated USING (public.has_role(auth.uid(),'superadmin') OR EXISTS (SELECT 1 FROM public.worker_tasks t WHERE t.user_id=auth.uid() AND t.status='active' AND t.allowed_paths @> ARRAY['/dashboard/finance']::text[]));

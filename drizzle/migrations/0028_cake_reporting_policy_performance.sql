@@ -1,0 +1,1 @@
+ALTER POLICY sponsor_daily_stats_read ON public.sponsor_daily_stats USING ((SELECT public.has_role((SELECT auth.uid()),'superadmin')) OR EXISTS (SELECT 1 FROM public.worker_tasks t WHERE t.user_id=(SELECT auth.uid()) AND t.status='active' AND t.allowed_paths @> ARRAY['/dashboard/finance']::text[]));

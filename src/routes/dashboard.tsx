@@ -11,7 +11,7 @@ import {
   Globe, CloudCog, KeyRound, BadgeCheck, Lock, FlaskConical, MailCheck, Search, BarChart3, MailX, ScanLine,
   ShieldAlert, Ban, ClipboardCheck, FileBarChart, Users, CreditCard, Settings2, Settings, ChevronDown, Bell,
   LogOut, ShieldCheck, Zap, Rocket, Menu, Mail,
-  Database,
+  Database, TrendingUp,
 } from "lucide-react";
 
 export const Route = createFileRoute("/dashboard")({
@@ -36,6 +36,7 @@ const sections: Section[] = [
     { to: "/dashboard/campaigns", icon: Send, label: "Campagnes" },
     { to: "/dashboard/api-keys", icon: Code2, label: "API & SMTP" },
     { to: "/dashboard/templates", icon: FileText, label: "Offres Sponsors" },
+    { to: "/dashboard/finance/sponsors", icon: TrendingUp, label: "Suivi revenus sponsors" },
     { to: "/dashboard/finance", icon: CreditCard, label: "Finances & revenus" },
     { to: "/dashboard/logs", icon: ScrollText, label: "Logs & événements" },
   ]},

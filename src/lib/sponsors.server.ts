@@ -61,7 +61,9 @@ export async function syncSponsorAccount(id: string) {
     }
     const saved=await supabaseAdmin.from('sponsor_accounts').update({synced_at:new Date().toISOString(),last_error:null}).eq('id',id);
     if(saved.error)throw new Error('État de synchronisation non enregistré.');
-    return {imported,skipped:parsed.skipped};
+    const {syncCakeCreatives}=await import('./cake-api.server');
+    const kits=await syncCakeCreatives(id);
+    return {imported,skipped:parsed.skipped,...kits};
   } catch {
     // Never return or log provider bodies, URLs, parser exceptions: they may echo credentials.
     await supabaseAdmin.from('sponsor_accounts').update({last_error:'Synchronisation Cake interrompue : vérifiez la connexion, la devise et les droits API. Les offres déjà importées sont conservées.'}).eq('id',id);

@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { activatedNavigation, isTemplateLink, localForm, messageToken, readTrackingForm, singleFormValue, trackingPageHeaders } from '@/lib/tracking-request';
 import { fillClickId, hasClickId } from '@/lib/postback';
+import { fillSponsorMacros } from '@/lib/cake-reporting';
 
 const invalid = () => new Response('Lien invalide', { status: 404, headers: { 'Cache-Control': 'no-store' } });
 const unavailable = () => new Response('Lien temporairement indisponible', { status: 503, headers: { 'Cache-Control': 'no-store' } });
@@ -26,10 +27,10 @@ async function follow(request: Request, token: string) {
   if (confirm && !qualified) return new Response('Confirmation requise', { status: 400, headers: { 'Cache-Control': 'no-store' } });
 
   const { supabaseAdmin: db } = await import('@/integrations/supabase/client.server');
-  const message = await db.from('campaign_messages').select('id,campaign_id,email,first_name,variant').eq('unsub_token', token).maybeSingle();
+  const message = await db.from('campaign_messages').select('id,campaign_id,email,first_name,variant,server_id').eq('unsub_token', token).maybeSingle();
   if (message.error) return unavailable();
   if (!message.data) return invalid();
-  const campaign = await db.from('campaigns').select('html,subject,from_name,from_email,sponsor_offer_id,ab_variants,ab_winner').eq('id', message.data.campaign_id).maybeSingle();
+  const campaign = await db.from('campaigns').select('html,subject,from_name,from_email,sponsor_offer_id,ab_variants,ab_winner,list_id,vmta_pool_id').eq('id', message.data.campaign_id).maybeSingle();
   if (campaign.error) return unavailable();
   if (!campaign.data) return invalid();
   const { expandCampaignHtml, pickCampaignVariant } = await import('@/lib/sending.server');
@@ -46,8 +47,14 @@ async function follow(request: Request, token: string) {
     if (sponsored) clickId = click.data ?? '';
   }
 
+  let target=fillClickId(destination, clickId);
+  if (sponsored) {
+    const offer=await db.from('sponsor_offers').select('external_id,account_id').eq('id',campaign.data.sponsor_offer_id!).maybeSingle();
+    if(offer.error || !offer.data)return unavailable();
+    target=fillSponsorMacros(target,{offer:offer.data.external_id?.split(':')[0]??campaign.data.sponsor_offer_id!,campaign:message.data.campaign_id,list:campaign.data.list_id??'',email:message.data.email,interface:campaign.data.vmta_pool_id??message.data.server_id,sponsor:offer.data.account_id});
+  }
   return new Response(null, { status: confirm ? 303 : 302, headers: {
-    Location: fillClickId(destination, clickId), 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer',
+    Location: target, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer',
   } });
 }
 

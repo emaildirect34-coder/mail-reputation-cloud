@@ -334,3 +334,8 @@ h1,h2,h3,h4 { letter-spacing: 0; }
   .campaign-studio #deliv [class*="grid-cols-[auto_1fr"] { grid-template-columns: minmax(0, 1fr); }
   .campaign-studio #deliv .whitespace-nowrap { white-space: normal; }
 }
+
+/* Sponsor workspaces retain the galaxy palette without changing other pages. */
+.sponsor-workspace .lux-hero {
+  background: radial-gradient(ellipse at 80% 0%, color-mix(in oklab, var(--neon-violet) 22%, transparent), transparent 65%), var(--card);
+}
