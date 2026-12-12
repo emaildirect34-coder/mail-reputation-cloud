@@ -4329,6 +4329,10 @@ export type Database = {
           used: number
         }[]
       }
+      read_sent_campaign_journey: {
+        Args: { _campaign: string; _page?: number }
+        Returns: Json
+      }
       read_server_maintenance: {
         Args: { _server: string }
         Returns: {

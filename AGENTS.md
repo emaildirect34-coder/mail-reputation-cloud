@@ -40,3 +40,4 @@
 - Driver workspaces reuse shared catalog/revenue components under templates and finance leaf paths; why: existing worker task gates remain intact and account data never crosses drivers.
 - TUNE/Affise adapters use bounded HTTPS affiliate calls and per-account credentials; auto activation applies only to new verified, email-approved offers with creative and tracking, while user pauses survive refresh.
 - Sponsor campaign tracking views leave recipient email and independent click IDs unresolved until verified public clicks; why: previews must not expose recipients or invent attribution.
+- Sent campaign journeys use a service-role-only aggregate RPC behind a superadmin check, with paginated recipients and bounded SMTP events; why: complete totals must not require loading the full audience or exposing private recipient data.

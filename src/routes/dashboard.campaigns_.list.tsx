@@ -110,6 +110,7 @@ function ListPage() {
         number.format(row.total), number.format(row.queued), number.format(row.injected), number.format(row.failed),
         campaigns.data?.isAdmin ? <div className="flex flex-wrap gap-2">
           <Button size="sm" variant="outline" onClick={() => void navigate({ search: { monitor: row.id } })}>Suivi</Button>
+          <Button size="sm" variant="outline" asChild><Link to="/dashboard/campaigns/sent" search={{ campaign: row.id }}>Parcours des emails</Link></Button>
           {row.status === "queued" && <Button size="sm" variant="outline" disabled={busy !== null} onClick={() => void toggle(row.id, "paused")}>Suspendre</Button>}
           {row.status === "paused" && !row.auto_pause_reason && <Button size="sm" variant="outline" disabled={busy !== null} onClick={() => void toggle(row.id, "queued")}>Reprendre</Button>}
         </div> : "—",

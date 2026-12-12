@@ -1,4 +1,6 @@
 # Dashboard design
+- [x] Ajouter la page Campagnes envoyées avec statistiques par offre et parcours paginés.
+- [ ] Vérifier un envoi cx3, la destination et le clic réel : attend l’adresse de test du propriétaire.
 - [x] Recreate the central cockpit from the supplied reference.
 - [x] Align the header and navigation with the cockpit reference.
 - [x] Verify the signed-in dashboard, navigation and small-screen layout.

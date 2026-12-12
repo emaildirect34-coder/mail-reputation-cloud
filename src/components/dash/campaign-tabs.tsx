@@ -1,11 +1,12 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import { Bot, FileText, FlaskConical, LayoutDashboard, Layers, PlusCircle, ShieldCheck } from "lucide-react";
+import { Bot, FileText, FlaskConical, LayoutDashboard, Layers, MailCheck, PlusCircle, ShieldCheck } from "lucide-react";
 
 const tabs = [
   { k: "overview", l: "Vue d'ensemble", i: LayoutDashboard, to: "/dashboard/campaigns" },
   { k: "new", l: "Studio campagne", i: PlusCircle, to: "/dashboard/campaigns/new" },
   { k: "list", l: "Mes campagnes", i: Layers, to: "/dashboard/campaigns/list" },
+  { k: "sent", l: "Campagnes envoyées", i: MailCheck, to: "/dashboard/campaigns/sent" },
   { k: "templates", l: "Templates", i: FileText, to: "/dashboard/templates" },
   { k: "ab", l: "A/B & SMTP", i: FlaskConical, to: "/dashboard/campaigns/ab" },
   { k: "preflight", l: "Tests & Préflight", i: ShieldCheck, to: "/dashboard/preflight" },
