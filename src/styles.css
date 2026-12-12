@@ -335,7 +335,10 @@ h1,h2,h3,h4 { letter-spacing: 0; }
   .campaign-studio #deliv .whitespace-nowrap { white-space: normal; }
 }
 
-/* Sponsor workspaces retain the galaxy palette without changing other pages. */
-.sponsor-workspace .lux-hero {
-  background: radial-gradient(ellipse at 80% 0%, color-mix(in oklab, var(--neon-violet) 22%, transparent), transparent 65%), var(--card);
+
+/* Keep the offer catalog inside the page; long names wrap instead of widening it. */
+.sponsor-offer-table th, .sponsor-offer-table td { overflow-wrap: anywhere; }
+@media (max-width: 639px) {
+  .sponsor-offer-table { overflow-x: auto; }
+  .sponsor-offer-table table { min-width: 640px; }
 }

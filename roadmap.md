@@ -103,3 +103,10 @@
 - [ ] Paiements Cake automatiques : bloqués, API reporting ne confirme pas les encaissements.
 - [x] Extraire et conserver les images relatives des kits ; vérifier leur affichage réel.
 - [ ] Google Drive privé automatique : nécessite une connexion Drive et l’identification du dossier autorisé.
+
+# Catalogue sponsors compact
+- [x] Reprendre le thème du site sur le catalogue et le suivi revenus, choisir un sponsor et afficher son pilote en badge.
+- [x] Supprimer les colonnes Compte/Modèle, mettre le modèle à côté du nom et faire tenir le tableau.
+- [x] Documenter les pilotes disponibles et les sponsors recommandés sans simuler de connexion.
+- [x] Vérifier les interactions et les affichages ordinateur/mobile.
+- [ ] Raccorder de nouveaux réseaux Cake, TUNE ou Affise : nécessite un sponsor choisi, son compte autorisé et ses identifiants.

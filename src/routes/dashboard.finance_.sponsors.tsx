@@ -100,7 +100,7 @@ function Sponsors() {
     .sort()
     .at(-1);
   return (
-    <div className="space sponsor-workspace relative space-y-3 rounded-2xl p-3 text-foreground">
+    <div className="min-w-0 space-y-3 text-foreground">
       <PageHeader
         title="Suivi revenus sponsors"
         desc="Offres synchronisées · clics · conversions · revenus par jour"

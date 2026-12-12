@@ -34,3 +34,5 @@
 - Resolve sponsor macros only after the public click handler verifies the literal campaign link; preserve independent click IDs and encode each macro value so recipient data cannot change the destination.
 - Sponsor revenue reporting lives under the finance access area with full-width stacked panels; the portal button is navigation, never a simulated authenticated session.
 - Creative ZIP images are stored privately and served as public marketing imagery only when referenced by an offer HTML; reject non-raster MIME signatures, arbitrary paths, and archives with missing images.
+
+- Keep the sponsor catalog and revenue pages in the dashboard theme with account-scoped URL filters and a local wrapping table; why: driver badges and compact offer models must not alter shared tables or delivery rules.

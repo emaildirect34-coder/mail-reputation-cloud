@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { PageHeader, Panel, Stat, Pill, DataTable } from "@/components/dash/kit";
+import { PageHeader, Panel, Stat, Pill } from "@/components/dash/kit";
 import {
   readSponsors,
   saveSponsorOffer,
@@ -19,6 +19,7 @@ import {
   importSponsorCreative,
 } from "@/lib/finance.functions";
 import { cakeOfferReady } from "@/lib/cake-reporting";
+import { sponsorCatalogOffers } from "@/lib/sponsor-catalog";
 import { offerInput } from "@/lib/finance.schemas";
 import { SponsorAccountEditor } from "@/components/dash/sponsor-account-editor";
 import type { Database } from "@/integrations/supabase/types";
@@ -29,10 +30,11 @@ import { SponsorPostbackDiagnostics } from "@/components/dash/sponsor-postback-d
 export const Route = createFileRoute("/dashboard/templates")({
   validateSearch: (
     s: Record<string, unknown>,
-  ): { q?: string; status?: string; offer?: string; page?: number } => ({
+  ): { q?: string; status?: string; offer?: string; account?: string; page?: number } => ({
     ...(typeof s["q"] === "string" ? { q: s["q"] } : {}),
     ...(typeof s["status"] === "string" ? { status: s["status"] } : {}),
     ...(typeof s["offer"] === "string" ? { offer: s["offer"] } : {}),
+    ...(typeof s["account"] === "string" ? { account: s["account"] } : {}),
     ...(typeof s["page"] === "number" ? { page: s["page"] } : {}),
   }),
   head: () => ({
@@ -61,14 +63,15 @@ function Offers() {
     selected = filters.offer ?? "",
     filter = filters.status ?? "all",
     page = Math.max(0, Math.floor(filters.page ?? 0));
-  const change = (key: "q" | "status" | "offer" | "page", value: string | number) =>
+  const change = (key: "q" | "status" | "offer" | "account" | "page", value: string | number) =>
     void navigate({
       search: (prev) => {
         const next = { ...prev };
         if (key === "page") next.page = Number(value);
         else if (value) next[key] = String(value);
         else delete next[key];
-        if (key === "q" || key === "status") delete next.page;
+        if (key === "q" || key === "status" || key === "account") delete next.page;
+        if (key === "account") delete next.offer;
         return next;
       },
     });
@@ -160,9 +163,16 @@ function Offers() {
     }
   };
   const accounts = q.data?.accounts ?? [],
-    offers = q.data?.offers ?? [],
-    cur = offers.find((o) => o.id === selected);
-  const list = offers.filter(
+    offers = q.data?.offers ?? [];
+  const account =
+    accounts.find((a) => a.id === filters.account) ??
+    accounts.find((a) => a.id === offers.find((o) => o.id === selected)?.account_id) ??
+    accounts[0];
+  const scopedOffers = sponsorCatalogOffers(offers, account?.id);
+  const cur = scopedOffers.find((o) => o.id === selected);
+  const driverLabel = (provider: string) =>
+    provider === "cake" ? "Cake" : provider === "everflow" ? "Everflow" : "Import manuel";
+  const list = scopedOffers.filter(
     (o) =>
       `${o.name} ${o.external_id ?? ""} ${o.category} ${o.geo.join(" ")} ${accounts.find((a) => a.id === o.account_id)?.name}`
         .toLowerCase()
@@ -191,34 +201,76 @@ function Offers() {
     });
   }
   return (
-    <div className="space sponsor-workspace relative space-y-3 rounded-2xl p-3 text-foreground">
+    <div className="sponsor-catalog min-w-0 space-y-3 text-foreground">
       <PageHeader
         title="Offres Sponsors"
-        desc="Comptes partenaires & catalogue d’offres"
+        desc="Choisissez un sponsor pour consulter ses offres, créatifs et rémunérations."
         action={
-          <Button variant="outline" asChild>
-            <Link to="/dashboard/finance/sponsors">Suivi revenus sponsors</Link>
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Pill>
+              {account ? `Pilote : ${driverLabel(account.provider)}` : "Aucun pilote sélectionné"}
+            </Pill>
+            <Button variant="outline" asChild>
+              <Link to="/dashboard/finance/sponsors">Suivi revenus sponsors</Link>
+            </Button>
+          </div>
         }
       />
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Stat label="Comptes sponsors" value={String(accounts.length)} />
-        <Stat label="Offres" value={String(offers.length)} />
-        <Stat label="Actives" value={String(offers.filter((o) => o.status === "active").length)} />
-        <Stat label="Kits prêts" value={String(offers.filter(cakeOfferReady).length)} />
+        <Stat label="Offres du sponsor" value={String(scopedOffers.length)} />
+        <Stat
+          label="Actives"
+          value={String(scopedOffers.filter((o) => o.status === "active").length)}
+        />
+        <Stat label="Kits prêts" value={String(scopedOffers.filter(cakeOfferReady).length)} />
       </div>
       {q.error && (
         <p role="alert" className="text-destructive">
           {q.error.message}
         </p>
       )}
-      <Panel title="Comprendre les états">
-        <p className="text-sm text-muted-foreground">
-          Le catalogue Cake contient les offres du réseau, pas uniquement vos campagnes approuvées.
-          « En pause » protège les envois sans autorisation email, lien affilié ou créatif.
-          Synchroniser récupère automatiquement les kits des campagnes approuvées ; activez ensuite
-          les offres prêtes après vérification des restrictions.
-        </p>
+      <Panel title="Sponsor & filtres">
+        <div className="flex flex-wrap items-end gap-3">
+          <label className="grid min-w-0 flex-1 gap-1 text-xs font-semibold">
+            Sponsor
+            <select
+              aria-label="Choisir un sponsor"
+              className={cls}
+              value={account?.id ?? ""}
+              onChange={(e) => change("account", e.target.value)}
+            >
+              {!accounts.length && <option value="">Aucun sponsor enregistré</option>}
+              {accounts.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.name} · {driverLabel(a.provider)}
+                </option>
+              ))}
+            </select>
+          </label>
+          {q.data?.isAdmin && (
+            <Button
+              variant="outline"
+              onClick={() => {
+                setEditingAccount(null);
+                setShowAccountEditor(true);
+              }}
+            >
+              <Plus className="size-4" />
+              Ajouter un sponsor
+            </Button>
+          )}
+        </div>
+        <details className="mt-3 text-sm text-muted-foreground">
+          <summary className="cursor-pointer">
+            Pourquoi certaines offres sont-elles en pause ?
+          </summary>
+          <p className="mt-2">
+            L’import du catalogue ne vaut pas autorisation d’envoi. Une offre Cake nécessite une
+            campagne approuvée, l’autorisation email, un lien affilié et un créatif. La
+            synchronisation conserve votre choix d’activation.
+          </p>
+        </details>
         <div className="mt-3 flex flex-wrap gap-2">
           {[
             ["all", "Toutes"],
@@ -415,7 +467,7 @@ function Offers() {
       <Panel title="Catalogue">
         <Input
           aria-label="Rechercher une offre"
-          placeholder="Offre ou compte"
+          placeholder="Nom, identifiant, catégorie ou pays de l’offre"
           value={search}
           onChange={(e) => change("q", e.target.value)}
           className="mb-3"
@@ -425,22 +477,55 @@ function Offers() {
         ) : !list.length ? (
           <p className="text-sm text-muted-foreground">Aucune offre enregistrée.</p>
         ) : (
-          <DataTable
-            cols={["Offre", "Compte", "Modèle", "Rémunération", "GEO", "État", ""]}
-            rows={list.slice(page * 50, page * 50 + 50).map((o) => [
-              o.name,
-              accounts.find((a) => a.id === o.account_id)?.name,
-              o.model,
-              `${o.payout} ${o.model === "RevShare" ? "%" : o.currency}`,
-              o.geo.join(", ") || "—",
-              <Pill tone={o.status === "active" ? "ok" : "warn"}>
-                {o.status === "active" ? "Active" : "En pause"}
-              </Pill>,
-              <Button size="sm" variant="outline" onClick={() => change("offer", o.id)}>
-                Détails
-              </Button>,
-            ])}
-          />
+          <div className="sponsor-offer-table rounded-xl border border-border/60">
+            <table
+              className="w-full table-fixed text-sm"
+              aria-label="Catalogue des offres du sponsor"
+            >
+              <colgroup>
+                <col className="w-[49%]" />
+                <col className="w-[17%]" />
+                <col className="w-[10%]" />
+                <col className="w-[14%]" />
+                <col className="w-[10%]" />
+              </colgroup>
+              <thead>
+                <tr className="bg-primary/5 text-left text-xs text-muted-foreground">
+                  {["Offre", "Rémunération", "GEO", "État", "Actions"].map((name) => (
+                    <th key={name} className="px-3 py-3 font-semibold">
+                      {name}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {list.slice(page * 50, page * 50 + 50).map((o) => (
+                  <tr key={o.id} className="border-t border-border/50 hover:bg-primary/5">
+                    <td className="px-3 py-3">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="min-w-0 break-words font-medium">{o.name}</span>
+                        <Pill>{o.model}</Pill>
+                      </div>
+                    </td>
+                    <td className="px-3 py-3">
+                      {o.payout} {o.model === "RevShare" ? "%" : o.currency}
+                    </td>
+                    <td className="break-words px-3 py-3">{o.geo.join(", ") || "—"}</td>
+                    <td className="px-3 py-3">
+                      <Pill tone={o.status === "active" ? "ok" : "warn"}>
+                        {o.status === "active" ? "Active" : "En pause"}
+                      </Pill>
+                    </td>
+                    <td className="px-3 py-3">
+                      <Button size="sm" variant="outline" onClick={() => change("offer", o.id)}>
+                        Détails
+                      </Button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
           <span className="text-xs text-muted-foreground">
@@ -486,140 +571,95 @@ function Offers() {
           </div>
         </Panel>
       )}
-      <Panel title="Comptes sponsors">
-        {accounts.length ? (
-          <DataTable
-            cols={[
-              "Compte",
-              "Fournisseur",
-              "Devise",
-              "Postback S2S",
-              "Dernière synchronisation",
-              "",
-            ]}
-            rows={accounts.map((a) => [
-              a.name,
-              a.provider,
-              a.currency,
-              (() => {
-                const pb = (pbq.data ?? []).find((x) => x.account_id === a.id);
-                return (
-                  <div className="flex flex-wrap items-center gap-2">
-                    {pb ? (
-                      <Pill tone="ok">
-                        {pb.hits} conversions
-                        {pb.last_at ? ` · ${new Date(pb.last_at).toLocaleString("fr-FR")}` : ""}
-                      </Pill>
-                    ) : (
-                      <span className="text-muted-foreground">Non configuré</span>
-                    )}
-                    {q.data?.isAdmin && (
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        disabled={busy}
-                        onClick={() =>
-                          void (async () => {
-                            if (
-                              pb &&
-                              !confirm("Régénérer ? L’ancienne URL cessera de fonctionner.")
-                            )
-                              return;
-                            try {
-                              const r = await mkPb({ data: { id: a.id } });
-                              const base = window.location.origin.includes("id-preview--")
-                                ? "https://mail-reputation-cloud.lovable.app"
-                                : window.location.origin;
-                              setPbUrl({
-                                name: a.name,
-                                url: `${base}/api/public/postback/${r.token}?click_id={click_id}&payout={payout}&txid={transaction_id}&status={status}`,
-                              });
-                              void pbq.refetch();
-                            } catch (e) {
-                              toast.error(e instanceof Error ? e.message : "Erreur");
-                            }
-                          })()
-                        }
-                      >
-                        {pb ? "Régénérer" : "Créer l’URL"}
-                      </Button>
-                    )}
-                  </div>
-                );
-              })(),
-              <div className="max-w-sm whitespace-normal">
-                {a.synced_at ? new Date(a.synced_at).toLocaleString("fr-FR") : "Jamais"}
-                {a.last_error && <p className="text-destructive">{a.last_error}</p>}
-              </div>,
-              q.data?.isAdmin ? (
-                <div className="flex flex-wrap gap-2">
+      {account && (
+        <Panel title="Actions du sponsor sélectionné">
+          <div className="flex flex-wrap gap-2">
+            {q.data?.isAdmin && (
+              <>
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setEditingAccount(account);
+                    setShowAccountEditor(true);
+                  }}
+                >
+                  Modifier le sponsor
+                </Button>
+                {account.provider !== "manual" && (
                   <Button
                     variant="outline"
-                    size="sm"
+                    disabled={syncMutation.isPending}
+                    onClick={() => syncMutation.mutate({ data: { id: account.id } })}
+                  >
+                    <RefreshCw className="size-4" />
+                    {syncMutation.isPending ? "Synchronisation…" : "Synchroniser offres & créatifs"}
+                  </Button>
+                )}
+                {account.provider === "cake" && (
+                  <Button
+                    variant="outline"
+                    disabled={revenueMutation.isPending}
                     onClick={() => {
-                      setEditingAccount(a);
-                      setShowAccountEditor(true);
+                      const to = new Date().toISOString().slice(0, 10);
+                      revenueMutation.mutate({
+                        data: { id: account.id, from: to.slice(0, 7) + "-01", to },
+                      });
                     }}
                   >
-                    Modifier le sponsor
+                    <RefreshCw className="size-4" />
+                    Synchroniser revenus {account.currency}
                   </Button>
-                  {a.login_url && (
-                    <Button variant="outline" size="sm" asChild>
-                      <a href={a.login_url} target="_blank" rel="noopener noreferrer">
-                        Portail
-                      </a>
-                    </Button>
-                  )}
-                  {a.provider !== "manual" && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      disabled={syncMutation.isPending}
-                      onClick={() => syncMutation.mutate({ data: { id: a.id } })}
-                    >
-                      <RefreshCw className="size-4" />
-                      Synchroniser offres & créatifs
-                    </Button>
-                  )}
-                  {a.provider === "cake" && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      disabled={revenueMutation.isPending}
-                      onClick={() => {
-                        const to = new Date().toISOString().slice(0, 10);
-                        revenueMutation.mutate({
-                          data: { id: a.id, from: to.slice(0, 7) + "-01", to },
-                        });
-                      }}
-                    >
-                      <RefreshCw className="size-4" />
-                      Synchroniser revenus USD
-                    </Button>
-                  )}
-                </div>
-              ) : (
-                "—"
-              ),
-            ])}
-          />
-        ) : (
-          <p className="text-muted-foreground">Aucun compte.</p>
-        )}
-      </Panel>
+                )}
+                <Button
+                  variant="outline"
+                  disabled={busy}
+                  onClick={() =>
+                    void run(async () => {
+                      const existing = (pbq.data ?? []).find((x) => x.account_id === account.id);
+                      if (
+                        existing &&
+                        !confirm("Régénérer ? L’ancienne URL cessera de fonctionner.")
+                      )
+                        return;
+                      const r = await mkPb({ data: { id: account.id } });
+                      const base = window.location.origin.includes("id-preview--")
+                        ? "https://mail-reputation-cloud.lovable.app"
+                        : window.location.origin;
+                      setPbUrl({
+                        name: account.name,
+                        url: `${base}/api/public/postback/${r.token}?click_id={click_id}&payout={payout}&txid={transaction_id}&status={status}`,
+                      });
+                      await pbq.refetch();
+                    })
+                  }
+                >
+                  Configurer le postback S2S
+                </Button>
+              </>
+            )}
+            {account.login_url && (
+              <Button variant="outline" asChild>
+                <a href={account.login_url} target="_blank" rel="noopener noreferrer">
+                  Portail du sponsor
+                </a>
+              </Button>
+            )}
+          </div>
+          <p className="mt-3 text-xs text-muted-foreground">
+            Dernière synchronisation :{" "}
+            {account.synced_at ? new Date(account.synced_at).toLocaleString("fr-FR") : "Jamais"}.
+            Plusieurs comptes peuvent utiliser le même pilote ; chaque compte conserve ses propres
+            identifiants et offres.
+          </p>
+          {account.last_error && (
+            <p role="alert" className="mt-2 text-sm text-destructive">
+              {account.last_error}
+            </p>
+          )}
+        </Panel>
+      )}
       {q.data?.isAdmin && (
         <>
-          <div className="flex flex-wrap gap-2">
-            <Button
-              variant="outline"
-              onClick={() => {
-                setEditingAccount(null);
-                setShowAccountEditor(true);
-              }}
-            >
-              Ajouter un compte sponsor
-            </Button>
-          </div>
           {showAccountEditor && (
             <SponsorAccountEditor
               account={editingAccount}
@@ -762,6 +802,69 @@ function Offers() {
         </>
       )}
       {q.data?.isAdmin && <SponsorImport />}
+      <details className="card-lux">
+        <summary className="cursor-pointer p-4 font-semibold text-primary">
+          Pilotes disponibles & sponsors à évaluer
+        </summary>
+        <div className="space-y-3 px-4 pb-4 text-sm">
+          <p>
+            <strong>Cake · cx3 :</strong> offres, kits approuvés et revenus quotidiens.
+            Préconfiguration disponible ; identifiants propres à chaque compte requis.{" "}
+            <a
+              className="text-primary underline"
+              href="https://publisher.cx3ads.com/affiliate_signup.aspx"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Demande d’affiliation cx3
+            </a>
+          </p>
+          <p>
+            <strong>Everflow :</strong> synchronisation des offres affiliées avec votre clé API.
+            Créatifs et revenus automatiques ne sont pas raccordés ici.{" "}
+            <a
+              className="text-primary underline"
+              href="https://developers-legacy.everflow.io/docs/affiliate/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Documentation officielle
+            </a>
+          </p>
+          <p>
+            <strong>TUNE et Affise :</strong> candidats pour de futurs pilotes, pas encore
+            installés. Leurs APIs affiliées sont documentées, mais nécessitent un compte réseau et
+            une clé autorisée.{" "}
+            <a
+              className="text-primary underline"
+              href="https://developers.tune.com/affiliate/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              TUNE
+            </a>{" "}
+            ·{" "}
+            <a
+              className="text-primary underline"
+              href="https://help-center.affise.com/en/articles/6812840-api-for-offers-and-statistics-affiliates"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Affise
+            </a>
+          </p>
+          <p>
+            <strong>Autres réseaux à évaluer :</strong> MaxBounty et ClickBank. Leur autorisation
+            email et leur compatibilité technique ne sont pas vérifiées pour votre compte ; aucune
+            connexion prête à l’emploi n’est simulée.
+          </p>
+          <p className="text-muted-foreground">
+            Un pilote est le logiciel du réseau, pas un sponsor. Il n’existe pas de meilleur sponsor
+            universel : vérifiez pays, consentement, trafic email autorisé, rémunération, limites et
+            créatifs de chaque offre avant activation.
+          </p>
+        </div>
+      </details>
       <Panel title="Actions rapides">
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" onClick={() => void q.refetch()}>
