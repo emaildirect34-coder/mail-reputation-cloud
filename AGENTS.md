@@ -25,3 +25,7 @@
 - Inbound mail for sending domains (ISP FBL/ARF, async bounces, mailto unsubscribe) is accepted by KumoMTA, logged and dropped; the VPS events script forwards it (complaints via ingestion, mailto tokens to /api/public/unsub); why: one suppression path for every opt-out channel.
 
 - Use the narrow nullableRpc adapter for existing PostgreSQL functions that explicitly accept SQL NULL; generated argument types omit nullability, so preserve null instead of changing defaults or editing generated clients.
+
+- Cake sponsor sync uses an explicit reviewed HTTPS host allowlist and bounded XML reads; never log provider URLs/bodies or parser errors because the affiliate API can echo its query credentials.
+- New Cake offers remain paused without a campaign tracking link; refresh preserves approved links, creatives and activation, and never treats preview links as sending URLs.
+- The seeded cx3 account uses CX3_CAKE_API_KEY server-side as a fallback to its per-account credential; the binding is scoped to its account ID so other sponsors cannot reuse it.

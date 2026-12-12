@@ -1,7 +1,12 @@
 import { z } from 'zod';
 import { canOpen, type Access } from './access';
 export const currencySchema = z.enum(['EUR','USD','GBP']);
-export const accountInput = z.object({ name:z.string().trim().min(1).max(120), provider:z.enum(['manual','everflow']).default('manual'), currency:currencySchema.default('EUR'), apiKey:z.string().max(500).default('') });
+const sponsorUrl = z.string().trim().max(2048).url().refine(value => { const url = URL.parse(value); return !!url && url.protocol === 'https:' && !url.username && !url.password; }, 'Adresse HTTPS sans identifiants requise').or(z.literal('')).default('');
+export const accountInput = z.object({
+ id:z.string().uuid().optional(), name:z.string().trim().min(1).max(120), provider:z.enum(['manual','everflow','cake']).default('manual'), currency:currencySchema.default('EUR'), apiKey:z.string().max(500).default(''),
+ affiliateNumber:z.string().trim().max(40).default(''), campaignApiUrl:sponsorUrl, reportingApiUrl:sponsorUrl, loginUrl:sponsorUrl, homeUrl:sponsorUrl,
+ linkTemplate:z.string().max(2000).default(''), description:z.string().max(5000).default(''), status:z.enum(['active','paused']).default('active'),
+}).superRefine((value,ctx)=>{ if(value.provider==='cake' && !/^[1-9]\d*$/.test(value.affiliateNumber)) ctx.addIssue({code:'custom',path:['affiliateNumber'],message:'Numéro affilié Cake requis'}); });
 export const offerInput = z.object({ id:z.string().uuid().optional(), accountId:z.string().uuid(), externalId:z.string().max(120).optional(), name:z.string().trim().min(1).max(200), category:z.string().max(100).default(''), model:z.enum(['CPA','CPL','CPC','CPM','RevShare']), payout:z.number().finite().min(0).max(1000000), currency:currencySchema, geo:z.array(z.string().max(20)).max(100).default([]), status:z.enum(['active','paused','capped','missing']).default('active'), trackingUrl:z.string().url().refine(s=>s.startsWith('https://'),'URL HTTPS requise').or(z.literal('')).default(''), subject:z.string().max(500).default(''), html:z.string().max(500000).default(''), rules:z.string().max(10000).default('') });
 export const day=z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(s=>!Number.isNaN(Date.parse(s)) && new Date(s).toISOString().slice(0,10)===s,'Date invalide');
 export const financeFilters = z.object({ from:day,to:day,currency:currencySchema,accountId:z.string().uuid().optional(),campaignId:z.string().uuid().optional() }).refine(v=>v.from<=v.to,'Période invalide');

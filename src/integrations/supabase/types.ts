@@ -2325,36 +2325,57 @@ export type Database = {
       }
       sponsor_accounts: {
         Row: {
+          affiliate_number: string
+          campaign_api_url: string
           created_at: string
           created_by: string
           currency: string
+          description: string
+          home_url: string
           id: string
           last_error: string | null
+          link_template: string
+          login_url: string
           name: string
           provider: string
+          reporting_api_url: string
           status: string
           synced_at: string | null
         }
         ComputedFields: never
         Insert: {
+          affiliate_number?: string
+          campaign_api_url?: string
           created_at?: string
           created_by: string
           currency?: string
+          description?: string
+          home_url?: string
           id?: string
           last_error?: string | null
+          link_template?: string
+          login_url?: string
           name: string
           provider?: string
+          reporting_api_url?: string
           status?: string
           synced_at?: string | null
         }
         Update: {
+          affiliate_number?: string
+          campaign_api_url?: string
           created_at?: string
           created_by?: string
           currency?: string
+          description?: string
+          home_url?: string
           id?: string
           last_error?: string | null
+          link_template?: string
+          login_url?: string
           name?: string
           provider?: string
+          reporting_api_url?: string
           status?: string
           synced_at?: string | null
         }

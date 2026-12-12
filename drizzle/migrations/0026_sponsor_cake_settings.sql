@@ -1,0 +1,3 @@
+ALTER TABLE public.sponsor_accounts ADD COLUMN affiliate_number text NOT NULL DEFAULT '', ADD COLUMN campaign_api_url text NOT NULL DEFAULT '', ADD COLUMN reporting_api_url text NOT NULL DEFAULT '', ADD COLUMN login_url text NOT NULL DEFAULT '', ADD COLUMN home_url text NOT NULL DEFAULT '', ADD COLUMN link_template text NOT NULL DEFAULT '', ADD COLUMN description text NOT NULL DEFAULT '';
+ALTER TABLE public.sponsor_accounts DROP CONSTRAINT sponsor_accounts_provider_check;
+ALTER TABLE public.sponsor_accounts ADD CONSTRAINT sponsor_accounts_provider_check CHECK (provider IN ('manual','everflow','cake'));

@@ -29,10 +29,15 @@ export const campaignOffers=createServerFn({method:'POST'}).middleware([requireS
 });
 export const saveSponsorAccount=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(i=>accountInput.parse(i)).handler(async({data,context})=>{
   await authorize(context,'/dashboard/templates',true);
-  if(data.provider==='everflow'&&!data.apiKey.trim()) throw new Error('Clé API affilié Everflow requise');
+  if(data.provider==='everflow'&&!data.id&&!data.apiKey.trim()) throw new Error('Clé API affilié Everflow requise');
+  if(data.provider==='cake') { const {cakeEndpoint}=await import('./sponsor-cake'); cakeEndpoint(data.campaignApiUrl); }
   const {supabaseAdmin}=await import('@/integrations/supabase/client.server');
-  const r=await supabaseAdmin.from('sponsor_accounts').insert({name:data.name,provider:data.provider,currency:data.currency,created_by:context.userId}).select('id').single();check(r.error);if(!r.data) throw new Error('Compte non créé');
-  if(data.apiKey) {const key=await supabaseAdmin.from('sponsor_credentials').insert({account_id:r.data.id,api_key:data.apiKey});if(key.error){await supabaseAdmin.from('sponsor_accounts').delete().eq('id',r.data.id);throw new Error('Clé non enregistrée');}}
+  const row={name:data.name,provider:data.provider,currency:data.currency,status:data.status,affiliate_number:data.affiliateNumber,campaign_api_url:data.campaignApiUrl,reporting_api_url:data.reportingApiUrl,login_url:data.loginUrl,home_url:data.homeUrl,link_template:data.linkTemplate,description:data.description};
+  // Credentials first on edits: a failed key write must never report success.
+  if(data.id && data.apiKey.trim()) { const key=await supabaseAdmin.from('sponsor_credentials').upsert({account_id:data.id,api_key:data.apiKey.trim()}); if(key.error) throw new Error('Clé non enregistrée'); }
+  const r=data.id?await context.supabase.from('sponsor_accounts').update(row).eq('id',data.id).select('id').single():await context.supabase.from('sponsor_accounts').insert({...row,created_by:context.userId}).select('id').single();
+  check(r.error);if(!r.data) throw new Error('Compte non enregistré');
+  if(!data.id && data.apiKey.trim()) {const key=await supabaseAdmin.from('sponsor_credentials').insert({account_id:r.data.id,api_key:data.apiKey.trim()});if(key.error){await supabaseAdmin.from('sponsor_accounts').delete().eq('id',r.data.id);throw new Error('Clé non enregistrée');}}
   return {id:r.data.id};
 });
 export const saveSponsorOffer=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(i=>offerInput.parse(i)).handler(async({data,context})=>{
@@ -42,7 +47,7 @@ export const saveSponsorOffer=createServerFn({method:'POST'}).middleware([requir
 });
 export const syncSponsorOffers=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(i=>z.object({id:z.string().uuid()}).parse(i)).handler(async({data,context})=>{
   await authorize(context,'/dashboard/templates',true);
-  const {syncEverflow}=await import('./sponsors.server');return syncEverflow(data.id);
+  const {syncSponsorAccount}=await import('./sponsors.server');return syncSponsorAccount(data.id);
 });
 export const readFinance=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(i=>financeFilters.parse(i)).handler(async({data,context})=>{
   const isAdmin=await authorize(context,'/dashboard/finance');

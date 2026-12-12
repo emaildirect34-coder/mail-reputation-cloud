@@ -87,3 +87,9 @@
 - [x] Réorganiser la page existante en studio unique fidèle aux captures, avec les options actuelles.
 - [x] Vérifier le brouillon, les contrôles et les affichages ordinateur/mobile.
 - [x] Appliquer les changements Codex 0047–0086, régénérer les types et résoudre les incompatibilités ; 132 tests réussis.
+
+# Sponsor cx3 / Cake
+- [x] Enregistrer cx3, les adresses et le numéro affilié des captures.
+- [x] Ajouter Cake et les paramètres sponsors avec clés privées côté serveur.
+- [x] Vérifier les tests, l’interface et la synchronisation réelle Cake.
+- [x] Appliquer la devise USD confirmée ; relancer et vérifier l’import.
