@@ -9,7 +9,13 @@ import { CampaignOutcomeComparison } from "@/components/dash/campaign-outcomes";
 import { readCampaignList, readDeliverySourceQuality } from "@/lib/sending.functions";
 
 export const Route = createFileRoute("/dashboard/campaigns")({
-  head: () => ({ meta: [{ title: "Campagnes — Email Direct" }] }),
+  head: () => ({ meta: [
+    { title: "Campagnes — Email Direct" },
+    { name: "description", content: "Suivez vos campagnes Email Direct et ouvrez le studio pour préparer une campagne complète." },
+    { property: "og:title", content: "Campagnes — Email Direct" },
+    { property: "og:description", content: "Suivi des campagnes et accès au studio de création Email Direct." },
+    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
+  ] }),
   component: Overview,
 });
 
@@ -22,7 +28,7 @@ function Overview() {
   const n = (value: number) => q.data ? value.toLocaleString("fr-FR") : "—";
   return <div className="space-y-3">
     <ModuleHeader icon={<Layers />} title="Campagnes" desc="Suivi des 50 dernières campagnes enregistrées." actions={
-      q.data?.isAdmin && <Button asChild><Link to="/dashboard/campaigns/new"><Plus />Nouvelle campagne</Link></Button>
+      q.data?.isAdmin && <Button asChild><Link to="/dashboard/campaigns/new"><Plus />Créer une campagne</Link></Button>
     } />
     <CampaignTabs active="overview" />
     {q.error && <p role="alert" className="text-destructive">{q.error.message}</p>}

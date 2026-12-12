@@ -4,7 +4,7 @@ import { Bot, FileText, FlaskConical, LayoutDashboard, Layers, PlusCircle, Shiel
 
 const tabs = [
   { k: "overview", l: "Vue d'ensemble", i: LayoutDashboard, to: "/dashboard/campaigns" },
-  { k: "new", l: "Nouvelle campagne", i: PlusCircle, to: "/dashboard/campaigns/new" },
+  { k: "new", l: "Studio campagne", i: PlusCircle, to: "/dashboard/campaigns/new" },
   { k: "list", l: "Mes campagnes", i: Layers, to: "/dashboard/campaigns/list" },
   { k: "templates", l: "Templates", i: FileText, to: "/dashboard/templates" },
   { k: "ab", l: "A/B & SMTP", i: FlaskConical, to: "/dashboard/campaigns/ab" },

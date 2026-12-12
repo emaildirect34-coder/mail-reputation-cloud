@@ -154,9 +154,9 @@ export function LaunchPanel({ d, testMode, onPoolChange, onTopicChange, onServer
   });
   return (
     <section id="envoi" className="card-lux mb-3 scroll-mt-24 p-3.5">
-      <h2 className="mb-2 flex items-center gap-2 font-display text-[16px] font-bold text-primary"><Rocket className="size-5" />Envoi réel</h2>
+      <h2 className="mb-2 flex items-center gap-2 font-display text-[16px] font-bold text-primary"><Rocket className="size-5" />Audience & options d’envoi</h2>
       {q.error && <p role="alert" className="text-sm text-destructive">{q.error.message}</p>}
-      <div className="mb-3"><EmailTemplateLibrary subject={d.subject} html={d.body} onApply={onDraftContentChange} /></div>
+      <details className="mb-4 border-b border-border pb-3"><summary className="cursor-pointer text-sm font-semibold text-primary">Bibliothèque de contenus</summary><div className="mt-3"><EmailTemplateLibrary subject={d.subject} html={d.body} onApply={onDraftContentChange} /></div></details>
       <div className="grid gap-3 md:grid-cols-[1fr_2fr_auto] md:items-end">
         <div><span className="mb-1 block text-[11.5px] font-semibold text-muted-foreground">Liste de contacts</span>
           <select aria-label="Liste de contacts" className={cls} value={listId} onChange={e => onAudienceChange(e.target.value, '')}><option value="">Choisir une liste</option>{(q.data?.lists ?? []).map(l => <option key={l.id} value={l.id} disabled={!!l.quarantined_at}>{l.name} · {l.quarantined_at ? 'En quarantaine' : `${l.active} actifs`}</option>)}</select></div>
@@ -177,6 +177,13 @@ export function LaunchPanel({ d, testMode, onPoolChange, onTopicChange, onServer
         <Button disabled={busy || testMode || !list || !!list.quarantined_at || !serversReady || !senderReady || invalidWindow || deadlineInvalid || d.body.trim().length < 20 || poolUnavailable || segmentUnavailable || (!!d.schedule && (!q.data?.supportsScheduling || !scheduleLabel))} onClick={() => void submit()}><Rocket className="h-4 w-4" /> {d.schedule ? 'Valider et programmer' : 'Lancer l’envoi'}</Button>
       </div>
       {q.data?.servers.length === 0 && <p className="mt-2 text-xs text-muted-foreground">Aucun serveur avec agent. <Link to="/dashboard/servers" className="text-primary underline">Ajouter un serveur</Link></p>}
+      {!!q.data?.lists.length && <div className="mt-4 overflow-x-auto">
+        <DataTable cols={['Liste source', 'Contacts actifs', 'État', 'Sélection']} rows={q.data.lists.map(source => [
+          source.name, source.active.toLocaleString('fr-FR'), <Pill tone={source.quarantined_at ? 'warn' : 'ok'}>{source.quarantined_at ? 'En quarantaine' : 'Disponible'}</Pill>,
+          <Button size="sm" variant={listId === source.id ? 'default' : 'outline'} disabled={!!source.quarantined_at || busy} onClick={() => onAudienceChange(source.id, '')}>{listId === source.id ? 'Sélectionnée' : 'Sélectionner'}</Button>,
+        ])} />
+      </div>}
+      <div className="campaign-send-options mt-5 grid gap-x-6 gap-y-1 border-y border-border pb-4 lg:grid-cols-2">
       <label className="mt-3 grid max-w-xs gap-1 text-sm">
         Priorité dans la file d’envoi
         <select className={cls} value={d.sendPriority} onChange={event => onPriorityChange(event.target.value)}>
@@ -279,6 +286,7 @@ export function LaunchPanel({ d, testMode, onPoolChange, onTopicChange, onServer
         <SenderQuotaForecast disabled={forecastDisabled || !recipientDomain(d.fromEmail.trim())} input={{ ...forecastInput, fromEmail: d.fromEmail }} />
       </>}
       <p className="mt-2 text-[12px] text-muted-foreground">{testMode ? 'Désactivez le Mode Test pour lancer un envoi réel. ' : ''}Les adresses désinscrites ou en liste de suppression sont retirées automatiquement. Un lien de désinscription en un clic est ajouté à chaque email.{list ? ` Liste choisie : ${list.active} contact(s) actif(s).` : ''} <Link to="/dashboard/suppression" className="text-primary underline">Gérer les listes</Link></p>
+      </div>
       {!!q.data?.campaigns.length && <div className="mt-3"><DataTable cols={['Campagne', 'Objet', 'Programmation', 'Envoyés', 'En file', 'Échecs', 'Exclus', 'État', '']} rows={q.data.campaigns.map(c => [c.name, c.subject, c.scheduled_at ? new Intl.DateTimeFormat('fr-FR', { dateStyle: 'short', timeStyle: 'short', timeZone: profile.data ?? 'UTC' }).format(new Date(c.scheduled_at)) + ' (' + (profile.data ?? 'UTC') + ')' : '—', String(c.sent), String(c.queued), String(c.failed), String(c.suppressed),
         <Pill tone={c.status === 'done' ? 'ok' : c.status === 'queued' ? 'warn' : 'neutral'}>{c.status === 'queued' && c.scheduled_at && Date.parse(c.scheduled_at) > Date.now() ? 'Planifiée' : ({ queued: 'En cours', paused: 'En pause', done: 'Terminée', cancelled: 'Annulée' } as Record<string, string>)[c.status] ?? c.status}</Pill>,
         <div className="flex gap-1">

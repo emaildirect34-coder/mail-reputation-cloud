@@ -10,7 +10,7 @@
 <!-- LOVABLE:END -->
 
 - Keep the overview cockpit in its leaf route, with dashboard-scoped semantic CSS tokens and existing shared controls, to prevent presentation changes from altering delivery logic.
-- Keep campaign creation in its existing leaf route with shared form controls and one persistent draft state across steps, so presentation changes do not change delivery services.
+- Keep the single-page campaign studio in its existing leaf route, with section navigation, shared controls and one persistent draft; reuse the existing guarded launch panel so presentation changes never alter delivery services.
 - Access control: roles live in `user_roles` (superadmin|worker); workers see only dashboard paths listed in their active `worker_tasks`, enforced by `canOpen` in `src/lib/access.ts` and the dashboard layout; why: one source for menu filtering and redirects.
 - Provider credentials live in `provider_accounts` (service-role only, multi-account per provider); all provider HTTP calls go through `src/lib/providers.server.ts` adapters behind superadmin-checked server functions; why: keys never reach the browser and new providers plug in one place.
 - Infrastructure pages share a task-gated read model and admin-only writes; provider inventory preserves assignments and marks missing resources rather than deleting them, so synchronization cannot silently discard configuration.

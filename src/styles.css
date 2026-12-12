@@ -320,3 +320,17 @@ h1,h2,h3,h4 { letter-spacing: 0; }
 @media (max-width:1199px) { .cockpit-hero-grid { grid-template-columns:2fr 1fr; } .cockpit-revenue { grid-column:1/-1; } .cockpit-kpis { grid-template-columns:repeat(3,minmax(0,1fr)); } .cockpit-primary-grid { grid-template-columns:1fr; } .cockpit-secondary-grid,.cockpit-bottom-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .cockpit-secondary-grid> :last-child,.cockpit-bottom-grid> :last-child { grid-column:1/-1; } }
 @media (max-width:639px) { .cockpit-hero-grid { grid-template-columns:1fr; } .cockpit-welcome { min-height:200px; } .cockpit-summary { min-height:145px; } .cockpit-kpis { grid-template-columns:repeat(2,minmax(0,1fr)); } .cockpit-metric { min-height:120px; } .cockpit-secondary-grid,.cockpit-bottom-grid { grid-template-columns:1fr; } .cockpit-gmail-inner { grid-template-columns:140px minmax(0,1fr); gap:8px; } .cockpit-gmail-inner> :last-child { grid-column:1/-1; } .cockpit-gmail-stats { border-right:0; padding-left:10px; } .cockpit-geography img { height:150px; } .cockpit-welcome h1 { font-size:26px; } .cockpit-widget-heading h2 { font-size:11px; } }
 @media (prefers-reduced-motion:reduce) { .lux * { scroll-behavior:auto; transition:none; } }
+
+/* Campaign studio: preserve dashboard tokens while keeping dense forms readable. */
+.campaign-studio .card-lux { border-radius: 8px; box-shadow: none; }
+.campaign-studio section { min-width: 0; }
+.campaign-studio #envoi { background: transparent; border-inline: 0; border-radius: 0; padding-inline: 0; }
+.campaign-studio #envoi > label,
+.campaign-studio #envoi > fieldset { max-width: none; }
+.campaign-studio #envoi > label,
+.campaign-studio #envoi > fieldset,
+.campaign-studio #envoi > p { overflow-wrap: anywhere; }
+@media (max-width: 639px) {
+  .campaign-studio #deliv [class*="grid-cols-[auto_1fr"] { grid-template-columns: minmax(0, 1fr); }
+  .campaign-studio #deliv .whitespace-nowrap { white-space: normal; }
+}

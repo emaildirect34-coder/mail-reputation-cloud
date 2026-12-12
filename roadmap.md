@@ -84,5 +84,6 @@
 - [x] Postback S2S : conversions sponsors en temps réel (URL par compte, {click_id}, dédoublonnage par transaction)
 
 # Studio campagne Cortex
-- [ ] Réorganiser la page existante en studio unique fidèle aux captures, avec les options actuelles.
-- [ ] Vérifier le brouillon, les contrôles et les affichages ordinateur/mobile.
+- [x] Réorganiser la page existante en studio unique fidèle aux captures, avec les options actuelles.
+- [x] Vérifier le brouillon, les contrôles et les affichages ordinateur/mobile.
+- [ ] Résoudre les erreurs de types du lot Codex : bloqué par les changements de schéma non appliqués ; hors refonte visuelle.

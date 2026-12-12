@@ -5,7 +5,6 @@ import { toast } from "sonner";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { Kpi } from "@/components/dash/lux";
-import { CampaignTabs } from "@/components/dash/campaign-tabs";
 import { BuilderDelivery } from "@/components/dash/builder-delivery";
 import { LaunchPanel } from "@/components/dash/launch-panel";
 import { CampaignInboxTest } from "@/components/dash/campaign-inbox-test";
@@ -31,7 +30,7 @@ export const Route = createFileRoute("/dashboard/campaigns_/new")({
     { title: "Campaign Builder — Email Direct" },
     { name: "description", content: "Créez, testez et pilotez vos campagnes : offre, structure email, corps HTML, délivrabilité et préflight sur une seule page." },
     { property: "og:title", content: "Campaign Builder — Email Direct" },
-    { property: "og:description", content: "Constructeur de campagne en 4 colonnes avec aperçu live et préflight." },
+    { property: "og:description", content: "Studio campagne Email Direct : offre, audience, contenu, délivrabilité et tests réunis sur une page." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
   ] }),
   component: Builder,
@@ -56,17 +55,17 @@ function Col({ id, title, icon, children, right }: { id?: string; title: string;
   </section>;
 }
 function Sub({ title, icon, children, right }: { title: string; icon: ReactNode; children: ReactNode; right?: ReactNode }) {
-  return <div className="rounded-xl border border-border/60 bg-primary/[0.03] p-3"><div className="mb-2 flex items-center gap-2"><span className="text-primary [&_svg]:size-4">{icon}</span><h3 className="text-[13px] font-bold text-primary">{title}</h3>{right && <div className="ml-auto">{right}</div>}</div><div className="space-y-2">{children}</div></div>;
+  return <div className="border-t border-border pt-3"><div className="mb-2 flex items-center gap-2"><span className="text-primary [&_svg]:size-4">{icon}</span><h3 className="text-[13px] font-bold text-primary">{title}</h3>{right && <div className="ml-auto">{right}</div>}</div><div className="space-y-2">{children}</div></div>;
 }
 function Row({ label, children, w = "w-28" }: { label: string; children: ReactNode; w?: string }) {
   void w; return <div className="min-w-0 space-y-1"><span className="block text-[11.5px] font-semibold text-muted-foreground">{label}</span><div className="min-w-0">{children}</div></div>;
 }
 function IconBtn({ children, tone = "card", label, onClick }: { children: ReactNode; tone?: "card" | "primary" | "red"; label: string; onClick?: () => void }) {
   const c = tone === "primary" ? "bg-primary text-primary-foreground" : tone === "red" ? "bg-neon-red text-primary-foreground" : "border border-border bg-card text-foreground";
-  return <button type="button" aria-label={label} title={label} onClick={onClick} className={`grid size-7 place-items-center rounded-md [&_svg]:size-3.5 ${c}`}>{children}</button>;
+  return <Button type="button" variant="outline" size="icon" aria-label={label} title={label} onClick={onClick} className={`size-7 [&_svg]:size-3.5 ${c}`}>{children}</Button>;
 }
 function Chip({ children, onClick }: { children: ReactNode; onClick?: () => void }) {
-  return <button type="button" onClick={onClick} className="inline-flex items-center gap-1 rounded-md border border-border bg-card px-2 py-1 text-[11px] font-semibold hover:border-primary/50 [&_svg]:size-3.5 [&_svg]:text-primary">{children}</button>;
+  return <Button type="button" variant="outline" size="sm" onClick={onClick} className="h-7 gap-1 px-2 text-[11px] [&_svg]:size-3.5 [&_svg]:text-primary">{children}</Button>;
 }
 
 function Builder() {
@@ -76,7 +75,10 @@ function Builder() {
   const restoring = !!search.campaign && search.version != null;
   const version = useQuery({
     queryKey: ['campaign-version', search.campaign, search.version], enabled: restoring,
-    queryFn: () => loadVersion({ data: { id: search.campaign!, version: search.version! } }),
+    queryFn: () => {
+      if (!search.campaign || search.version == null) throw new Error("Version introuvable.");
+      return loadVersion({ data: { id: search.campaign, version: search.version } });
+    },
   });
   const readOffers=useServerFn(campaignOffers);
   const sponsorOffers=useQuery({queryKey:['campaign-offers'],queryFn:()=>readOffers()});
@@ -173,12 +175,13 @@ function Builder() {
   }
   const runTests = () => { setLastTest(new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", second: "2-digit" })); ready ? toast.success("Contrôles du brouillon réussis.") : toast.error(`${checks.length - passed} contrôle(s) à corriger.`); };
 
-  return <div id="top" className="scroll-mt-24 space-y-3 pb-4">
+  return <div id="top" className="campaign-studio scroll-mt-24 space-y-4 pb-4">
+    <Button asChild variant="ghost" size="sm" className="px-0 text-muted-foreground"><Link to="/dashboard/campaigns"><ChevronLeft className="size-4" />Retour aux campagnes</Link></Button>
     {/* Header */}
     <div className="flex flex-wrap items-center gap-3">
       <div className="flex items-center gap-3">
         <span className="grid size-14 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-[0_8px_20px_-8px_var(--primary)]"><Mail className="size-8" /></span>
-        <div><h1 className="font-display text-[26px] font-extrabold leading-tight text-primary">Campaign Builder</h1><p className="text-[12.5px] font-semibold">Créez, testez et pilotez vos campagnes avec une précision maximale</p></div>
+        <div><h1 className="font-display text-[26px] font-extrabold leading-tight text-primary">Studio campagne</h1><p className="text-[12.5px] font-semibold text-muted-foreground">Email Direct</p></div>
       </div>
       <label className="ml-2 flex shrink-0 items-center gap-2 whitespace-nowrap text-[13px] font-bold">Mode Test :<Switch checked={testMode} onCheckedChange={setTestMode} /></label>
       <div className="lux-banner flex shrink-0 items-center gap-3 rounded-2xl px-5 py-2.5">
@@ -187,14 +190,18 @@ function Builder() {
         <TrendingUp className="size-8 text-neon-green" />
       </div>
       <div className="ml-auto flex flex-wrap justify-end gap-2">
-        <CampaignInboxTest draft={sendDraft} server={selectedServer} />
-        <button onClick={() => save()} className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-2.5 py-2 text-[12px] whitespace-nowrap font-semibold text-primary"><Save className="size-4" />Enregistrer</button>
-        <button onClick={() => toast("Survolez chaque champ : chaque colonne correspond à une étape de la campagne.")} className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-2.5 py-2 text-[12px] whitespace-nowrap font-semibold"><CircleHelp className="size-4 text-primary" />Aide</button>
-        <button disabled={!hasDraft} onClick={restore} className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-2.5 py-2 text-[12px] whitespace-nowrap font-semibold disabled:opacity-50"><Folder className="size-4 text-primary" />Configs enregistrées</button>
+        <Button variant="outline" size="sm" onClick={save}><Save className="size-4" />Enregistrer</Button>
+        <Button size="sm" className="bg-neon-green text-primary-foreground hover:bg-neon-green/90" onClick={() => { save(); document.getElementById("envoi")?.scrollIntoView({ block: "start", behavior: "instant" }); }}><Rocket className="size-4" />Enregistrer & préparer l’envoi</Button>
+        <Button variant="outline" size="icon" aria-label="Restaurer la configuration enregistrée" title="Configurations enregistrées" disabled={!hasDraft} onClick={restore}><Folder className="size-4" /></Button>
       </div>
     </div>
 
-    <CampaignTabs active="new" />
+    <nav aria-label="Sections du studio campagne" className="flex flex-wrap gap-1 border-y border-border py-2">
+      {[["offre", "Offre & planification", Tag], ["structure", "Structure email", Mail], ["corps", "Contenu & aperçu", Code2], ["deliv", "Délivrabilité", Network], ["envoi", "Audience & options", Users], ["preflight", "Tests & préflight", ShieldCheck]].map(([id, label, Icon]) => {
+        const SectionIcon = Icon as typeof Tag;
+        return <Button key={String(id)} variant="ghost" size="sm" onClick={() => document.getElementById(String(id))?.scrollIntoView({ block: "start", behavior: "instant" })}><SectionIcon className="size-4 text-primary" />{String(label)}</Button>;
+      })}
+    </nav>
     {restoring && <section className="card-lux space-y-2 p-3.5 text-sm" aria-label="Restaurer une version">
       <h2 className="font-semibold">Restaurer la version {search.version}</h2>
       {version.isPending && <p role="status">Chargement de la version…</p>}
@@ -212,7 +219,7 @@ function Builder() {
     </section>}
 
     {/* KPIs */}
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
       <Kpi icon={<Server />} label="Serveurs avec agent" value={inventory.data ? String(inventory.data.length) : "—"} sub="Inventaire KumoMTA" tone="blue" />
       <Kpi icon={<Network />} label="Serveur de la campagne" value={selectedServer ? "1" : "—"} sub={selectedServer?.label ?? "À choisir dans Envoi réel"} tone="blue" />
       <Kpi icon={<Check />} label="Champs renseignés" value={`${passed} / ${checks.length}`} sub={ready ? "Contrôles du brouillon réussis" : "Préflight en attente"} tone={ready ? "green" : "amber"} />
@@ -220,11 +227,7 @@ function Builder() {
       <Kpi icon={<ShieldCheck />} label="Mode d’envoi" value={testMode ? "Test" : "Réel"} sub={d.sponsorOfferId ? "Offre sponsor suivie" : "Liens & désinscription protégés"} tone={testMode ? "amber" : "green"} />
     </div>
 
-    {/* 4 columns */}
-    <div className="grid items-start gap-3 md:grid-cols-2 xl:grid-cols-4">
-      {/* Offre */}
-      <div className="flex min-w-0 flex-col">
-        <Col id="offre" title="Offre" icon={<Tag />}>
+        <Col id="offre" title="Offre & planification" icon={<Tag />}><div className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <Row label="Nom de la campagne" w="w-32">{inp("name")}</Row>
           <Row label="Planifier le" w="w-32"><div className="relative"><CalendarDays className="pointer-events-none absolute left-2 top-1.5 size-4 text-muted-foreground" /><input aria-label="Planifier le" type="datetime-local" value={d.schedule} onChange={e => u("schedule", e.target.value)} className={`${inCls} pl-8`} /></div></Row>
           {d.schedule && <Row label="Fuseau d’envoi" w="w-32">
@@ -237,14 +240,15 @@ function Builder() {
             <select aria-label="Offre sponsor" className={inCls} value={d.sponsorOfferId} onChange={e=>{const o=sponsorOffers.data?.find(o=>o.id===e.target.value);setD(p=>({...p,sponsorOfferId:o?.id??'',offer:o?.name??'',subject:o?.subject||p.subject,body:o?.html||p.body}));}}><option value="">Sélectionner une offre...</option>{(sponsorOffers.data??[]).map(o=><option key={o.id} value={o.id}>{o.name} · {o.payout} {o.currency}</option>)}</select>
             {sponsorOffers.error&&<p role="alert" className="text-xs text-destructive">{sponsorOffers.error.message}</p>}
           </Sub>
-          <p className="text-xs text-muted-foreground">Sélectionnez la liste dans Envoi réel. Pour un contrôle de placement, utilisez Test Inbox avec les boîtes témoins enregistrées.</p>
-        </Col>
-      </div>
 
+        </div></Col>
+    <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(320px,1fr)]">
+      <div className="min-w-0">
       {/* Structure */}
       <div className="flex min-w-0 flex-col">
         <Col id="structure" title="Structure Email" icon={<Mail />}>
-          <Row label="Profil expéditeur">
+          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="sm:col-span-2"><Row label="Profil expéditeur">
             <select aria-label="Profil expéditeur" className={inCls} value={d.senderProfileId} onChange={event => selectProfile(event.target.value)}>
               <option value="">Saisie manuelle</option>
               {d.senderProfileId && !selectedProfile && <option value={d.senderProfileId} disabled>Profil indisponible</option>}
@@ -253,10 +257,12 @@ function Builder() {
             <Link to="/dashboard/sender-profiles" className="mt-1 inline-block text-xs text-primary underline">Gérer les profils</Link>
             {profileChanged && <Button className="ml-2" size="sm" variant="outline" onClick={() => selectProfile(d.senderProfileId)}>Réappliquer le profil</Button>}
           </Row>
-          <Row label="From Name">{inp("fromName", "", "text", !!d.senderProfileId)}</Row>
-          <Row label="From Email">{inp("fromEmail", "", "email", !!d.senderProfileId)}</Row>
-          <Row label="Reply To">{inp("replyTo", "", "email", !!d.senderProfileId)}</Row>
-          <Row label="Subject"><div className="flex items-center gap-2">{inp("subject")}<AiDiagnostic compact input={{skill:'subject',subject:d.subject,body:d.body}} before={d.subject} onApply={v=>u('subject',v)}/></div></Row>
+          </div>
+          <Row label="Nom de l’expéditeur">{inp("fromName", "", "text", !!d.senderProfileId)}</Row>
+          <Row label="Email de l’expéditeur">{inp("fromEmail", "", "email", !!d.senderProfileId)}</Row>
+          <Row label="Adresse de réponse">{inp("replyTo", "", "email", !!d.senderProfileId)}</Row>
+          <Row label="Objet"><div className="flex items-center gap-2">{inp("subject")}<AiDiagnostic compact input={{skill:'subject',subject:d.subject,body:d.body}} before={d.subject} onApply={v=>u('subject',v)}/></div></Row>
+          </div>
           <SubjectOptimizer subject={d.subject} body={d.body} offer={d.offer} onApply={(s, p) => setD(prev => {
             const tag = `<div style="display:none;max-height:0;overflow:hidden;opacity:0">${p.replace(/[<>&]/g, '')}</div>`;
             const re = /<div style="display:none;max-height:0;overflow:hidden;opacity:0">[\s\S]*?<\/div>/;
@@ -294,7 +300,7 @@ function Builder() {
           </div>
           <div className="flex flex-wrap gap-1">{MACROS.map(m => <button type="button" key={m.tag} title={`Insérer ${m.tag}`} className="rounded border border-border bg-card px-1.5 py-0.5 text-[10.5px] font-semibold text-primary" onClick={() => { const t = document.querySelector<HTMLTextAreaElement>('[aria-label="Contenu HTML"]'); const a = t?.selectionStart ?? d.body.length, b = t?.selectionEnd ?? a; const ins = m.tag === "{unsubscribe_url}" ? '<a href="{unsubscribe_url}">Se désinscrire</a>' : m.tag; u("body", d.body.slice(0, a) + ins + d.body.slice(b)); }}>+ {m.label}</button>)}{[["Salutation", "{Bonjour|Salut|Hello} {first_name|à vous}"], ["Accroche", "{Découvrez|Profitez de|Ne manquez pas} {notre offre|cette opportunité}"], ["Bouton", "{J'en profite|Voir l'offre|Je découvre}"]].map(([l, t]) => <button type="button" key={l} title={`Insérer un spintax ${t}`} className="rounded border border-dashed border-primary/50 bg-card px-1.5 py-0.5 text-[10.5px] font-semibold text-primary" onClick={() => { const el = document.querySelector<HTMLTextAreaElement>('[aria-label="Contenu HTML"]'); const a = el?.selectionStart ?? d.body.length, b = el?.selectionEnd ?? a; u("body", d.body.slice(0, a) + t + d.body.slice(b)); }}>✦ {l}</button>)}</div>
           <p className="text-[10.5px] text-muted-foreground">Spintax : <code>{"{Bonjour|Salut}"}</code> (imbricable) · repli : <code>{"{first_name|Cher client}"}</code> — fonctionne aussi dans l'objet.</p>
-          <textarea aria-label="Contenu HTML" value={d.body} onChange={e => u("body", e.target.value)} className="h-36 w-full resize-y rounded-md border border-border bg-card p-2 font-mono text-[11.5px] leading-5 text-primary focus:outline-none focus:ring-1 focus:ring-ring" />
+          <textarea aria-label="Contenu HTML" value={d.body} onChange={e => u("body", e.target.value)} className="min-h-80 w-full resize-y rounded-md border border-border bg-card p-3 font-mono text-[11.5px] leading-5 text-primary focus:outline-none focus:ring-1 focus:ring-ring" />
           <details className="rounded-md border border-border p-2 text-sm">
             <summary className="cursor-pointer font-semibold">AMP for Email (facultatif){d.ampHtml.trim() && " · Activé"}</summary>
             <div className="mt-2 space-y-2">
@@ -332,12 +338,18 @@ function Builder() {
         </Col>
       </div>
 
+      </div>
       {/* Délivrabilité */}
+
       <div className="flex min-w-0 flex-col">
+        <Col title="Tests & placement" icon={<FlaskConical />}>
+          <div className="flex flex-wrap items-center justify-between gap-2"><span className="text-xs text-muted-foreground">Boîtes témoins</span><CampaignInboxTest draft={sendDraft} server={selectedServer} /></div>
+          <div className="flex items-center gap-2 border-t border-border pt-2 text-xs"><ShieldCheck className="size-4 text-neon-amber" />{lastTest ? `Dernier contrôle : ${lastTest}` : "Aucun contrôle du brouillon lancé"}</div>
+        </Col>
         <div id="deliv" className="scroll-mt-24"><BuilderDelivery servers={inventory.data ?? []} serverId={d.serverId} poolId={d.vmtaPoolId} onServer={id => setD(p => ({ ...p, serverId: id, vmtaPoolId: id === p.serverId ? p.vmtaPoolId : "" }))} onPool={id => u("vmtaPoolId", id)} /></div>
         {inventory.error && <p role="alert" className="text-xs text-destructive">{inventory.error.message}</p>}
 
-        <details className="card-lux mb-3 break-inside-avoid p-3.5"><summary className="flex cursor-pointer list-none items-center gap-2 text-[14px] font-bold text-primary"><Braces className="size-5" />Variables (Placeholders)<span className="ml-auto text-lg">+</span></summary>
+        <details className="card-lux mb-3 break-inside-avoid p-3.5"><summary className="flex cursor-pointer list-none items-center gap-2 text-[14px] font-bold text-primary"><Braces className="size-5" />Variables dynamiques & Spintax<span className="ml-auto text-lg">+</span></summary>
           <div className="mt-2 flex flex-wrap gap-1">{["{first_name}", "{to}", "{subject}", "{from_name}", "{from_email}", "{domain}", "{offer_url}", "{unsubscribe_url}", "{smtp_date}", "{n,15}", "{A,3}"].map(v => <button key={v} onClick={() => { navigator.clipboard?.writeText(v); toast.success(`${v} copié.`); }} className="rounded bg-primary/10 px-1.5 py-0.5 font-mono text-[11px] text-primary">{v}</button>)}</div>
         </details>
       </div>
@@ -361,12 +373,12 @@ function Builder() {
           <div className="mt-2 h-1.5 rounded-full bg-muted"><div className="h-1.5 rounded-full bg-neon-green transition-all" style={{ width: `${(passed / checks.length) * 100}%` }} /></div>
         </div>
         <div className="flex items-center gap-2 rounded-xl border border-border/60 p-2.5 text-[12.5px]"><BadgeCheck className="size-5 text-neon-green" />Dernier test : <b>{lastTest ? `Aujourd'hui à ${lastTest}` : "—"}</b>{lastTest && <span className={`ml-auto rounded-full px-2 py-0.5 text-[11px] font-bold ${ready ? "bg-neon-green/15 text-neon-green" : "bg-neon-red/15 text-neon-red"}`}>{ready ? "Réussi" : "Échec"}</span>}</div>
-        <button onClick={runTests} className="inline-flex items-center gap-2 rounded-xl border border-primary/30 bg-card px-5 py-2.5 text-[14px] font-bold text-primary shadow-sm hover:bg-primary/10"><Play className="size-4 fill-current" />Lancer les tests</button>
+        <Button variant="outline" onClick={runTests}><Play className="size-4" />Contrôler le brouillon</Button>
       </div>
     </section>
     <div className={`lux-banner flex items-center justify-center gap-3 rounded-2xl px-4 py-2.5 text-[13px] font-semibold`}>
       {ready ? <ShieldCheck className="size-5 text-neon-green" /> : <Rocket className="size-5 text-neon-amber" />}
-      {ready ? "L'infrastructure de campagne est prête, la validation préflight est réussie et la campagne peut être publiée en toute sécurité." : "Complétez les contrôles du préflight pour publier la campagne en toute sécurité."}
+      {ready ? "Les champs du brouillon sont renseignés. Vérifiez la configuration Gmail et le placement avant de lancer l’envoi." : "Complétez les contrôles du préflight pour publier la campagne en toute sécurité."}
     </div>
   </div>;
 }
