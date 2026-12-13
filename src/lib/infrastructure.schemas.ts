@@ -3,6 +3,13 @@ import { z } from 'zod';
 export const uuidInput = z.object({ id: z.string().uuid() });
 export const poolInput = z.object({ name: z.string().trim().min(1).max(80), purpose: z.enum(['transactional', 'marketing', 'warmup', 'quarantine']) });
 export const assignmentInput = z.object({ ipId: z.string().uuid(), poolId: z.string().uuid().nullable() });
+/** Only unassigned usable sources join Production; existing routing and quarantine are preserved. */
+export function productionCandidates<T extends { active: boolean; family: number; pool_id: string | null; quarantined_at: string | null }>(ips: T[]) {
+  return ips.filter(ip => ip.active && ip.family === 4 && !ip.pool_id && !ip.quarantined_at);
+}
+export function primaryInterface<T extends { address: string }>(ips: T[], primary: string | null) {
+  return primary ? ips.find(ip => ip.address === primary) : undefined;
+}
 export const bindingInput = z.object({ serverId: z.string().uuid(), domainId: z.string().uuid() });
 export const warmupInput = z.object({ ipId: z.string().uuid(), isp: z.enum(['Gmail','Microsoft','Yahoo','Orange','Free / SFR','Autres']), dailyLimits: z.array(z.number().int().min(1).max(1000000)).min(1).max(90) });
 export function plannedQuota(limits: number[], day: number) { return limits[Math.max(0, Math.min(day - 1, limits.length - 1))] ?? 0; }

@@ -1,7 +1,7 @@
 import { createServerFn } from '@tanstack/react-start';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { z } from 'zod';
-import { poolInput, assignmentInput, bindingInput, warmupInput, uuidInput, effectiveDay, infrastructurePaths } from './infrastructure.schemas';
+import { poolInput, assignmentInput, bindingInput, warmupInput, uuidInput, effectiveDay, infrastructurePaths, productionCandidates } from './infrastructure.schemas';
 import type { Tables } from '@/integrations/supabase/types';
 
 async function admin(ctx: { supabase: any; userId: string }) {
@@ -99,6 +99,23 @@ export const createPool = createServerFn({method:'POST'}).middleware([requireSup
   .handler(async ({data,context}) => {const db=await admin(context); const result=await db.from('vmta_pools').insert({...data,created_by:context.userId}).select('id').single(); check(result.error); if (!result.data) throw new Error('Pool non créé.'); const { recordAuditEvent } = await import('./audit-log.server'); await recordAuditEvent(db,{actorId:context.userId,action:'pool.created',entityType:'vmta_pool',entityId:result.data.id}); return {ok:true};});
 export const assignIpPool = createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(i=>assignmentInput.parse(i))
   .handler(async ({data,context}) => {const db=await admin(context); const r=await db.from('server_ips').update({pool_id:data.poolId}).eq('id',data.ipId).eq('active',true).select('id').single(); check(r.error); return {ok:true};});
+export const prepareProductionPool = createServerFn({method:'POST'}).middleware([requireSupabaseAuth])
+  .inputValidator(i => z.object({ serverId: z.string().uuid() }).parse(i))
+  .handler(async ({ data, context }) => {
+    const db = await admin(context);
+    const server = await db.from('managed_servers').select('id').eq('id', data.serverId).single(); check(server.error);
+    const ips = await db.from('server_ips').select('id,active,family,pool_id,quarantined_at').eq('server_id', data.serverId); check(ips.error);
+    const eligible = productionCandidates(ips.data ?? []);
+    if (!eligible.length) return { assigned: 0 };
+    // The unique name prevents concurrent requests from creating duplicate default pools.
+    const insert = await db.from('vmta_pools').upsert({ name: 'Production', purpose: 'marketing', created_by: context.userId }, { onConflict: 'name', ignoreDuplicates: true }); check(insert.error);
+    const pool = await db.from('vmta_pools').select('id,purpose,status').eq('name', 'Production').single(); check(pool.error);
+    if (!pool.data || pool.data.purpose !== 'marketing' || pool.data.status !== 'active') throw new Error('Le pool Production existant n’est pas actif en mode marketing. Vérifiez sa configuration.');
+    const assigned = await db.from('server_ips').update({ pool_id: pool.data.id }).in('id', eligible.map(ip => ip.id)).eq('server_id', data.serverId).eq('active', true).eq('family', 4).is('pool_id', null).is('quarantined_at', null).select('id'); check(assigned.error);
+    const { recordAuditEvent } = await import('./audit-log.server');
+    await recordAuditEvent(db, { actorId: context.userId, action: 'pool.production_prepared', entityType: 'managed_server', entityId: data.serverId, summary: { assigned: assigned.data?.length ?? 0 } });
+    return { assigned: assigned.data?.length ?? 0 };
+  });
 export const saveWarmup = createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(i=>warmupInput.parse(i))
   .handler(async ({data,context}) => {const db=await admin(context); const ip=await db.from('server_ips').select('id').eq('id',data.ipId).eq('active',true).eq('family',4).single(); check(ip.error); check((await db.from('warmup_plans').upsert({ip_id:data.ipId,isp:data.isp,daily_limits:data.dailyLimits,status:'draft',current_day:1,created_by:context.userId},{onConflict:'ip_id,isp'})).error); return {ok:true};});
 export const pauseWarmup = createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(i=>uuidInput.parse(i))

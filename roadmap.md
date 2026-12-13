@@ -1,4 +1,7 @@
 # Dashboard design
+- [x] Simplifier le PTR principal Fotbo et ajouter la préparation protégée du pool Production dans les détails serveur.
+- [x] Clarifier le chargement déjà existant des créatifs sponsors et le suivi des liens dans le Studio ; vérifier la réécriture des liens par test.
+- [ ] Vérifier le PTR Fotbo et le suivi HTTPS sur VPS réel : attend compte Fotbo connecté et agent/relais opérationnels.
 - [x] Ajouter la page Campagnes envoyées avec statistiques par offre et parcours paginés.
 - [ ] Vérifier un envoi cx3, la destination et le clic réel : audience de test créée avec la seule adresse autorisée du propriétaire. Tentative dans le studio le 13 décembre 2026 refusée par la protection : l’agent doit annoncer preferencePermit et reprendre ses remontées (dernière remontée observée le 22 novembre). Aucun envoi ni clic simulé ; attend la mise à jour VPS par Codex.
 - [x] Recreate the central cockpit from the supplied reference.

@@ -251,6 +251,7 @@ function Builder() {
             {sponsorOffers.data&&!sponsorOffers.data.length&&<p className="text-xs text-muted-foreground">Aucune offre prête. Importez un kit dans <Link to="/dashboard/templates" className="underline">Offres Sponsors</Link>.</p>}
             {(()=>{const sel=sponsorOffers.data?.find(o=>o.id===d.sponsorOfferId);return sel&&sel.status!=='active'?<div className="flex items-center justify-between gap-2 rounded-md border border-amber-500/40 bg-amber-500/10 p-2 text-xs"><span className="min-w-0">Cette offre est en pause : activez-la pour pouvoir l'envoyer.</span><Button type="button" size="sm" className="shrink-0" disabled={activate.isPending} onClick={()=>activate.mutate(sel.id)}>Activer</Button></div>:null;})()}
             {sponsorOffers.error&&<p role="alert" className="text-xs text-destructive">{sponsorOffers.error.message}</p>}
+            <p className="text-xs text-muted-foreground">Sélectionner une offre charge son objet et son créatif disponibles dans le brouillon. Le lien affilié reste la destination finale ; les liens HTTP(S) compatibles et le suivi d’ouverture utilisent le sous-domaine de suivi de l’expéditeur s’il est configuré. <Link to="/dashboard/domains" className="underline">Vérifier DNS & suivi</Link>. Les désabonnements restent sur l’adresse du site.</p>
           </Sub>
 
         </div></Col>

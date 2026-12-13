@@ -4,6 +4,15 @@ import { renderMessage } from '@/lib/sending.server';
 import PostalMime from 'postal-mime';
 
 describe('sending rules', () => {
+  it('routes a literal purchase link and open pixel through branded tracking while keeping unsubscribe on the site', async () => {
+    const link = 'https://shop.example.org/buy?offer=123&affiliate=456';
+    const campaign = { from_name: 'Example', from_email: 'sender@example.org', reply_to: null, subject: 'Offre', html: `<a href="${link.replaceAll('&', '&amp;')}">Buy now</a>` };
+    const message = { id: 'message-id', email: 'dest@example.org', first_name: null, unsub_token: 'token' };
+    const mime = await PostalMime.parse(renderMessage(campaign, message, 'https://app.example.org', 'https://t.example.org'));
+    expect(mime.html).toContain(`href="https://t.example.org/api/public/c/token?u=${encodeURIComponent(link)}"`);
+    expect(mime.html).toContain('src="https://t.example.org/api/public/t/token"');
+    expect(mime.html).toContain('href="https://app.example.org/api/public/unsub/token"');
+  });
   it('requires an explicit single sending server for a new campaign', () => {
     const server = '10000000-0000-4000-8000-000000000001';
     const otherServer = '10000000-0000-4000-8000-000000000002';
