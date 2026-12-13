@@ -48,8 +48,8 @@ export function EmailTemplateLibrary({ subject, html, onApply }: { subject: stri
     setTemplateName(active.name);
     toast.success('Modèle chargé dans le brouillon.');
   }
-  return <details className="rounded-lg border p-3 text-sm">
-    <summary className="cursor-pointer font-medium">Modèles enregistrés et blocs réutilisables</summary>
+  return <div className="rounded-lg border p-3 text-sm">
+    <h3 className="font-medium">Modèles enregistrés et blocs réutilisables</h3>
     {query.error && <p role="alert" className="mt-2 text-destructive">{query.error.message}</p>}
     {query.data === null && <p className="mt-2 text-muted-foreground">Applique la migration 0077 pour activer la bibliothèque.</p>}
     {query.data && <div className="mt-3 space-y-4">
@@ -89,5 +89,5 @@ export function EmailTemplateLibrary({ subject, html, onApply }: { subject: stri
         </form>
       </section>
     </div>}
-  </details>;
+  </div>;
 }

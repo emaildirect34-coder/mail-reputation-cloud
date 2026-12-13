@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { recipientTimeZone } from './campaign-schedule';
 import { recipientDomain } from './email-address';
 import { campaignTopics } from './campaign-topics';
+import { pacingInput } from './campaign-pacing';
 
 export const listInput = z.object({ name: z.string().trim().min(1).max(80) });
 export const importInput = z.object({ listId: z.string().uuid(), text: z.string().max(5_000_000), withTimeZones: z.boolean().optional(), reviewedBatch: z.string().regex(/^[a-f0-9]{64}$/).optional() });
@@ -41,6 +42,7 @@ export const launchInput = z.object({
   scheduleTimeZone: z.string().max(80).optional(),
   sunsetDays: z.union([z.literal('isp'), z.literal('off'), z.literal(30), z.literal(60), z.literal(90), z.literal(365)]).default('isp'),
   acceptTypoExclusions: z.boolean().optional(),
+  pacing: pacingInput.optional(),
   targetCountries: z.array(z.string().regex(/^[A-Z]{2}$/)).max(30).optional(),
   sendWindowHours: z.union([z.literal(2), z.literal(4), z.literal(8)]).optional(),
   recipientLocalTime: z.boolean().optional(),

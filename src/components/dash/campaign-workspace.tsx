@@ -102,8 +102,8 @@ export function CampaignNotebook({ id }: { id: string }) {
     onError: error => toast.error(error.message),
   });
   if (query.data === null) return null;
-  return <details className="space-y-2 rounded-md border p-3 text-sm">
-    <summary className="cursor-pointer font-medium">Carnet de campagne</summary>
+  return <div className="space-y-2 rounded-md border p-3 text-sm">
+    <h3 className="font-medium">Carnet de campagne</h3>
     {query.error && <p role="alert" className="text-destructive">{query.error.message}</p>}
     {query.isPending && <p role="status">Chargement…</p>}
     {query.data && <>
@@ -125,5 +125,5 @@ export function CampaignNotebook({ id }: { id: string }) {
         <Button size="sm" disabled={update.isPending || !note.trim()}>Ajouter une note</Button>
       </form>
     </>}
-  </details>;
+  </div>;
 }

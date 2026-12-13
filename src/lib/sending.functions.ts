@@ -666,8 +666,17 @@ export const launchCampaign = createServerFn({ method: 'POST' }).middleware([req
         if (saved.error?.code === 'PGRST205' || saved.error?.code === '42P01') break;
         check(saved.error);
       }
+      const { pacingOffset } = await import('./campaign-pacing');
+      const pacingStart = Date.parse(campaignStart ?? new Date().toISOString());
+      const paced = (index: number) => {
+        const planned = availableAtFor(index);
+        const offset = data.pacing ? pacingOffset(data.pacing, index) : 0;
+        if (!offset) return planned;
+        const at = pacingStart + offset;
+        return planned && Date.parse(planned) > at ? planned : new Date(at).toISOString();
+      };
       const rows = assignServers(keep, data.serverIds).map(({ item, server }, index) => {
-        const availableAt = availableAtFor(index);
+        const availableAt = paced(index);
         return {
           campaign_id: campaignId, contact_id: item.id, email: item.email, first_name: item.first_name, server_id: server,
           ...(availableAt ? { available_at: availableAt } : {}),

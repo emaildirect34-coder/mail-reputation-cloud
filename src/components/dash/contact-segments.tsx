@@ -39,8 +39,8 @@ export function ContactSegments({ listId }: { listId: string }) {
   if (segments.error) return <p role="alert" className="text-destructive">{segments.error.message}</p>;
   if (!segments.data) return <p>Appliquez la migration 0074 pour gérer les segments de la liste.</p>;
   const options = segments.data;
-  return <details className="space-y-2 rounded-md border p-3 text-sm">
-    <summary className="cursor-pointer font-medium">Créer ou comparer un segment</summary>
+  return <div className="space-y-2 rounded-md border p-3 text-sm">
+    <h3 className="font-medium">Créer ou comparer un segment</h3>
     <div className="grid gap-2 sm:grid-cols-2">
       <label className="grid gap-1">Segment de référence
         <select className={selectClass} value={segmentId} disabled={busy} onChange={event => {
@@ -70,5 +70,5 @@ export function ContactSegments({ listId }: { listId: string }) {
       <Button size="sm" disabled={busy || !name.trim() || !compare.data} onClick={() => update.mutate()}>Enregistrer le segment</Button>
     </div>
     {compare.data && <p role="status">{compare.data.previous} avant · {compare.data.next} après · {compare.data.entering} entrant(s) · {compare.data.leaving} sortant(s). Contacts actifs et non supprimés.</p>}
-  </details>;
+  </div>;
 }

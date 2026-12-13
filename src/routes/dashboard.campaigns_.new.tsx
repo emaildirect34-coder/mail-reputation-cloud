@@ -43,6 +43,7 @@ const initial = {
   sendWindowStart: "", sendWindowEnd: "",
   sendPriority: "0",
   listId: "", segmentId: "",
+  pacingRate: "0", pacingUnit: "minute", pacingBatch: "0", pacingPause: "0", pacingPauseUnit: "minute",
 };
 type Draft = typeof initial;
 const storageKey = "email-direct-campaign-draft";
@@ -298,14 +299,14 @@ function Builder() {
           </div>}
           <div hidden={digestMode} className={digestMode ? 'hidden' : 'space-y-2'}>
           <VisualEmailEditor onApply={html => { u('body', html); setPreview(html); }} />
-          <details className="rounded-md border border-border p-2 text-sm">
-            <summary className="cursor-pointer font-semibold">Rédiger avec l’IA</summary>
+          <div className="rounded-md border border-border p-2 text-sm">
+            <h3 className="font-semibold">Rédiger avec l’IA</h3>
             <div className="mt-2 space-y-2">
               <label className="block">Objectif<input className={inCls} value={writingGoal} onChange={e => setWritingGoal(e.target.value)} maxLength={500} /></label>
               <label className="block">Audience<textarea className={inCls} value={writingAudience} onChange={e => setWritingAudience(e.target.value)} maxLength={2000} /></label>
               <AiDiagnostic input={{ skill: 'draft', subject: writingGoal, body: writingAudience }} before={d.body} onApply={v => u('body', v)} />
             </div>
-          </details>
+          </div>
           <div className="flex justify-center gap-1">
             <label className="grid size-7 cursor-pointer place-items-center rounded-md border border-border bg-card" title="Importer"><Upload className="size-3.5" /><input type="file" accept=".html,.htm" className="sr-only" onChange={async e => { const f = e.target.files?.[0]; if (f) { u("body", await f.text()); toast.success("HTML importé."); } }} /></label>
             <IconBtn label="Nouveau" tone="primary" onClick={() => u("body", initial.body)}><span className="text-sm font-bold">+</span></IconBtn>
@@ -314,8 +315,8 @@ function Builder() {
           <div className="flex flex-wrap gap-1">{MACROS.map(m => <button type="button" key={m.tag} title={`Insérer ${m.tag}`} className="rounded border border-border bg-card px-1.5 py-0.5 text-[10.5px] font-semibold text-primary" onClick={() => { const t = document.querySelector<HTMLTextAreaElement>('[aria-label="Contenu HTML"]'); const a = t?.selectionStart ?? d.body.length, b = t?.selectionEnd ?? a; const ins = m.tag === "{unsubscribe_url}" ? '<a href="{unsubscribe_url}">Se désinscrire</a>' : m.tag; u("body", d.body.slice(0, a) + ins + d.body.slice(b)); }}>+ {m.label}</button>)}{[["Salutation", "{Bonjour|Salut|Hello} {first_name|à vous}"], ["Accroche", "{Découvrez|Profitez de|Ne manquez pas} {notre offre|cette opportunité}"], ["Bouton", "{J'en profite|Voir l'offre|Je découvre}"]].map(([l, t]) => <button type="button" key={l} title={`Insérer un spintax ${t}`} className="rounded border border-dashed border-primary/50 bg-card px-1.5 py-0.5 text-[10.5px] font-semibold text-primary" onClick={() => { const el = document.querySelector<HTMLTextAreaElement>('[aria-label="Contenu HTML"]'); const a = el?.selectionStart ?? d.body.length, b = el?.selectionEnd ?? a; u("body", d.body.slice(0, a) + t + d.body.slice(b)); }}>✦ {l}</button>)}</div>
           <p className="text-[10.5px] text-muted-foreground">Spintax : <code>{"{Bonjour|Salut}"}</code> (imbricable) · repli : <code>{"{first_name|Cher client}"}</code> — fonctionne aussi dans l'objet.</p>
           <textarea aria-label="Contenu HTML" value={d.body} onChange={e => u("body", e.target.value)} className="min-h-80 w-full resize-y rounded-md border border-border bg-card p-3 font-mono text-[11.5px] leading-5 text-primary focus:outline-none focus:ring-1 focus:ring-ring" />
-          <details className="rounded-md border border-border p-2 text-sm">
-            <summary className="cursor-pointer font-semibold">AMP for Email (facultatif){d.ampHtml.trim() && " · Activé"}</summary>
+          <div className="rounded-md border border-border p-2 text-sm">
+            <h3 className="font-semibold">AMP for Email (facultatif){d.ampHtml.trim() && " · Activé"}</h3>
             <div className="mt-2 space-y-2">
               <p className="text-xs text-muted-foreground">Collez un document AMP4EMAIL complet. Le corps HTML ci-dessus sert de version de secours. Laissez le champ vide pour envoyer uniquement la version classique.</p>
               <Row label="Document AMP4EMAIL">{area("ampHtml", "h-36", "<!doctype html>", true)}</Row>
@@ -336,7 +337,7 @@ function Builder() {
               </div>
               <p className="text-xs text-muted-foreground">L’affichage interactif dépend du client de messagerie et de l’autorisation de l’expéditeur. <a className="underline" href="https://amp.dev/documentation/guides-and-tutorials/email/learn/validation-workflow/validate_emails/" target="_blank" rel="noreferrer">Validation officielle AMP</a></p>
             </div>
-          </details>
+          </div>
           <div className="flex flex-wrap gap-1.5">
             <Chip onClick={() => toast(`${(d.body.match(/href=/g) ?? []).length} lien(s) détecté(s).`)}><Link2 />Liens</Chip>
             <Chip onClick={() => document.querySelector<HTMLTextAreaElement>('[aria-label="Contenu HTML"]')?.focus()}><Code2 />Éditeur</Chip>
@@ -359,12 +360,12 @@ function Builder() {
           <div className="flex flex-wrap items-center justify-between gap-2"><span className="text-xs text-muted-foreground">Boîtes témoins</span><CampaignInboxTest draft={sendDraft} server={selectedServer} /></div>
           <div className="flex items-center gap-2 border-t border-border pt-2 text-xs"><ShieldCheck className="size-4 text-neon-amber" />{lastTest ? `Dernier contrôle : ${lastTest}` : "Aucun contrôle du brouillon lancé"}</div>
         </Col>
-        <div id="deliv" className="scroll-mt-24"><BuilderDelivery servers={inventory.data ?? []} serverId={d.serverId} poolId={d.vmtaPoolId} onServer={id => setD(p => ({ ...p, serverId: id, vmtaPoolId: id === p.serverId ? p.vmtaPoolId : "" }))} onPool={id => u("vmtaPoolId", id)} /></div>
+        <div id="deliv" className="scroll-mt-24"><BuilderDelivery servers={inventory.data ?? []} serverId={d.serverId} poolId={d.vmtaPoolId} onServer={id => setD(p => ({ ...p, serverId: id, vmtaPoolId: id === p.serverId ? p.vmtaPoolId : "" }))} onPool={id => u("vmtaPoolId", id)} pacing={{ rate: d.pacingRate, unit: d.pacingUnit, batch: d.pacingBatch, pause: d.pacingPause, pauseUnit: d.pacingPauseUnit }} onPacing={(key, value) => u(key, value)} /></div>
         {inventory.error && <p role="alert" className="text-xs text-destructive">{inventory.error.message}</p>}
 
-        <details className="card-lux mb-3 break-inside-avoid p-3.5"><summary className="flex cursor-pointer list-none items-center gap-2 text-[14px] font-bold text-primary"><Braces className="size-5" />Variables dynamiques & Spintax<span className="ml-auto text-lg">+</span></summary>
+        <div className="card-lux mb-3 break-inside-avoid p-3.5"><h3 className="flex   items-center gap-2 text-[14px] font-bold text-primary"><Braces className="size-5" />Variables dynamiques & Spintax</h3>
           <div className="mt-2 flex flex-wrap gap-1">{["{first_name}", "{to}", "{subject}", "{from_name}", "{from_email}", "{domain}", "{offer_url}", "{unsubscribe_url}", "{smtp_date}", "{n,15}", "{A,3}"].map(v => <button key={v} onClick={() => { navigator.clipboard?.writeText(v); toast.success(`${v} copié.`); }} className="rounded bg-primary/10 px-1.5 py-0.5 font-mono text-[11px] text-primary">{v}</button>)}</div>
-        </details>
+        </div>
       </div>
     </div>
 
@@ -375,10 +376,10 @@ function Builder() {
     {/* Préflight */}
     <section id="preflight" className="card-lux mb-3 break-inside-avoid scroll-mt-24 p-3.5">
       <h2 className="mb-2 flex items-center gap-2 font-display text-[16px] font-bold text-primary"><FlaskConical className="size-5" />Résultats des tests & Préflight</h2>
-      <details className="mb-3 rounded-lg border p-2 text-sm">
-        <summary className="cursor-pointer font-medium">Checklist {digestMode ? 'du récapitulatif' : d.sponsorOfferId ? 'de l’offre sponsor' : 'de l’envoi standard'}</summary>
+      <div className="mb-3 rounded-lg border p-2 text-sm">
+        <h3 className="font-medium">Checklist {digestMode ? 'du récapitulatif' : d.sponsorOfferId ? 'de l’offre sponsor' : 'de l’envoi standard'}</h3>
         <ul className="mt-2 list-disc space-y-1 pl-5">{checklist.map(item => <li key={item}>{item}</li>)}</ul>
-      </details>
+      </div>
       <div className="grid items-center gap-3 lg:grid-cols-[1fr_1.4fr_1fr_auto]">
         <div className="flex items-center gap-3 rounded-xl border border-border/60 p-2.5"><span className={`grid size-9 place-items-center rounded-full ${ready ? "bg-neon-green text-primary-foreground" : "bg-neon-amber/20 text-neon-amber"}`}><Check className="size-5" /></span><div><p className="text-[13px] font-bold">{lastTest ? (ready ? "Contrôles du brouillon réussis" : "Corrections nécessaires") : "Tests en attente..."}</p><p className="text-[11.5px] text-muted-foreground">Préflight : validation des paramètres, serveurs et contenu.</p></div></div>
         <div className="rounded-xl border border-border/60 p-2.5">

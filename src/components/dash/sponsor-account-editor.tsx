@@ -240,7 +240,7 @@ export function SponsorAccountEditor({
         <fieldset className="rounded-lg border border-border p-4">
           <legend className="px-2 font-medium">Paramètres des liens de suivi</legend>
           <p className="mb-3 text-sm text-muted-foreground">
-            Références Cortex : [campaign], [offer], [sponsor], [list], [email], [user],
+            Références disponibles : [campaign], [offer], [sponsor], [list], [email], [user],
             [interface].
           </p>
           {field("linkTemplate", "Modèle de lien")}
