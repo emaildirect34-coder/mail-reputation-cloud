@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { z } from 'zod';
-import { InfrastructurePage } from '@/components/dash/infrastructure';
+import { VpsMonitor } from '@/components/dash/vps-monitor';
 export const Route = createFileRoute('/dashboard/servers')({
   validateSearch: (search: Record<string, unknown>): { server?: string } => {
     const server = z.string().uuid().safeParse(search['server']);
@@ -8,9 +8,9 @@ export const Route = createFileRoute('/dashboard/servers')({
   },
   head: () => ({ meta: [
     { title: 'Serveurs réels — Email Direct' },
-    { name: 'description', content: 'Inventaire réel multi-comptes Linode, Vultr, Hetzner et DigitalOcean.' },
+    { name: 'description', content: 'VPS, agents KumoMTA, IP et événements SMTP confirmés.' },
     { property: 'og:title', content: 'Serveurs réels — Email Direct' },
-    { property: 'og:description', content: 'Inventaire réel multi-comptes Linode, Vultr, Hetzner et DigitalOcean.' },
+    { property: 'og:description', content: 'VPS, agents KumoMTA, IP et événements SMTP confirmés.' },
     { property: 'og:type', content: 'website' },
     { name: 'twitter:card', content: 'summary' },
   ] }),
@@ -19,5 +19,5 @@ export const Route = createFileRoute('/dashboard/servers')({
 
 function ServersPage() {
   const { server } = Route.useSearch();
-  return <InfrastructurePage key={server} view="servers" initialServerId={server ?? ''} />;
+  return <VpsMonitor key={server} initialServerId={server ?? ''} />;
 }

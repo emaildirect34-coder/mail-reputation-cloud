@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { agentReady, measuredWarmupDay, protectiveDecision, yieldAllocation, type YieldRow } from '@/lib/autopilot';
+import { agentReady, measuredWarmupDay, protectiveDecision, yieldAllocation, warmupYieldBudget, type YieldRow } from '@/lib/autopilot';
 const healthy = { sample: 1000, delivered: 1000, bounced: 0, complaints: 0, deferred: 0 };
 describe('deterministic autopilot', () => {
   it('holds above 0.08% complaints', () => expect(protectiveDecision({ ...healthy, complaints: 1 })).toBe('hold'));
@@ -17,5 +17,8 @@ describe('deterministic autopilot', () => {
   it('marks a recent compatible configured agent ready without issuing a permit', () => expect(agentReady('online', new Date(1000).toISOString(), { preferencePermit: true, vmtaRouting: true }, 2000, { appliedHash: 'current', expectedHash: 'current', version: 'kumod 2026.09.29' })).toBe(true));
   const row = (id: string, ecpm: number, currency = 'USD'): YieldRow => ({ id, ecpm, currency, name: id, revenue_cents: 1000, delivered: 100, eligible: true });
   it('recommends 90/10 only between eligible measured offers in one currency', () => expect(yieldAllocation([row('a', 20), row('b', 10), row('c', 100, 'EUR'), { ...row('d', 100), eligible: false }], 'USD')).toEqual([{ id: 'a', percent: 90 }, { id: 'b', percent: 10 }]));
+  it('budgets 90/10 within one measured warmup cap', () => expect(warmupYieldBudget([row('a',20),row('b',10)],'USD',100)).toEqual([{id:'a',percent:90,messages:90},{id:'b',percent:10,messages:10}]));
+  it('never exceeds the source cap with rounding', () => expect(warmupYieldBudget([row('a',20),row('b',10)],'USD',7).map(a=>a.messages)).toEqual([6,1]));
+  it('does not allocate on a quarantined source', () => expect(warmupYieldBudget([row('a',20),row('b',10)],'USD',100,true)).toEqual([]));
   it('does not invent yield on too few deliveries', () => expect(yieldAllocation([{ ...row('a', 20), delivered: 99 }], 'USD')).toEqual([]));
 });

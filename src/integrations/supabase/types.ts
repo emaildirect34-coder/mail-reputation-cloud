@@ -1091,6 +1091,28 @@ export type Database = {
           },
         ]
       }
+      daily_reports: {
+        Row: {
+          generated_at: string
+          notification_state: string
+          report: NonNullable<Json>
+          report_date: string
+        }
+        ComputedFields: never
+        Insert: {
+          generated_at?: string
+          notification_state?: string
+          report: NonNullable<Json>
+          report_date: string
+        }
+        Update: {
+          generated_at?: string
+          notification_state?: string
+          report?: NonNullable<Json>
+          report_date?: string
+        }
+        Relationships: []
+      }
       delivery_alerts: {
         Row: {
           campaign_id: string
@@ -3203,6 +3225,48 @@ export type Database = {
         }
         Relationships: []
       }
+      vps_probes: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          expires_at: string
+          id: string
+          lease_token: string | null
+          result: Json | null
+          server_id: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          expires_at?: string
+          id?: string
+          lease_token?: string | null
+          result?: Json | null
+          server_id: string
+          status?: string
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          expires_at?: string
+          id?: string
+          lease_token?: string | null
+          result?: Json | null
+          server_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vps_probes_server_id_fkey"
+            columns: ["server_id"]
+            isOneToOne: false
+            referencedRelation: "managed_servers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       warmup_plans: {
         Row: {
           autonomous: boolean
@@ -3533,6 +3597,7 @@ export type Database = {
         }
         Returns: string
       }
+      build_daily_report_snapshot: { Args: { _end: string }; Returns: Json }
       campaign_audience_page:
         | {
             Args: { _after: string; _list: string; _with_time_zone: boolean }
@@ -3947,6 +4012,25 @@ export type Database = {
           tracking_url: string
         }[]
       }
+      claim_vps_probe: {
+        Args: { _server: string }
+        Returns: {
+          completed_at: string | null
+          created_at: string
+          expires_at: string
+          id: string
+          lease_token: string | null
+          result: Json | null
+          server_id: string
+          status: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "vps_probes"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       claim_webhook_retries: {
         Args: { _limit?: number }
         Returns: {
@@ -4157,6 +4241,21 @@ export type Database = {
           daily_limit: number
           used: number
         }[]
+      }
+      generate_daily_report: {
+        Args: { _date: string }
+        Returns: {
+          generated_at: string
+          notification_state: string
+          report: NonNullable<Json>
+          report_date: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "daily_reports"
+          isOneToOne: false
+          isSetofReturn: true
+        }
       }
       has_recent_delivery_engagement: {
         Args: { _days: number; _email: string }

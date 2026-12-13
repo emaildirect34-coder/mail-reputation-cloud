@@ -246,6 +246,20 @@
       "when": 1797152953194,
       "tag": "0034_allow_active_warmup",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1797156135562,
+      "tag": "0035_vps_probes_daily_reports",
+      "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1797156367402,
+      "tag": "0036_daily_report_distinct_messages",
+      "breakpoints": true
     }
   ]
 }

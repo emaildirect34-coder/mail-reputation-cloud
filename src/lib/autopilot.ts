@@ -35,3 +35,15 @@ export function agentReady(status: string, lastSeen: string | null, metrics: unk
     && !!config?.appliedHash && config.appliedHash === config.expectedHash
     && (config.version?.match(/^kumod (\d{4}\.\d{2}\.\d{2})/)?.[1] ?? '') >= '2026.09.29';
 }
+/** Preview inside a single source/ISP's measured cap; never raises warm-up or changes a campaign. */
+export function warmupYieldBudget(rows: YieldRow[], currency: string, quota: number, protectedSource = false) {
+  if (protectedSource || !Number.isSafeInteger(quota) || quota <= 0) return [];
+  const allocation = yieldAllocation(rows, currency);
+  if (!allocation.length) return [];
+  let assigned = 0;
+  return allocation.map((a, i) => {
+    const messages = i === allocation.length - 1 ? quota - assigned : Math.floor(quota * a.percent / 100);
+    assigned += messages;
+    return { ...a, messages };
+  });
+}

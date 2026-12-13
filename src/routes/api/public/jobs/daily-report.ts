@@ -10,9 +10,9 @@ export const Route = createFileRoute('/api/public/jobs/daily-report')({
         const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
         const { withOperationalJob } = await import('@/lib/operational-jobs.server');
         return withOperationalJob(supabaseAdmin, 'daily-report', async () => {
-          const { sendDailyReport } = await import('@/lib/daily-report.server');
+          const { generateScheduledReport } = await import('@/lib/daily-report.server');
           const [report, retention] = await Promise.allSettled([
-            sendDailyReport(supabaseAdmin),
+            generateScheduledReport(supabaseAdmin),
             supabaseAdmin.from('sponsor_postback_rejections').delete().lt('last_seen', new Date(Date.now() - 30 * 86_400_000).toISOString()),
           ]);
           if (retention.status === 'rejected' || (retention.value.error && !['PGRST205', '42P01'].includes(retention.value.error.code))) {

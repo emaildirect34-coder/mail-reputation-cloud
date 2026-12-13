@@ -139,3 +139,14 @@
 - [x] Vérifier les tests, la compilation et l’affichage ordinateur/mobile.
 - [ ] Vérification Fotbo réelle : attend un compte autorisé et son jeton API dans le formulaire Comptes fournisseurs ; achat automatique attend validation des formats de création, tarifs et réponse fournisseur.
 - [ ] SSH direct sur VPS existant : attend un exécuteur sécurisé sur VPS, sans simulation ni collecte de clés inutiles.
+
+# VPS, Fotbo & rapports — 13 décembre
+- [x] Suivi VPS/agents/IP avec événements récents ; test TCP 25 exécuté depuis le VPS et résultats authentifiés.
+- [x] Espace Fotbo multi-comptes, détails, catalogue réel et synchronisation VPS/IP ; réutiliser l’installateur KumoMTA.
+- [x] Rapport quotidien persistant, mesures distinctes, seuils 0,08 %/3 %, horaire Paris été/hiver.
+- [x] Calculer une prévision 90/10 dans chaque plafond warm-up, sans augmenter les quotas.
+- [ ] Vérifier le test port 25 depuis un VPS réel : attend publication puis exécution du contrôle par Codex sur le VPS.
+- [ ] Activer le trafic 90/10 cx3/TUNE : aucun compte TUNE, campagne, livraison SMTP ni revenu attribué en base à la vérification ; attend connexion TUNE et mesures, puis protocole multi-offres approuvé.
+- [ ] Achat Fotbo / choix OS depuis le site : aucun compte Fotbo ; attend jeton et validation du contrat de prix/création. Création désactivée, aucune commande payante effectuée.
+- [ ] SSH distant : attend exécuteur sécurisé et clés d’hôte vérifiées ; aucune connexion simulée.
+- [ ] Premier rapport quotidien automatique et notifications : attend publication et canal de notification configuré.

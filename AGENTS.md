@@ -48,3 +48,7 @@
 - DNSBL unknown/refused responses never authorize quarantine release; shared scanners stay in server-only helpers, to prevent false recovery and server-function boundary leaks.
 - The single-page installer remains under the servers access area and reuses guarded declaration, domain bindings and token issuance; command preparation is never reported as remote installation, and reinstallation explicitly confirms token invalidation.
 - Fotbo uses bounded App-Token requests and documented inventory fields, never follows provider pagination URLs, and keeps purchase disabled until account-tested pricing/create response contracts exist; unknown prices and floating-IP PTR APIs must not be presented as primary-IP purchase/PTR support.
+
+- VPS probes use scoped leases and an owned tester; never app TCP or inferred provider closure.
+- Daily SQL reports deduplicate messages, persist once per Paris date and gate UTC slots; notifications are requests only.
+- Yield previews respect source/ISP caps; activation needs evidence and approved multi-offer campaigns.

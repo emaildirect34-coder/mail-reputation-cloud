@@ -59,7 +59,10 @@ import { Route as DashboardCampaignsNewRouteImport } from './routes/dashboard.ca
 import { Route as DashboardCampaignsSentRouteImport } from './routes/dashboard.campaigns_.sent'
 import { Route as DashboardFinanceSponsorsRouteImport } from './routes/dashboard.finance_.sponsors'
 import { Route as DashboardLogsSmtpRouteImport } from './routes/dashboard.logs_.smtp'
+import { Route as DashboardServersFotboRouteImport } from './routes/dashboard.servers_.fotbo'
 import { Route as DashboardServersInstallRouteImport } from './routes/dashboard.servers_.install'
+import { Route as DashboardServersPort25RouteImport } from './routes/dashboard.servers_.port25'
+import { Route as DashboardServersReportsRouteImport } from './routes/dashboard.servers_.reports'
 import { Route as DashboardTemplatesDriverRouteImport } from './routes/dashboard.templates_.$driver'
 import { Route as ApiPublicAgentCampaignControlRouteImport } from './routes/api/public/agent/campaign-control'
 import { Route as ApiPublicAgentConfigRouteImport } from './routes/api/public/agent/config'
@@ -67,11 +70,14 @@ import { Route as ApiPublicAgentDanePublicationRouteImport } from './routes/api/
 import { Route as ApiPublicAgentEventsRouteImport } from './routes/api/public/agent/events'
 import { Route as ApiPublicAgentInstallDotshRouteImport } from './routes/api/public/agent/install[.]sh'
 import { Route as ApiPublicAgentJobsRouteImport } from './routes/api/public/agent/jobs'
+import { Route as ApiPublicAgentProbeDotpyRouteImport } from './routes/api/public/agent/probe[.]py'
+import { Route as ApiPublicAgentProbesRouteImport } from './routes/api/public/agent/probes'
 import { Route as ApiPublicAgentReportRouteImport } from './routes/api/public/agent/report'
 import { Route as ApiPublicAgentSuppressionSnapshotRouteImport } from './routes/api/public/agent/suppression-snapshot'
 import { Route as ApiPublicAgentTlsAskRouteImport } from './routes/api/public/agent/tls-ask'
 import { Route as ApiPublicCTokenRouteImport } from './routes/api/public/c/$token'
 import { Route as ApiPublicJobsDailyReportRouteImport } from './routes/api/public/jobs/daily-report'
+import { Route as ApiPublicJobsDailyReportParisRouteImport } from './routes/api/public/jobs/daily-report-paris'
 import { Route as ApiPublicJobsIncidentNotificationsRouteImport } from './routes/api/public/jobs/incident-notifications'
 import { Route as ApiPublicJobsWebhookRetriesRouteImport } from './routes/api/public/jobs/webhook-retries'
 import { Route as ApiPublicPostbackTokenRouteImport } from './routes/api/public/postback/$token'
@@ -334,9 +340,24 @@ const DashboardLogsSmtpRoute = DashboardLogsSmtpRouteImport.update({
   path: '/logs/smtp',
   getParentRoute: () => DashboardRoute,
 } as any)
+const DashboardServersFotboRoute = DashboardServersFotboRouteImport.update({
+  id: '/servers_/fotbo',
+  path: '/servers/fotbo',
+  getParentRoute: () => DashboardRoute,
+} as any)
 const DashboardServersInstallRoute = DashboardServersInstallRouteImport.update({
   id: '/servers_/install',
   path: '/servers/install',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardServersPort25Route = DashboardServersPort25RouteImport.update({
+  id: '/servers_/port25',
+  path: '/servers/port25',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardServersReportsRoute = DashboardServersReportsRouteImport.update({
+  id: '/servers_/reports',
+  path: '/servers/reports',
   getParentRoute: () => DashboardRoute,
 } as any)
 const DashboardTemplatesDriverRoute =
@@ -378,6 +399,17 @@ const ApiPublicAgentJobsRoute = ApiPublicAgentJobsRouteImport.update({
   path: '/api/public/agent/jobs',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicAgentProbeDotpyRoute =
+  ApiPublicAgentProbeDotpyRouteImport.update({
+    id: '/api/public/agent/probe.py',
+    path: '/api/public/agent/probe.py',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicAgentProbesRoute = ApiPublicAgentProbesRouteImport.update({
+  id: '/api/public/agent/probes',
+  path: '/api/public/agent/probes',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicAgentReportRoute = ApiPublicAgentReportRouteImport.update({
   id: '/api/public/agent/report',
   path: '/api/public/agent/report',
@@ -403,6 +435,12 @@ const ApiPublicJobsDailyReportRoute =
   ApiPublicJobsDailyReportRouteImport.update({
     id: '/api/public/jobs/daily-report',
     path: '/api/public/jobs/daily-report',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicJobsDailyReportParisRoute =
+  ApiPublicJobsDailyReportParisRouteImport.update({
+    id: '/api/public/jobs/daily-report-paris',
+    path: '/api/public/jobs/daily-report-paris',
     getParentRoute: () => rootRouteImport,
   } as any)
 const ApiPublicJobsIncidentNotificationsRoute =
@@ -502,7 +540,10 @@ export interface FileRoutesByFullPath {
   '/dashboard/campaigns/sent': typeof DashboardCampaignsSentRoute
   '/dashboard/finance/sponsors': typeof DashboardFinanceSponsorsRoute
   '/dashboard/logs/smtp': typeof DashboardLogsSmtpRoute
+  '/dashboard/servers/fotbo': typeof DashboardServersFotboRoute
   '/dashboard/servers/install': typeof DashboardServersInstallRoute
+  '/dashboard/servers/port25': typeof DashboardServersPort25Route
+  '/dashboard/servers/reports': typeof DashboardServersReportsRoute
   '/dashboard/templates/$driver': typeof DashboardTemplatesDriverRoute
   '/api/public/agent/campaign-control': typeof ApiPublicAgentCampaignControlRoute
   '/api/public/agent/config': typeof ApiPublicAgentConfigRoute
@@ -510,11 +551,14 @@ export interface FileRoutesByFullPath {
   '/api/public/agent/events': typeof ApiPublicAgentEventsRoute
   '/api/public/agent/install.sh': typeof ApiPublicAgentInstallDotshRoute
   '/api/public/agent/jobs': typeof ApiPublicAgentJobsRoute
+  '/api/public/agent/probe.py': typeof ApiPublicAgentProbeDotpyRoute
+  '/api/public/agent/probes': typeof ApiPublicAgentProbesRoute
   '/api/public/agent/report': typeof ApiPublicAgentReportRoute
   '/api/public/agent/suppression-snapshot': typeof ApiPublicAgentSuppressionSnapshotRoute
   '/api/public/agent/tls-ask': typeof ApiPublicAgentTlsAskRoute
   '/api/public/c/$token': typeof ApiPublicCTokenRoute
   '/api/public/jobs/daily-report': typeof ApiPublicJobsDailyReportRoute
+  '/api/public/jobs/daily-report-paris': typeof ApiPublicJobsDailyReportParisRoute
   '/api/public/jobs/incident-notifications': typeof ApiPublicJobsIncidentNotificationsRoute
   '/api/public/jobs/webhook-retries': typeof ApiPublicJobsWebhookRetriesRoute
   '/api/public/postback/$token': typeof ApiPublicPostbackTokenRoute
@@ -574,7 +618,10 @@ export interface FileRoutesByTo {
   '/dashboard/campaigns/sent': typeof DashboardCampaignsSentRoute
   '/dashboard/finance/sponsors': typeof DashboardFinanceSponsorsRoute
   '/dashboard/logs/smtp': typeof DashboardLogsSmtpRoute
+  '/dashboard/servers/fotbo': typeof DashboardServersFotboRoute
   '/dashboard/servers/install': typeof DashboardServersInstallRoute
+  '/dashboard/servers/port25': typeof DashboardServersPort25Route
+  '/dashboard/servers/reports': typeof DashboardServersReportsRoute
   '/dashboard/templates/$driver': typeof DashboardTemplatesDriverRoute
   '/api/public/agent/campaign-control': typeof ApiPublicAgentCampaignControlRoute
   '/api/public/agent/config': typeof ApiPublicAgentConfigRoute
@@ -582,11 +629,14 @@ export interface FileRoutesByTo {
   '/api/public/agent/events': typeof ApiPublicAgentEventsRoute
   '/api/public/agent/install.sh': typeof ApiPublicAgentInstallDotshRoute
   '/api/public/agent/jobs': typeof ApiPublicAgentJobsRoute
+  '/api/public/agent/probe.py': typeof ApiPublicAgentProbeDotpyRoute
+  '/api/public/agent/probes': typeof ApiPublicAgentProbesRoute
   '/api/public/agent/report': typeof ApiPublicAgentReportRoute
   '/api/public/agent/suppression-snapshot': typeof ApiPublicAgentSuppressionSnapshotRoute
   '/api/public/agent/tls-ask': typeof ApiPublicAgentTlsAskRoute
   '/api/public/c/$token': typeof ApiPublicCTokenRoute
   '/api/public/jobs/daily-report': typeof ApiPublicJobsDailyReportRoute
+  '/api/public/jobs/daily-report-paris': typeof ApiPublicJobsDailyReportParisRoute
   '/api/public/jobs/incident-notifications': typeof ApiPublicJobsIncidentNotificationsRoute
   '/api/public/jobs/webhook-retries': typeof ApiPublicJobsWebhookRetriesRoute
   '/api/public/postback/$token': typeof ApiPublicPostbackTokenRoute
@@ -648,7 +698,10 @@ export interface FileRoutesById {
   '/dashboard/campaigns_/sent': typeof DashboardCampaignsSentRoute
   '/dashboard/finance_/sponsors': typeof DashboardFinanceSponsorsRoute
   '/dashboard/logs_/smtp': typeof DashboardLogsSmtpRoute
+  '/dashboard/servers_/fotbo': typeof DashboardServersFotboRoute
   '/dashboard/servers_/install': typeof DashboardServersInstallRoute
+  '/dashboard/servers_/port25': typeof DashboardServersPort25Route
+  '/dashboard/servers_/reports': typeof DashboardServersReportsRoute
   '/dashboard/templates_/$driver': typeof DashboardTemplatesDriverRoute
   '/api/public/agent/campaign-control': typeof ApiPublicAgentCampaignControlRoute
   '/api/public/agent/config': typeof ApiPublicAgentConfigRoute
@@ -656,11 +709,14 @@ export interface FileRoutesById {
   '/api/public/agent/events': typeof ApiPublicAgentEventsRoute
   '/api/public/agent/install.sh': typeof ApiPublicAgentInstallDotshRoute
   '/api/public/agent/jobs': typeof ApiPublicAgentJobsRoute
+  '/api/public/agent/probe.py': typeof ApiPublicAgentProbeDotpyRoute
+  '/api/public/agent/probes': typeof ApiPublicAgentProbesRoute
   '/api/public/agent/report': typeof ApiPublicAgentReportRoute
   '/api/public/agent/suppression-snapshot': typeof ApiPublicAgentSuppressionSnapshotRoute
   '/api/public/agent/tls-ask': typeof ApiPublicAgentTlsAskRoute
   '/api/public/c/$token': typeof ApiPublicCTokenRoute
   '/api/public/jobs/daily-report': typeof ApiPublicJobsDailyReportRoute
+  '/api/public/jobs/daily-report-paris': typeof ApiPublicJobsDailyReportParisRoute
   '/api/public/jobs/incident-notifications': typeof ApiPublicJobsIncidentNotificationsRoute
   '/api/public/jobs/webhook-retries': typeof ApiPublicJobsWebhookRetriesRoute
   '/api/public/postback/$token': typeof ApiPublicPostbackTokenRoute
@@ -723,7 +779,10 @@ export interface FileRouteTypes {
     | '/dashboard/campaigns/sent'
     | '/dashboard/finance/sponsors'
     | '/dashboard/logs/smtp'
+    | '/dashboard/servers/fotbo'
     | '/dashboard/servers/install'
+    | '/dashboard/servers/port25'
+    | '/dashboard/servers/reports'
     | '/dashboard/templates/$driver'
     | '/api/public/agent/campaign-control'
     | '/api/public/agent/config'
@@ -731,11 +790,14 @@ export interface FileRouteTypes {
     | '/api/public/agent/events'
     | '/api/public/agent/install.sh'
     | '/api/public/agent/jobs'
+    | '/api/public/agent/probe.py'
+    | '/api/public/agent/probes'
     | '/api/public/agent/report'
     | '/api/public/agent/suppression-snapshot'
     | '/api/public/agent/tls-ask'
     | '/api/public/c/$token'
     | '/api/public/jobs/daily-report'
+    | '/api/public/jobs/daily-report-paris'
     | '/api/public/jobs/incident-notifications'
     | '/api/public/jobs/webhook-retries'
     | '/api/public/postback/$token'
@@ -795,7 +857,10 @@ export interface FileRouteTypes {
     | '/dashboard/campaigns/sent'
     | '/dashboard/finance/sponsors'
     | '/dashboard/logs/smtp'
+    | '/dashboard/servers/fotbo'
     | '/dashboard/servers/install'
+    | '/dashboard/servers/port25'
+    | '/dashboard/servers/reports'
     | '/dashboard/templates/$driver'
     | '/api/public/agent/campaign-control'
     | '/api/public/agent/config'
@@ -803,11 +868,14 @@ export interface FileRouteTypes {
     | '/api/public/agent/events'
     | '/api/public/agent/install.sh'
     | '/api/public/agent/jobs'
+    | '/api/public/agent/probe.py'
+    | '/api/public/agent/probes'
     | '/api/public/agent/report'
     | '/api/public/agent/suppression-snapshot'
     | '/api/public/agent/tls-ask'
     | '/api/public/c/$token'
     | '/api/public/jobs/daily-report'
+    | '/api/public/jobs/daily-report-paris'
     | '/api/public/jobs/incident-notifications'
     | '/api/public/jobs/webhook-retries'
     | '/api/public/postback/$token'
@@ -868,7 +936,10 @@ export interface FileRouteTypes {
     | '/dashboard/campaigns_/sent'
     | '/dashboard/finance_/sponsors'
     | '/dashboard/logs_/smtp'
+    | '/dashboard/servers_/fotbo'
     | '/dashboard/servers_/install'
+    | '/dashboard/servers_/port25'
+    | '/dashboard/servers_/reports'
     | '/dashboard/templates_/$driver'
     | '/api/public/agent/campaign-control'
     | '/api/public/agent/config'
@@ -876,11 +947,14 @@ export interface FileRouteTypes {
     | '/api/public/agent/events'
     | '/api/public/agent/install.sh'
     | '/api/public/agent/jobs'
+    | '/api/public/agent/probe.py'
+    | '/api/public/agent/probes'
     | '/api/public/agent/report'
     | '/api/public/agent/suppression-snapshot'
     | '/api/public/agent/tls-ask'
     | '/api/public/c/$token'
     | '/api/public/jobs/daily-report'
+    | '/api/public/jobs/daily-report-paris'
     | '/api/public/jobs/incident-notifications'
     | '/api/public/jobs/webhook-retries'
     | '/api/public/postback/$token'
@@ -907,11 +981,14 @@ export interface RootRouteChildren {
   ApiPublicAgentEventsRoute: typeof ApiPublicAgentEventsRoute
   ApiPublicAgentInstallDotshRoute: typeof ApiPublicAgentInstallDotshRoute
   ApiPublicAgentJobsRoute: typeof ApiPublicAgentJobsRoute
+  ApiPublicAgentProbeDotpyRoute: typeof ApiPublicAgentProbeDotpyRoute
+  ApiPublicAgentProbesRoute: typeof ApiPublicAgentProbesRoute
   ApiPublicAgentReportRoute: typeof ApiPublicAgentReportRoute
   ApiPublicAgentSuppressionSnapshotRoute: typeof ApiPublicAgentSuppressionSnapshotRoute
   ApiPublicAgentTlsAskRoute: typeof ApiPublicAgentTlsAskRoute
   ApiPublicCTokenRoute: typeof ApiPublicCTokenRoute
   ApiPublicJobsDailyReportRoute: typeof ApiPublicJobsDailyReportRoute
+  ApiPublicJobsDailyReportParisRoute: typeof ApiPublicJobsDailyReportParisRoute
   ApiPublicJobsIncidentNotificationsRoute: typeof ApiPublicJobsIncidentNotificationsRoute
   ApiPublicJobsWebhookRetriesRoute: typeof ApiPublicJobsWebhookRetriesRoute
   ApiPublicPostbackTokenRoute: typeof ApiPublicPostbackTokenRoute
@@ -1272,11 +1349,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardLogsSmtpRouteImport
       parentRoute: typeof DashboardRoute
     }
+    '/dashboard/servers_/fotbo': {
+      id: '/dashboard/servers_/fotbo'
+      path: '/servers/fotbo'
+      fullPath: '/dashboard/servers/fotbo'
+      preLoaderRoute: typeof DashboardServersFotboRouteImport
+      parentRoute: typeof DashboardRoute
+    }
     '/dashboard/servers_/install': {
       id: '/dashboard/servers_/install'
       path: '/servers/install'
       fullPath: '/dashboard/servers/install'
       preLoaderRoute: typeof DashboardServersInstallRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/servers_/port25': {
+      id: '/dashboard/servers_/port25'
+      path: '/servers/port25'
+      fullPath: '/dashboard/servers/port25'
+      preLoaderRoute: typeof DashboardServersPort25RouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/servers_/reports': {
+      id: '/dashboard/servers_/reports'
+      path: '/servers/reports'
+      fullPath: '/dashboard/servers/reports'
+      preLoaderRoute: typeof DashboardServersReportsRouteImport
       parentRoute: typeof DashboardRoute
     }
     '/dashboard/templates_/$driver': {
@@ -1328,6 +1426,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicAgentJobsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/agent/probe.py': {
+      id: '/api/public/agent/probe.py'
+      path: '/api/public/agent/probe.py'
+      fullPath: '/api/public/agent/probe.py'
+      preLoaderRoute: typeof ApiPublicAgentProbeDotpyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/agent/probes': {
+      id: '/api/public/agent/probes'
+      path: '/api/public/agent/probes'
+      fullPath: '/api/public/agent/probes'
+      preLoaderRoute: typeof ApiPublicAgentProbesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/agent/report': {
       id: '/api/public/agent/report'
       path: '/api/public/agent/report'
@@ -1361,6 +1473,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/jobs/daily-report'
       fullPath: '/api/public/jobs/daily-report'
       preLoaderRoute: typeof ApiPublicJobsDailyReportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/jobs/daily-report-paris': {
+      id: '/api/public/jobs/daily-report-paris'
+      path: '/api/public/jobs/daily-report-paris'
+      fullPath: '/api/public/jobs/daily-report-paris'
+      preLoaderRoute: typeof ApiPublicJobsDailyReportParisRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/jobs/incident-notifications': {
@@ -1464,7 +1583,10 @@ interface DashboardRouteChildren {
   DashboardCampaignsSentRoute: typeof DashboardCampaignsSentRoute
   DashboardFinanceSponsorsRoute: typeof DashboardFinanceSponsorsRoute
   DashboardLogsSmtpRoute: typeof DashboardLogsSmtpRoute
+  DashboardServersFotboRoute: typeof DashboardServersFotboRoute
   DashboardServersInstallRoute: typeof DashboardServersInstallRoute
+  DashboardServersPort25Route: typeof DashboardServersPort25Route
+  DashboardServersReportsRoute: typeof DashboardServersReportsRoute
   DashboardTemplatesDriverRoute: typeof DashboardTemplatesDriverRoute
   DashboardFinanceSponsorsDriverRoute: typeof DashboardFinanceSponsorsDriverRoute
   DashboardTemplatesDriverConnectRoute: typeof DashboardTemplatesDriverConnectRoute
@@ -1512,7 +1634,10 @@ const DashboardRouteChildren: DashboardRouteChildren = {
   DashboardCampaignsSentRoute: DashboardCampaignsSentRoute,
   DashboardFinanceSponsorsRoute: DashboardFinanceSponsorsRoute,
   DashboardLogsSmtpRoute: DashboardLogsSmtpRoute,
+  DashboardServersFotboRoute: DashboardServersFotboRoute,
   DashboardServersInstallRoute: DashboardServersInstallRoute,
+  DashboardServersPort25Route: DashboardServersPort25Route,
+  DashboardServersReportsRoute: DashboardServersReportsRoute,
   DashboardTemplatesDriverRoute: DashboardTemplatesDriverRoute,
   DashboardFinanceSponsorsDriverRoute: DashboardFinanceSponsorsDriverRoute,
   DashboardTemplatesDriverConnectRoute: DashboardTemplatesDriverConnectRoute,
@@ -1538,12 +1663,15 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicAgentEventsRoute: ApiPublicAgentEventsRoute,
   ApiPublicAgentInstallDotshRoute: ApiPublicAgentInstallDotshRoute,
   ApiPublicAgentJobsRoute: ApiPublicAgentJobsRoute,
+  ApiPublicAgentProbeDotpyRoute: ApiPublicAgentProbeDotpyRoute,
+  ApiPublicAgentProbesRoute: ApiPublicAgentProbesRoute,
   ApiPublicAgentReportRoute: ApiPublicAgentReportRoute,
   ApiPublicAgentSuppressionSnapshotRoute:
     ApiPublicAgentSuppressionSnapshotRoute,
   ApiPublicAgentTlsAskRoute: ApiPublicAgentTlsAskRoute,
   ApiPublicCTokenRoute: ApiPublicCTokenRoute,
   ApiPublicJobsDailyReportRoute: ApiPublicJobsDailyReportRoute,
+  ApiPublicJobsDailyReportParisRoute: ApiPublicJobsDailyReportParisRoute,
   ApiPublicJobsIncidentNotificationsRoute:
     ApiPublicJobsIncidentNotificationsRoute,
   ApiPublicJobsWebhookRetriesRoute: ApiPublicJobsWebhookRetriesRoute,
