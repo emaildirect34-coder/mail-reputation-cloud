@@ -13,6 +13,7 @@ import { listAccounts } from "@/lib/providers.functions";
 import { listPlacementSeeds, removePlacementSeed, savePlacementSeed } from "@/lib/ops.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { campaignTimeZone } from "@/lib/campaign-schedule";
+import { readTelegramStatus, sendTelegramTest } from "@/lib/telegram.functions";
 import { readCampaignFrequencyPolicy, setCampaignFrequencyPolicy } from "@/lib/sending.functions";
 
 export const Route = createFileRoute("/dashboard/settings")({
@@ -52,7 +53,7 @@ const INTEGRATIONS: { cat: string; items: { name: string; desc: string; provider
   { cat: "Alertes & Hermes", items: [
     { name: "Slack", desc: "Alertes rebonds, blacklists et coupe-circuits." },
     { name: "Discord", desc: "Salon d'alertes pour l'équipe." },
-    { name: "Telegram", desc: "Alertes 24/7 et validation des actions Hermes." },
+    { name: "Telegram", desc: "Alertes critiques 24/7 et rapport quotidien de 8 h." },
     { name: "PagerDuty", desc: "Escalade d'astreinte en cas de panne." },
   ]},
   { cat: "Validation & Anti-spam", items: [
@@ -297,14 +298,35 @@ function Security() {
   </Panel>;
 }
 
+function TelegramPanel() {
+  const status = useServerFn(readTelegramStatus), test = useServerFn(sendTelegramTest);
+  const q = useQuery({ queryKey: ["telegram-status"], queryFn: () => status(), retry: false });
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState("");
+  return <Panel title="Alertes Telegram">
+    <div className="mb-3 flex flex-wrap items-center gap-2">
+      {q.data && <Badge variant={q.data.configured ? "default" : "secondary"}>{q.data.configured ? "Configuré" : "Non configuré"}</Badge>}
+      {q.error && <p role="alert" className="text-sm text-destructive">{q.error.message}</p>}
+    </div>
+    <p className="mb-3 text-sm text-muted-foreground">Vous recevez sur Telegram : IP mises en quarantaine, plaintes au-dessus de 0,08 %, serveurs sans signal, liens sponsors à vérifier, envois bloqués et le rapport quotidien de 8 h.</p>
+    {q.data && !q.data.configured && <p className="mb-3 text-sm">Créez un bot avec @BotFather, envoyez-lui un message, puis enregistrez son jeton et l’identifiant de la conversation dans le formulaire sécurisé.</p>}
+    <Button variant="outline" disabled={busy || !q.data?.configured} onClick={async () => {
+      setBusy(true); setNotice("");
+      try { const r = await test(); setNotice(r.ok ? "Message de test envoyé : vérifiez Telegram." : r.error); }
+      catch (e) { setNotice((e as Error).message); } finally { setBusy(false); }
+    }}>Envoyer un message de test</Button>
+    {notice && <p role="status" className="mt-2 text-sm">{notice}</p>}
+  </Panel>;
+}
+
 function Notifications() {
-  return <Panel title="Notifications">
+  return <><TelegramPanel /><Panel title="Notifications">
     <p className="mb-3 text-sm text-muted-foreground">Consultez les alertes d’envoi enregistrées et gérez les destinations webhook.</p>
     <div className="flex flex-wrap gap-2">
       <Button variant="outline" asChild><Link to="/dashboard/shield">Voir les alertes</Link></Button>
       <Button variant="outline" asChild><Link to="/dashboard/webhooks">Gérer les webhooks</Link></Button>
     </div>
-  </Panel>;
+  </Panel></>;
 }
 
 function Billing() {

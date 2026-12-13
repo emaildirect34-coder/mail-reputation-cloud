@@ -1,17 +1,17 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/integrations/supabase/types';
+import { telegramConfig } from './telegram.server';
 
 type Channel = { name: 'telegram' | 'whatsapp'; send: (text: string) => Promise<Response> };
 
 function channels() {
   const env = process.env;
   const enabled: Channel[] = [];
-  const telegramToken = env['TELEGRAM_BOT_TOKEN'];
-  const chatId = env['TELEGRAM_CHAT_ID'];
-  if (telegramToken && /^\d+:[A-Za-z0-9_-]+$/.test(telegramToken) && chatId) {
-    enabled.push({ name: 'telegram', send: text => fetch(`https://api.telegram.org/bot${telegramToken}/sendMessage`, {
+  const telegram = telegramConfig();
+  if (telegram) {
+    enabled.push({ name: 'telegram', send: text => fetch(`https://api.telegram.org/bot${telegram.token}/sendMessage`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, redirect: 'error', signal: AbortSignal.timeout(8_000),
-      body: JSON.stringify({ chat_id: chatId, text }),
+      body: JSON.stringify({ chat_id: telegram.chatId, text }),
     }) });
   }
   const token = env['WHATSAPP_ACCESS_TOKEN'];

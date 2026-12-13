@@ -11,7 +11,10 @@ export async function sendDailyReport(db: any) {
   const { reportText } = await import('./daily-report');
   const { fireWebhooks } = await import('./webhooks.server');
   const report = await buildDailyReport(db);
-  await fireWebhooks('daily_report', { ...report, text: reportText(report) });
+  const text = reportText(report);
+  await fireWebhooks('daily_report', { ...report, text });
+  const { sendTelegram } = await import('./telegram.server');
+  await sendTelegram(`Email Direct · Rapport quotidien\n${text}`);
   return report;
 }
 
@@ -26,7 +29,11 @@ export async function generateScheduledReport(db: any, now = new Date()) {
   const { fireWebhooks } = await import('./webhooks.server');
   const { reportText } = await import('./daily-report');
   const report = row.report as DailyReport;
-  const requested = await fireWebhooks('daily_report', { ...report, text: reportText(report) });
+  const text = reportText(report);
+  const hooked = await fireWebhooks('daily_report', { ...report, text });
+  const { sendTelegram } = await import('./telegram.server');
+  const telegram = await sendTelegram(`Email Direct · Rapport quotidien 8 h\n${text}`);
+  const requested = hooked || telegram.ok;
   const saved = await db.from('daily_reports').update({ notification_state: requested ? 'requested' : 'no_endpoint' }).eq('report_date', clock.date);
   if (saved.error) throw new Error('Rapport conserve, statut de notification indisponible.');
   return { generated: true, notificationRequested: requested };
