@@ -6,3 +6,4 @@
 - SMTP/API credentials stay service-role-only and configured is not verified; why: storing a connection must not silently enable campaign delivery.
 
 - SSH bootstrap uses scoped sealed jobs, owned IPs and pinned keys; no arbitrary commands or inferred agent health, to protect root access.
+- Email API "Tester la connexion" uses read-only provider endpoints and only marks credentials verified; why: a passing check must never route campaigns.

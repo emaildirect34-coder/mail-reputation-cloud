@@ -46,3 +46,8 @@ export const importDiscoveredIps=createServerFn({method:'POST'}).middleware([req
   check((await db.from('server_ips').upsert(addresses.map(address=>({server_id:r.data!.server_id,address,family:4,active:true,synced_at:new Date().toISOString()})),{onConflict:'server_id,address'})).error);
   return {count:addresses.length};
 });
+export const testDeliveryConnection=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(i=>z.object({id:z.string().uuid()}).parse(i)).handler(async({context,data})=>{
+  const db=await admin(context);const r=await db.from('delivery_connections').select('provider,secret,from_email').eq('id',data.id).single();check(r.error);
+  const {checkConnection}=await import('./connection-check.server');const out=await checkConnection(r.data!);
+  check((await db.from('delivery_connections').update({status:out.status}).eq('id',data.id)).error);return out;
+});

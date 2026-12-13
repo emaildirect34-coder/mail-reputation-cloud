@@ -167,3 +167,6 @@
 - [x] Raccorder les formulaires simple/bulk, progression et confirmations.
 - [x] Fournir le relais Python et le contrat Codex ; vérifier chiffrement, baux SQL isolés, révocation, formulaires ordinateur/téléphone et sécurité.
 - [ ] Installation réelle : attend le choix du VPS relais, son déploiement Codex, la publication et les accès des VPS cibles.
+
+- [x] Tester en lecture seule les clés SendGrid/Mailgun/Postmark/SparkPost (aucun email envoyé, aucun raccordement automatique aux campagnes).
+- [ ] Choix du moteur (KumoMTA / Email API) dans le studio et audience du Coffre 149 Go : attend un connecteur d’envoi validé et le serveur Coffre de Codex.
