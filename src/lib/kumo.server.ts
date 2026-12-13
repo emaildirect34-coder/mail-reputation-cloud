@@ -1,6 +1,7 @@
 // Server-only: KumoMTA configuration generator and agent token helpers.
 import { plannedQuota, effectiveDay, ISP_DOMAINS, ispHealth } from './infrastructure.schemas';
 import { reputationWeights, routingDomains, routingProviders, sourceReputation } from './isp-source-routing';
+import { mtaLimits, lowerLimits } from './delivery-management';
 
 export async function sha256(text: string) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
@@ -23,6 +24,12 @@ export async function buildBundle(db: any, serverId: string, withKeys: boolean):
     db.from('server_domain_bindings').select('id,domain_id').eq('server_id', serverId),
   ]);
   for (const r of [srv, ips, pools, binds]) if (r.error) throw new Error(r.error.message);
+  const profiles = await db.from('mta_profiles').select('server_id,limits').or(`server_id.is.null,server_id.eq.${serverId}`);
+  if (profiles.error) throw new Error('Profils MTA indisponibles : configuration conservée.');
+  const globalProfile = profiles.data?.find((p: any) => p.server_id === null);
+  const localProfile = profiles.data?.find((p: any) => p.server_id === serverId);
+  const readProfile = (p: any) => { if (!p) return null; const parsed = mtaLimits.safeParse(p.limits); if (!parsed.success) throw new Error('Profil MTA invalide : configuration conservée.'); return parsed.data; };
+  const profile = lowerLimits(readProfile(globalProfile), readProfile(localProfile));
   const domIds = (binds.data ?? []).map((b: any) => b.domain_id);
   const doms = domIds.length ? await db.from('sending_domains').select('id,domain,selector_a,selector_b' + (withKeys ? ',dkim_priv_a,dkim_priv_b' : '')).in('id', domIds) : { data: [] };
   if (doms.error) throw new Error(doms.error.message);
@@ -185,6 +192,12 @@ export async function buildBundle(db: any, serverId: string, withKeys: boolean):
   L.push(`  path.enable_pipelining = not telco and not SMTP_LOCKSTEP_SITES[site]`);
   L.push(`  if telco then path.max_recipients_per_batch = 1 end`);
   L.push(`  if provider == 'orange' then path.max_deliveries_per_connection = 100 end`);
+  if (profile) {
+    L.push(`  path.connection_limit = math.min(path.connection_limit, ${profile.connections})`);
+    L.push(`  path.max_deliveries_per_connection = math.min(path.max_deliveries_per_connection or ${profile.deliveriesPerConnection}, ${profile.deliveriesPerConnection})`);
+    L.push(`  path.additional_message_rate_throttles['ed-profile-' .. source] = ${q(`${profile.messagesPerHour}/h`)}`);
+    if (profile.tls === 'required') L.push(`  path.enable_tls = 'Required'`);
+  }
   L.push(`  return kumo.make_egress_path(path)`);
   L.push(`end)`, '');
   L.push(`local DKIM = {`);

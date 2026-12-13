@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 
 // Public installer script (contains no secrets). The token is passed by the operator via KAG_TOKEN.
-const script = (origin: string, events: string, campaignControl: string) => `#!/usr/bin/env bash
+const script = (origin: string, events: string, campaignControl: string, serverControl: string) => `#!/usr/bin/env bash
 set -euo pipefail
 KAG_TOKEN="\${KAG_TOKEN:-\${AGENT_TOKEN:-}}"
 : "\${KAG_TOKEN:?KAG_TOKEN manquant}"
@@ -40,6 +40,10 @@ cat > /usr/local/bin/kumo-campaign-control.py <<'CONTROL'
 ${campaignControl}
 CONTROL
 chmod 700 /usr/local/bin/kumo-campaign-control.py
+cat > /usr/local/bin/kumo-server-control.py <<'SERVER_CONTROL'
+${serverControl}
+SERVER_CONTROL
+chmod 700 /usr/local/bin/kumo-server-control.py
 cat > /usr/local/bin/kumo-agent <<'AGENT'
 #!/usr/bin/env bash
 set -uo pipefail
@@ -116,6 +120,7 @@ if [ "$(echo "$J" | jq '.jobs | length')" -gt 0 ]; then
   done | jq -sc '{results:.}')
   echo "$RES" | curl -fsS -X POST -H "$H" -H 'Content-Type: application/json' --data @- "$API/jobs" >/dev/null || true
 fi
+python3 /usr/local/bin/kumo-server-control.py || true
 AGENT
 sed -i "s#__API__#$API#" /usr/local/bin/kumo-agent && chmod 755 /usr/local/bin/kumo-agent
 install -d /opt/kumomta/etc/policy
@@ -177,7 +182,8 @@ export const Route = createFileRoute('/api/public/agent/install.sh')({
       GET: async ({ request }) => {
         const { eventsScript } = await import('@/lib/kumo-events.server');
         const { campaignControlScript } = await import('@/lib/kumo-campaign-control.server');
-        return new Response(script(new URL(request.url).origin, eventsScript, campaignControlScript), { headers: { 'Content-Type': 'text/x-shellscript; charset=utf-8' } });
+        const { serverControlScript } = await import('@/lib/server-control-script.server');
+        return new Response(script(new URL(request.url).origin, eventsScript, campaignControlScript, serverControlScript), { headers: { 'Content-Type': 'text/x-shellscript; charset=utf-8' } });
       },
     },
   },

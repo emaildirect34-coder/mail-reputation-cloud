@@ -1155,6 +1155,60 @@ export type Database = {
           },
         ]
       }
+      delivery_connections: {
+        Row: {
+          created_at: string
+          from_email: string
+          group_id: string | null
+          host: string | null
+          id: string
+          name: string
+          port: number | null
+          provider: string
+          secret: string
+          status: string
+          tls_mode: string
+          username: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          from_email: string
+          group_id?: string | null
+          host?: string | null
+          id?: string
+          name: string
+          port?: number | null
+          provider: string
+          secret: string
+          status?: string
+          tls_mode?: string
+          username?: string | null
+        }
+        Update: {
+          created_at?: string
+          from_email?: string
+          group_id?: string | null
+          host?: string | null
+          id?: string
+          name?: string
+          port?: number | null
+          provider?: string
+          secret?: string
+          status?: string
+          tls_mode?: string
+          username?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "delivery_connections_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "smtp_groups"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       delivery_events: {
         Row: {
           campaign_id: string
@@ -1690,6 +1744,39 @@ export type Database = {
             columns: ["account_id"]
             isOneToOne: false
             referencedRelation: "provider_accounts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mta_profiles: {
+        Row: {
+          id: string
+          limits: NonNullable<Json>
+          name: string
+          server_id: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          limits?: NonNullable<Json>
+          name?: string
+          server_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          limits?: NonNullable<Json>
+          name?: string
+          server_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mta_profiles_server_id_fkey"
+            columns: ["server_id"]
+            isOneToOne: false
+            referencedRelation: "managed_servers"
             referencedColumns: ["id"]
           },
         ]
@@ -2451,6 +2538,87 @@ export type Database = {
           },
           {
             foreignKeyName: "server_ips_server_id_fkey"
+            columns: ["server_id"]
+            isOneToOne: false
+            referencedRelation: "managed_servers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      server_operations: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          created_by: string | null
+          expires_at: string
+          id: string
+          kind: string
+          lease_token: string | null
+          result: Json | null
+          server_id: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          expires_at?: string
+          id?: string
+          kind: string
+          lease_token?: string | null
+          result?: Json | null
+          server_id: string
+          status?: string
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          expires_at?: string
+          id?: string
+          kind?: string
+          lease_token?: string | null
+          result?: Json | null
+          server_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "server_operations_server_id_fkey"
+            columns: ["server_id"]
+            isOneToOne: false
+            referencedRelation: "managed_servers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      smtp_groups: {
+        Row: {
+          created_at: string
+          enabled: boolean
+          id: string
+          name: string
+          server_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          name: string
+          server_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          name?: string
+          server_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "smtp_groups_server_id_fkey"
             columns: ["server_id"]
             isOneToOne: false
             referencedRelation: "managed_servers"
@@ -4001,6 +4169,27 @@ export type Database = {
         Args: { _channel: string; _key: string }
         Returns: boolean
       }
+      claim_server_operation: {
+        Args: { _server: string }
+        Returns: {
+          completed_at: string | null
+          created_at: string
+          created_by: string | null
+          expires_at: string
+          id: string
+          kind: string
+          lease_token: string | null
+          result: Json | null
+          server_id: string
+          status: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "server_operations"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       claim_sponsor_link_checks: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -4141,6 +4330,10 @@ export type Database = {
       discard_suppressed_campaign_messages: {
         Args: { _campaign: string; _only_message?: string; _server: string }
         Returns: number
+      }
+      enqueue_server_operation: {
+        Args: { _actor: string; _kind: string; _server: string }
+        Returns: string
       }
       erase_contact_data: { Args: { _email_md5: string }; Returns: Json }
       evaluate_autonomous_warmup: { Args: { _server: string }; Returns: number }

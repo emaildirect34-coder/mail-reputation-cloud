@@ -118,9 +118,13 @@ export const bindDomainServer = createServerFn({method:'POST'}).middleware([requ
   });
 export const listDomainBindings = createServerFn({method:'POST'}).middleware([requireSupabaseAuth])
   .handler(async ({context}) => {const db=await admin(context); const r=await db.from('server_domain_bindings').select('id,server_id,domain_id,status,installed_at').order('created_at'); check(r.error); return r.data ?? [];});
-export const issueAgentToken = createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(i=>uuidInput.parse(i))
+export const issueAgentToken = createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(i=>uuidInput.extend({confirm:z.boolean().optional()}).parse(i))
   .handler(async ({data,context}) => {
     const db=await admin(context);
+    const server=await db.from('managed_servers').select('id,status').eq('id',data.id).single(); check(server.error);
+    if (!server.data || server.data.status==='absent') throw new Error('Serveur indisponible');
+    const existing=await db.from('server_agents').select('server_id').eq('server_id',data.id).maybeSingle(); check(existing.error);
+    if(existing.data && !data.confirm) throw new Error('Confirmez la réinstallation pour invalider l’ancien jeton.');
     const {newToken,sha256}=await import('./kumo.server');
     const token=newToken();
     check((await db.from('server_agents').upsert({server_id:data.id,token_hash:await sha256(token),status:'awaiting',last_error:null},{onConflict:'server_id'})).error);

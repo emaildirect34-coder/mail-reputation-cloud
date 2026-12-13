@@ -13,6 +13,7 @@ function bundle() {
       const result = { data: dataByTable.get(table) ?? [], error: null };
       const query = {
         select: () => query,
+        or: () => query,
         eq: () => query,
         in: () => query,
         is: () => query,
@@ -27,9 +28,18 @@ function bundle() {
   }, 'fixture', false);
 }
 
-afterEach(() => { vi.unstubAllEnvs(); dataByTable.delete('server_ips'); dataByTable.delete('warmup_plans'); dataByTable.delete('delivery_provider_holds'); observations = []; });
+afterEach(() => { vi.unstubAllEnvs(); dataByTable.delete('server_ips'); dataByTable.delete('warmup_plans'); dataByTable.delete('delivery_provider_holds'); dataByTable.delete('mta_profiles'); observations = []; });
 
 describe('Kumo SMTP transport policy', () => {
+  it('compiles a saved profile as an additional ceiling, never replacing warm-up limits', async () => {
+    dataByTable.set('mta_profiles', [{server_id:null,limits:{connections:2,messagesPerHour:50,deliveriesPerConnection:10,tls:'required'}}]);
+    const {lua}=await bundle();
+    expect(lua).toContain("path.additional_message_rate_throttles['ed-profile-' .. source] = \"50/h\"");
+    expect(lua).toContain('path.connection_limit = math.min(path.connection_limit, 2)');
+    expect(lua).toContain("path.enable_tls = 'Required'");
+    expect(lua).toContain('SOURCE_ISP_CAPS');
+  });
+
   it('keeps each warming IP under its own hourly quota', async () => {
     dataByTable.set('server_ips', [{ id: 'one', family: 4, address: '192.0.2.1' }, { id: 'two', family: 4, address: '192.0.2.2' }]);
     dataByTable.set('warmup_plans', ['one', 'two'].map(ip_id => ({ ip_id, isp: 'Gmail', daily_limits: [240], current_day: 1, status: 'active', autonomous: true, created_at: new Date(0).toISOString() })));

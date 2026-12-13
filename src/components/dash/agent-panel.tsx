@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { KeyRound, FileCode2, Copy } from 'lucide-react';
@@ -40,7 +41,7 @@ export function AgentPanel({ serverId, agent, admin }: { serverId: string; agent
           : history.data && <p className="mt-2 text-xs text-muted-foreground">Aucune révision enregistrée. Le prochain appel de l’agent créera la première entrée.</p>}
       </details>}
       {admin && <div className="mt-3 flex flex-wrap gap-2">
-        <Button disabled={busy} onClick={() => go(async () => { const r = await issue({ data: { id: serverId } }); setCmd(`curl -fsSL ${location.origin}/api/public/agent/install.sh | sudo KAG_TOKEN=${r.token} bash`); await qc.invalidateQueries({ queryKey: ['infrastructure'] }); })}><KeyRound className="h-4 w-4" /> {agent ? 'Réinstaller l’agent' : 'Installer l’agent'}</Button>
+        <Button asChild><Link to="/dashboard/servers/install"><KeyRound className="h-4 w-4" />{agent ? 'Réinstaller l’agent avec confirmation' : 'Installer l’agent'}</Link></Button>
         <Button variant="outline" disabled={busy} onClick={() => go(async () => setLua((await preview({ data: { id: serverId } })).lua))}><FileCode2 className="h-4 w-4" /> Voir la configuration</Button>
       </div>}
       {cmd && <div className="mt-3 rounded-md border border-border bg-muted/40 p-3">

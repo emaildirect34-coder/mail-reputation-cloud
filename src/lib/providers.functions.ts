@@ -102,7 +102,11 @@ export const deployServer = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const db = await admin(context);
     const acc = await loadAccount(db, data.accountId);
-    const { deploy, agentCloudInit } = await import("./providers.server");
+    const { deploy, agentCloudInit, catalog } = await import("./providers.server");
+    if(acc.provider==='fotbo')throw new Error('Achat Fotbo non activé : prix et création à vérifier avec votre compte.');
+    const live=await catalog(acc); const plan=live.plans.find(p=>p.id===data.plan);
+    if(!plan||plan.purchasable===false||!Number.isFinite(plan.monthly)||plan.monthly<=0||!live.regions.some(r=>r.id===data.region)||(plan.regions&&!plan.regions.includes(data.region)))throw new Error('Offre ou région non disponible.');
+    if(Math.abs(plan.monthly-data.monthly)>0.001)throw new Error('Le tarif a changé. Actualisez le catalogue et confirmez à nouveau.');
     const { newToken, sha256 } = await import("./kumo.server");
     const { getRequest } = await import("@tanstack/react-start/server");
     const origin = new URL(getRequest().url).origin;

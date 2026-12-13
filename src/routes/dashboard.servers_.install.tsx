@@ -11,6 +11,7 @@ import { PageHeader, Panel, Pill, Stat, DataTable } from '@/components/dash/kit'
 import { readInfrastructure, issueAgentToken, bindDomainServer, listDomainBindings } from '@/lib/infrastructure.functions';
 import { declareServer } from '@/lib/providers.functions';
 import { listDomains } from '@/lib/domains.functions';
+import { DeliveryNav } from '@/components/dash/delivery-workspace';
 
 export const Route = createFileRoute('/dashboard/servers_/install')({
   head: () => ({ meta: [
@@ -48,6 +49,7 @@ function Installer() {
   function choose(id: string) { setServerId(id); setCommand(''); setReplace(false); setDomainId(''); setNotes([]); }
   return <>
     <PageHeader title="Installation simple" desc="Votre serveur d’envoi, sa configuration et son suivi sur une seule page." action={<Button asChild variant="outline"><Link to="/dashboard/providers">Comptes fournisseurs</Link></Button>} />
+    <DeliveryNav/>
     <div className="grid grid-cols-2 gap-2 md:grid-cols-4"><Stat label="Serveurs enregistrés" value={String(servers.length)} /><Stat label="Interfaces sélectionnées" value={String(ips.length)} /><Stat label="Domaines associés" value={String(linked.length)} /><Stat label="Agent sélectionné" value={seen ? 'Connecté' : 'Non confirmé'} /></div>
     {q.error && <p role="alert" className="text-destructive">{q.error.message}</p>}
     {q.isLoading && <p role="status">Chargement de l’inventaire…</p>}
@@ -87,7 +89,7 @@ function Installer() {
       </div>
       <p className="mt-3 text-sm text-muted-foreground">Suivi actualisé toutes les 15 secondes. Ce journal montre les confirmations reçues, pas une console SSH simulée.</p>
       {agent && <label className="mt-4 flex items-start gap-2 text-sm"><input type="checkbox" checked={replace} onChange={e => setReplace(e.target.checked)} />Je confirme la réinstallation : l’ancien jeton de cet agent sera invalidé.</label>}
-      <div className="mt-4 flex flex-wrap gap-3"><Button className="bg-neon-green text-background hover:bg-neon-green/90" disabled={!admin || !serverId || server?.status === 'absent' || busy || (!!agent && !replace)} onClick={() => token.mutate({ data: { id: serverId } })}><Terminal className="h-4 w-4" /> {busy ? 'Préparation…' : 'Préparer l’installation'}</Button><Button asChild variant="outline"><Link to="/dashboard/marketplace">Créer un VPS avec installation automatique</Link></Button></div>
+      <div className="mt-4 flex flex-wrap gap-3"><Button className="bg-neon-green text-background hover:bg-neon-green/90" disabled={!admin || !serverId || server?.status === 'absent' || busy || (!!agent && !replace)} onClick={() => token.mutate({ data: { id: serverId, confirm: replace } })}><Terminal className="h-4 w-4" /> {busy ? 'Préparation…' : 'Préparer l’installation'}</Button><Button asChild variant="outline"><Link to="/dashboard/marketplace">Créer un VPS avec installation automatique</Link></Button></div>
       {command && <div className="mt-4 rounded-lg border p-4"><p className="mb-3 text-sm font-medium">À exécuter une seule fois dans votre session SSH. Cette commande contient un jeton privé : ne la partagez pas.</p><code className="block break-all text-xs">{command}</code><Button className="mt-3" size="sm" variant="outline" onClick={() => navigator.clipboard.writeText(command).then(() => toast.success('Commande copiée')).catch(() => toast.error('Copie indisponible.'))}><Copy className="h-4 w-4" /> Copier la commande</Button><p className="mt-3 text-sm text-muted-foreground">Le site publié doit être à jour avant l’installation. Le serveur sera confirmé uniquement après sa première remontée.</p></div>}
       <div className="mt-4 flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-primary" /><Pill tone={synced ? 'ok' : 'warn'}>{synced ? 'Agent connecté · configuration confirmée' : 'Installation non confirmée'}</Pill></div>
     </Panel>

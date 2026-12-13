@@ -52,3 +52,4 @@
 - VPS probes use scoped leases and an owned tester; never app TCP or inferred provider closure.
 - Daily SQL reports deduplicate messages, persist once per Paris date and gate UTC slots; notifications are requests only.
 - Yield previews respect source/ISP caps; activation needs evidence and approved multi-offer campaigns.
+

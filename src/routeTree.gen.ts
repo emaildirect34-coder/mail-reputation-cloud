@@ -59,17 +59,30 @@ import { Route as DashboardCampaignsNewRouteImport } from './routes/dashboard.ca
 import { Route as DashboardCampaignsSentRouteImport } from './routes/dashboard.campaigns_.sent'
 import { Route as DashboardFinanceSponsorsRouteImport } from './routes/dashboard.finance_.sponsors'
 import { Route as DashboardLogsSmtpRouteImport } from './routes/dashboard.logs_.smtp'
+import { Route as DashboardServersApiProvidersRouteImport } from './routes/dashboard.servers_.api-providers'
+import { Route as DashboardServersBucketsRouteImport } from './routes/dashboard.servers_.buckets'
+import { Route as DashboardServersBulkRouteImport } from './routes/dashboard.servers_.bulk'
+import { Route as DashboardServersCloudRouteImport } from './routes/dashboard.servers_.cloud'
+import { Route as DashboardServersCommandsRouteImport } from './routes/dashboard.servers_.commands'
+import { Route as DashboardServersConfigRouteImport } from './routes/dashboard.servers_.config'
+import { Route as DashboardServersConfigurationRouteImport } from './routes/dashboard.servers_.configuration'
 import { Route as DashboardServersFotboRouteImport } from './routes/dashboard.servers_.fotbo'
 import { Route as DashboardServersInstallRouteImport } from './routes/dashboard.servers_.install'
+import { Route as DashboardServersInterfacesRouteImport } from './routes/dashboard.servers_.interfaces'
 import { Route as DashboardServersPort25RouteImport } from './routes/dashboard.servers_.port25'
+import { Route as DashboardServersQueuesRouteImport } from './routes/dashboard.servers_.queues'
+import { Route as DashboardServersReinstallRouteImport } from './routes/dashboard.servers_.reinstall'
 import { Route as DashboardServersReportsRouteImport } from './routes/dashboard.servers_.reports'
+import { Route as DashboardServersStatusRouteImport } from './routes/dashboard.servers_.status'
 import { Route as DashboardTemplatesDriverRouteImport } from './routes/dashboard.templates_.$driver'
 import { Route as ApiPublicAgentCampaignControlRouteImport } from './routes/api/public/agent/campaign-control'
 import { Route as ApiPublicAgentConfigRouteImport } from './routes/api/public/agent/config'
+import { Route as ApiPublicAgentControlDotpyRouteImport } from './routes/api/public/agent/control[.]py'
 import { Route as ApiPublicAgentDanePublicationRouteImport } from './routes/api/public/agent/dane-publication'
 import { Route as ApiPublicAgentEventsRouteImport } from './routes/api/public/agent/events'
 import { Route as ApiPublicAgentInstallDotshRouteImport } from './routes/api/public/agent/install[.]sh'
 import { Route as ApiPublicAgentJobsRouteImport } from './routes/api/public/agent/jobs'
+import { Route as ApiPublicAgentOperationsRouteImport } from './routes/api/public/agent/operations'
 import { Route as ApiPublicAgentProbeDotpyRouteImport } from './routes/api/public/agent/probe[.]py'
 import { Route as ApiPublicAgentProbesRouteImport } from './routes/api/public/agent/probes'
 import { Route as ApiPublicAgentReportRouteImport } from './routes/api/public/agent/report'
@@ -340,6 +353,44 @@ const DashboardLogsSmtpRoute = DashboardLogsSmtpRouteImport.update({
   path: '/logs/smtp',
   getParentRoute: () => DashboardRoute,
 } as any)
+const DashboardServersApiProvidersRoute =
+  DashboardServersApiProvidersRouteImport.update({
+    id: '/servers_/api-providers',
+    path: '/servers/api-providers',
+    getParentRoute: () => DashboardRoute,
+  } as any)
+const DashboardServersBucketsRoute = DashboardServersBucketsRouteImport.update({
+  id: '/servers_/buckets',
+  path: '/servers/buckets',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardServersBulkRoute = DashboardServersBulkRouteImport.update({
+  id: '/servers_/bulk',
+  path: '/servers/bulk',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardServersCloudRoute = DashboardServersCloudRouteImport.update({
+  id: '/servers_/cloud',
+  path: '/servers/cloud',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardServersCommandsRoute =
+  DashboardServersCommandsRouteImport.update({
+    id: '/servers_/commands',
+    path: '/servers/commands',
+    getParentRoute: () => DashboardRoute,
+  } as any)
+const DashboardServersConfigRoute = DashboardServersConfigRouteImport.update({
+  id: '/servers_/config',
+  path: '/servers/config',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardServersConfigurationRoute =
+  DashboardServersConfigurationRouteImport.update({
+    id: '/servers_/configuration',
+    path: '/servers/configuration',
+    getParentRoute: () => DashboardRoute,
+  } as any)
 const DashboardServersFotboRoute = DashboardServersFotboRouteImport.update({
   id: '/servers_/fotbo',
   path: '/servers/fotbo',
@@ -350,14 +401,36 @@ const DashboardServersInstallRoute = DashboardServersInstallRouteImport.update({
   path: '/servers/install',
   getParentRoute: () => DashboardRoute,
 } as any)
+const DashboardServersInterfacesRoute =
+  DashboardServersInterfacesRouteImport.update({
+    id: '/servers_/interfaces',
+    path: '/servers/interfaces',
+    getParentRoute: () => DashboardRoute,
+  } as any)
 const DashboardServersPort25Route = DashboardServersPort25RouteImport.update({
   id: '/servers_/port25',
   path: '/servers/port25',
   getParentRoute: () => DashboardRoute,
 } as any)
+const DashboardServersQueuesRoute = DashboardServersQueuesRouteImport.update({
+  id: '/servers_/queues',
+  path: '/servers/queues',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardServersReinstallRoute =
+  DashboardServersReinstallRouteImport.update({
+    id: '/servers_/reinstall',
+    path: '/servers/reinstall',
+    getParentRoute: () => DashboardRoute,
+  } as any)
 const DashboardServersReportsRoute = DashboardServersReportsRouteImport.update({
   id: '/servers_/reports',
   path: '/servers/reports',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardServersStatusRoute = DashboardServersStatusRouteImport.update({
+  id: '/servers_/status',
+  path: '/servers/status',
   getParentRoute: () => DashboardRoute,
 } as any)
 const DashboardTemplatesDriverRoute =
@@ -377,6 +450,12 @@ const ApiPublicAgentConfigRoute = ApiPublicAgentConfigRouteImport.update({
   path: '/api/public/agent/config',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicAgentControlDotpyRoute =
+  ApiPublicAgentControlDotpyRouteImport.update({
+    id: '/api/public/agent/control.py',
+    path: '/api/public/agent/control.py',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicAgentDanePublicationRoute =
   ApiPublicAgentDanePublicationRouteImport.update({
     id: '/api/public/agent/dane-publication',
@@ -399,6 +478,12 @@ const ApiPublicAgentJobsRoute = ApiPublicAgentJobsRouteImport.update({
   path: '/api/public/agent/jobs',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicAgentOperationsRoute =
+  ApiPublicAgentOperationsRouteImport.update({
+    id: '/api/public/agent/operations',
+    path: '/api/public/agent/operations',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicAgentProbeDotpyRoute =
   ApiPublicAgentProbeDotpyRouteImport.update({
     id: '/api/public/agent/probe.py',
@@ -540,17 +625,30 @@ export interface FileRoutesByFullPath {
   '/dashboard/campaigns/sent': typeof DashboardCampaignsSentRoute
   '/dashboard/finance/sponsors': typeof DashboardFinanceSponsorsRoute
   '/dashboard/logs/smtp': typeof DashboardLogsSmtpRoute
+  '/dashboard/servers/api-providers': typeof DashboardServersApiProvidersRoute
+  '/dashboard/servers/buckets': typeof DashboardServersBucketsRoute
+  '/dashboard/servers/bulk': typeof DashboardServersBulkRoute
+  '/dashboard/servers/cloud': typeof DashboardServersCloudRoute
+  '/dashboard/servers/commands': typeof DashboardServersCommandsRoute
+  '/dashboard/servers/config': typeof DashboardServersConfigRoute
+  '/dashboard/servers/configuration': typeof DashboardServersConfigurationRoute
   '/dashboard/servers/fotbo': typeof DashboardServersFotboRoute
   '/dashboard/servers/install': typeof DashboardServersInstallRoute
+  '/dashboard/servers/interfaces': typeof DashboardServersInterfacesRoute
   '/dashboard/servers/port25': typeof DashboardServersPort25Route
+  '/dashboard/servers/queues': typeof DashboardServersQueuesRoute
+  '/dashboard/servers/reinstall': typeof DashboardServersReinstallRoute
   '/dashboard/servers/reports': typeof DashboardServersReportsRoute
+  '/dashboard/servers/status': typeof DashboardServersStatusRoute
   '/dashboard/templates/$driver': typeof DashboardTemplatesDriverRoute
   '/api/public/agent/campaign-control': typeof ApiPublicAgentCampaignControlRoute
   '/api/public/agent/config': typeof ApiPublicAgentConfigRoute
+  '/api/public/agent/control.py': typeof ApiPublicAgentControlDotpyRoute
   '/api/public/agent/dane-publication': typeof ApiPublicAgentDanePublicationRoute
   '/api/public/agent/events': typeof ApiPublicAgentEventsRoute
   '/api/public/agent/install.sh': typeof ApiPublicAgentInstallDotshRoute
   '/api/public/agent/jobs': typeof ApiPublicAgentJobsRoute
+  '/api/public/agent/operations': typeof ApiPublicAgentOperationsRoute
   '/api/public/agent/probe.py': typeof ApiPublicAgentProbeDotpyRoute
   '/api/public/agent/probes': typeof ApiPublicAgentProbesRoute
   '/api/public/agent/report': typeof ApiPublicAgentReportRoute
@@ -618,17 +716,30 @@ export interface FileRoutesByTo {
   '/dashboard/campaigns/sent': typeof DashboardCampaignsSentRoute
   '/dashboard/finance/sponsors': typeof DashboardFinanceSponsorsRoute
   '/dashboard/logs/smtp': typeof DashboardLogsSmtpRoute
+  '/dashboard/servers/api-providers': typeof DashboardServersApiProvidersRoute
+  '/dashboard/servers/buckets': typeof DashboardServersBucketsRoute
+  '/dashboard/servers/bulk': typeof DashboardServersBulkRoute
+  '/dashboard/servers/cloud': typeof DashboardServersCloudRoute
+  '/dashboard/servers/commands': typeof DashboardServersCommandsRoute
+  '/dashboard/servers/config': typeof DashboardServersConfigRoute
+  '/dashboard/servers/configuration': typeof DashboardServersConfigurationRoute
   '/dashboard/servers/fotbo': typeof DashboardServersFotboRoute
   '/dashboard/servers/install': typeof DashboardServersInstallRoute
+  '/dashboard/servers/interfaces': typeof DashboardServersInterfacesRoute
   '/dashboard/servers/port25': typeof DashboardServersPort25Route
+  '/dashboard/servers/queues': typeof DashboardServersQueuesRoute
+  '/dashboard/servers/reinstall': typeof DashboardServersReinstallRoute
   '/dashboard/servers/reports': typeof DashboardServersReportsRoute
+  '/dashboard/servers/status': typeof DashboardServersStatusRoute
   '/dashboard/templates/$driver': typeof DashboardTemplatesDriverRoute
   '/api/public/agent/campaign-control': typeof ApiPublicAgentCampaignControlRoute
   '/api/public/agent/config': typeof ApiPublicAgentConfigRoute
+  '/api/public/agent/control.py': typeof ApiPublicAgentControlDotpyRoute
   '/api/public/agent/dane-publication': typeof ApiPublicAgentDanePublicationRoute
   '/api/public/agent/events': typeof ApiPublicAgentEventsRoute
   '/api/public/agent/install.sh': typeof ApiPublicAgentInstallDotshRoute
   '/api/public/agent/jobs': typeof ApiPublicAgentJobsRoute
+  '/api/public/agent/operations': typeof ApiPublicAgentOperationsRoute
   '/api/public/agent/probe.py': typeof ApiPublicAgentProbeDotpyRoute
   '/api/public/agent/probes': typeof ApiPublicAgentProbesRoute
   '/api/public/agent/report': typeof ApiPublicAgentReportRoute
@@ -698,17 +809,30 @@ export interface FileRoutesById {
   '/dashboard/campaigns_/sent': typeof DashboardCampaignsSentRoute
   '/dashboard/finance_/sponsors': typeof DashboardFinanceSponsorsRoute
   '/dashboard/logs_/smtp': typeof DashboardLogsSmtpRoute
+  '/dashboard/servers_/api-providers': typeof DashboardServersApiProvidersRoute
+  '/dashboard/servers_/buckets': typeof DashboardServersBucketsRoute
+  '/dashboard/servers_/bulk': typeof DashboardServersBulkRoute
+  '/dashboard/servers_/cloud': typeof DashboardServersCloudRoute
+  '/dashboard/servers_/commands': typeof DashboardServersCommandsRoute
+  '/dashboard/servers_/config': typeof DashboardServersConfigRoute
+  '/dashboard/servers_/configuration': typeof DashboardServersConfigurationRoute
   '/dashboard/servers_/fotbo': typeof DashboardServersFotboRoute
   '/dashboard/servers_/install': typeof DashboardServersInstallRoute
+  '/dashboard/servers_/interfaces': typeof DashboardServersInterfacesRoute
   '/dashboard/servers_/port25': typeof DashboardServersPort25Route
+  '/dashboard/servers_/queues': typeof DashboardServersQueuesRoute
+  '/dashboard/servers_/reinstall': typeof DashboardServersReinstallRoute
   '/dashboard/servers_/reports': typeof DashboardServersReportsRoute
+  '/dashboard/servers_/status': typeof DashboardServersStatusRoute
   '/dashboard/templates_/$driver': typeof DashboardTemplatesDriverRoute
   '/api/public/agent/campaign-control': typeof ApiPublicAgentCampaignControlRoute
   '/api/public/agent/config': typeof ApiPublicAgentConfigRoute
+  '/api/public/agent/control.py': typeof ApiPublicAgentControlDotpyRoute
   '/api/public/agent/dane-publication': typeof ApiPublicAgentDanePublicationRoute
   '/api/public/agent/events': typeof ApiPublicAgentEventsRoute
   '/api/public/agent/install.sh': typeof ApiPublicAgentInstallDotshRoute
   '/api/public/agent/jobs': typeof ApiPublicAgentJobsRoute
+  '/api/public/agent/operations': typeof ApiPublicAgentOperationsRoute
   '/api/public/agent/probe.py': typeof ApiPublicAgentProbeDotpyRoute
   '/api/public/agent/probes': typeof ApiPublicAgentProbesRoute
   '/api/public/agent/report': typeof ApiPublicAgentReportRoute
@@ -779,17 +903,30 @@ export interface FileRouteTypes {
     | '/dashboard/campaigns/sent'
     | '/dashboard/finance/sponsors'
     | '/dashboard/logs/smtp'
+    | '/dashboard/servers/api-providers'
+    | '/dashboard/servers/buckets'
+    | '/dashboard/servers/bulk'
+    | '/dashboard/servers/cloud'
+    | '/dashboard/servers/commands'
+    | '/dashboard/servers/config'
+    | '/dashboard/servers/configuration'
     | '/dashboard/servers/fotbo'
     | '/dashboard/servers/install'
+    | '/dashboard/servers/interfaces'
     | '/dashboard/servers/port25'
+    | '/dashboard/servers/queues'
+    | '/dashboard/servers/reinstall'
     | '/dashboard/servers/reports'
+    | '/dashboard/servers/status'
     | '/dashboard/templates/$driver'
     | '/api/public/agent/campaign-control'
     | '/api/public/agent/config'
+    | '/api/public/agent/control.py'
     | '/api/public/agent/dane-publication'
     | '/api/public/agent/events'
     | '/api/public/agent/install.sh'
     | '/api/public/agent/jobs'
+    | '/api/public/agent/operations'
     | '/api/public/agent/probe.py'
     | '/api/public/agent/probes'
     | '/api/public/agent/report'
@@ -857,17 +994,30 @@ export interface FileRouteTypes {
     | '/dashboard/campaigns/sent'
     | '/dashboard/finance/sponsors'
     | '/dashboard/logs/smtp'
+    | '/dashboard/servers/api-providers'
+    | '/dashboard/servers/buckets'
+    | '/dashboard/servers/bulk'
+    | '/dashboard/servers/cloud'
+    | '/dashboard/servers/commands'
+    | '/dashboard/servers/config'
+    | '/dashboard/servers/configuration'
     | '/dashboard/servers/fotbo'
     | '/dashboard/servers/install'
+    | '/dashboard/servers/interfaces'
     | '/dashboard/servers/port25'
+    | '/dashboard/servers/queues'
+    | '/dashboard/servers/reinstall'
     | '/dashboard/servers/reports'
+    | '/dashboard/servers/status'
     | '/dashboard/templates/$driver'
     | '/api/public/agent/campaign-control'
     | '/api/public/agent/config'
+    | '/api/public/agent/control.py'
     | '/api/public/agent/dane-publication'
     | '/api/public/agent/events'
     | '/api/public/agent/install.sh'
     | '/api/public/agent/jobs'
+    | '/api/public/agent/operations'
     | '/api/public/agent/probe.py'
     | '/api/public/agent/probes'
     | '/api/public/agent/report'
@@ -936,17 +1086,30 @@ export interface FileRouteTypes {
     | '/dashboard/campaigns_/sent'
     | '/dashboard/finance_/sponsors'
     | '/dashboard/logs_/smtp'
+    | '/dashboard/servers_/api-providers'
+    | '/dashboard/servers_/buckets'
+    | '/dashboard/servers_/bulk'
+    | '/dashboard/servers_/cloud'
+    | '/dashboard/servers_/commands'
+    | '/dashboard/servers_/config'
+    | '/dashboard/servers_/configuration'
     | '/dashboard/servers_/fotbo'
     | '/dashboard/servers_/install'
+    | '/dashboard/servers_/interfaces'
     | '/dashboard/servers_/port25'
+    | '/dashboard/servers_/queues'
+    | '/dashboard/servers_/reinstall'
     | '/dashboard/servers_/reports'
+    | '/dashboard/servers_/status'
     | '/dashboard/templates_/$driver'
     | '/api/public/agent/campaign-control'
     | '/api/public/agent/config'
+    | '/api/public/agent/control.py'
     | '/api/public/agent/dane-publication'
     | '/api/public/agent/events'
     | '/api/public/agent/install.sh'
     | '/api/public/agent/jobs'
+    | '/api/public/agent/operations'
     | '/api/public/agent/probe.py'
     | '/api/public/agent/probes'
     | '/api/public/agent/report'
@@ -977,10 +1140,12 @@ export interface RootRouteChildren {
   ApiPublicSenderRepliesRoute: typeof ApiPublicSenderRepliesRoute
   ApiPublicAgentCampaignControlRoute: typeof ApiPublicAgentCampaignControlRoute
   ApiPublicAgentConfigRoute: typeof ApiPublicAgentConfigRoute
+  ApiPublicAgentControlDotpyRoute: typeof ApiPublicAgentControlDotpyRoute
   ApiPublicAgentDanePublicationRoute: typeof ApiPublicAgentDanePublicationRoute
   ApiPublicAgentEventsRoute: typeof ApiPublicAgentEventsRoute
   ApiPublicAgentInstallDotshRoute: typeof ApiPublicAgentInstallDotshRoute
   ApiPublicAgentJobsRoute: typeof ApiPublicAgentJobsRoute
+  ApiPublicAgentOperationsRoute: typeof ApiPublicAgentOperationsRoute
   ApiPublicAgentProbeDotpyRoute: typeof ApiPublicAgentProbeDotpyRoute
   ApiPublicAgentProbesRoute: typeof ApiPublicAgentProbesRoute
   ApiPublicAgentReportRoute: typeof ApiPublicAgentReportRoute
@@ -1349,6 +1514,55 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardLogsSmtpRouteImport
       parentRoute: typeof DashboardRoute
     }
+    '/dashboard/servers_/api-providers': {
+      id: '/dashboard/servers_/api-providers'
+      path: '/servers/api-providers'
+      fullPath: '/dashboard/servers/api-providers'
+      preLoaderRoute: typeof DashboardServersApiProvidersRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/servers_/buckets': {
+      id: '/dashboard/servers_/buckets'
+      path: '/servers/buckets'
+      fullPath: '/dashboard/servers/buckets'
+      preLoaderRoute: typeof DashboardServersBucketsRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/servers_/bulk': {
+      id: '/dashboard/servers_/bulk'
+      path: '/servers/bulk'
+      fullPath: '/dashboard/servers/bulk'
+      preLoaderRoute: typeof DashboardServersBulkRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/servers_/cloud': {
+      id: '/dashboard/servers_/cloud'
+      path: '/servers/cloud'
+      fullPath: '/dashboard/servers/cloud'
+      preLoaderRoute: typeof DashboardServersCloudRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/servers_/commands': {
+      id: '/dashboard/servers_/commands'
+      path: '/servers/commands'
+      fullPath: '/dashboard/servers/commands'
+      preLoaderRoute: typeof DashboardServersCommandsRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/servers_/config': {
+      id: '/dashboard/servers_/config'
+      path: '/servers/config'
+      fullPath: '/dashboard/servers/config'
+      preLoaderRoute: typeof DashboardServersConfigRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/servers_/configuration': {
+      id: '/dashboard/servers_/configuration'
+      path: '/servers/configuration'
+      fullPath: '/dashboard/servers/configuration'
+      preLoaderRoute: typeof DashboardServersConfigurationRouteImport
+      parentRoute: typeof DashboardRoute
+    }
     '/dashboard/servers_/fotbo': {
       id: '/dashboard/servers_/fotbo'
       path: '/servers/fotbo'
@@ -1363,6 +1577,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardServersInstallRouteImport
       parentRoute: typeof DashboardRoute
     }
+    '/dashboard/servers_/interfaces': {
+      id: '/dashboard/servers_/interfaces'
+      path: '/servers/interfaces'
+      fullPath: '/dashboard/servers/interfaces'
+      preLoaderRoute: typeof DashboardServersInterfacesRouteImport
+      parentRoute: typeof DashboardRoute
+    }
     '/dashboard/servers_/port25': {
       id: '/dashboard/servers_/port25'
       path: '/servers/port25'
@@ -1370,11 +1591,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardServersPort25RouteImport
       parentRoute: typeof DashboardRoute
     }
+    '/dashboard/servers_/queues': {
+      id: '/dashboard/servers_/queues'
+      path: '/servers/queues'
+      fullPath: '/dashboard/servers/queues'
+      preLoaderRoute: typeof DashboardServersQueuesRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/servers_/reinstall': {
+      id: '/dashboard/servers_/reinstall'
+      path: '/servers/reinstall'
+      fullPath: '/dashboard/servers/reinstall'
+      preLoaderRoute: typeof DashboardServersReinstallRouteImport
+      parentRoute: typeof DashboardRoute
+    }
     '/dashboard/servers_/reports': {
       id: '/dashboard/servers_/reports'
       path: '/servers/reports'
       fullPath: '/dashboard/servers/reports'
       preLoaderRoute: typeof DashboardServersReportsRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/servers_/status': {
+      id: '/dashboard/servers_/status'
+      path: '/servers/status'
+      fullPath: '/dashboard/servers/status'
+      preLoaderRoute: typeof DashboardServersStatusRouteImport
       parentRoute: typeof DashboardRoute
     }
     '/dashboard/templates_/$driver': {
@@ -1396,6 +1638,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/agent/config'
       fullPath: '/api/public/agent/config'
       preLoaderRoute: typeof ApiPublicAgentConfigRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/agent/control.py': {
+      id: '/api/public/agent/control.py'
+      path: '/api/public/agent/control.py'
+      fullPath: '/api/public/agent/control.py'
+      preLoaderRoute: typeof ApiPublicAgentControlDotpyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/agent/dane-publication': {
@@ -1424,6 +1673,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/agent/jobs'
       fullPath: '/api/public/agent/jobs'
       preLoaderRoute: typeof ApiPublicAgentJobsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/agent/operations': {
+      id: '/api/public/agent/operations'
+      path: '/api/public/agent/operations'
+      fullPath: '/api/public/agent/operations'
+      preLoaderRoute: typeof ApiPublicAgentOperationsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/agent/probe.py': {
@@ -1583,10 +1839,21 @@ interface DashboardRouteChildren {
   DashboardCampaignsSentRoute: typeof DashboardCampaignsSentRoute
   DashboardFinanceSponsorsRoute: typeof DashboardFinanceSponsorsRoute
   DashboardLogsSmtpRoute: typeof DashboardLogsSmtpRoute
+  DashboardServersApiProvidersRoute: typeof DashboardServersApiProvidersRoute
+  DashboardServersBucketsRoute: typeof DashboardServersBucketsRoute
+  DashboardServersBulkRoute: typeof DashboardServersBulkRoute
+  DashboardServersCloudRoute: typeof DashboardServersCloudRoute
+  DashboardServersCommandsRoute: typeof DashboardServersCommandsRoute
+  DashboardServersConfigRoute: typeof DashboardServersConfigRoute
+  DashboardServersConfigurationRoute: typeof DashboardServersConfigurationRoute
   DashboardServersFotboRoute: typeof DashboardServersFotboRoute
   DashboardServersInstallRoute: typeof DashboardServersInstallRoute
+  DashboardServersInterfacesRoute: typeof DashboardServersInterfacesRoute
   DashboardServersPort25Route: typeof DashboardServersPort25Route
+  DashboardServersQueuesRoute: typeof DashboardServersQueuesRoute
+  DashboardServersReinstallRoute: typeof DashboardServersReinstallRoute
   DashboardServersReportsRoute: typeof DashboardServersReportsRoute
+  DashboardServersStatusRoute: typeof DashboardServersStatusRoute
   DashboardTemplatesDriverRoute: typeof DashboardTemplatesDriverRoute
   DashboardFinanceSponsorsDriverRoute: typeof DashboardFinanceSponsorsDriverRoute
   DashboardTemplatesDriverConnectRoute: typeof DashboardTemplatesDriverConnectRoute
@@ -1634,10 +1901,21 @@ const DashboardRouteChildren: DashboardRouteChildren = {
   DashboardCampaignsSentRoute: DashboardCampaignsSentRoute,
   DashboardFinanceSponsorsRoute: DashboardFinanceSponsorsRoute,
   DashboardLogsSmtpRoute: DashboardLogsSmtpRoute,
+  DashboardServersApiProvidersRoute: DashboardServersApiProvidersRoute,
+  DashboardServersBucketsRoute: DashboardServersBucketsRoute,
+  DashboardServersBulkRoute: DashboardServersBulkRoute,
+  DashboardServersCloudRoute: DashboardServersCloudRoute,
+  DashboardServersCommandsRoute: DashboardServersCommandsRoute,
+  DashboardServersConfigRoute: DashboardServersConfigRoute,
+  DashboardServersConfigurationRoute: DashboardServersConfigurationRoute,
   DashboardServersFotboRoute: DashboardServersFotboRoute,
   DashboardServersInstallRoute: DashboardServersInstallRoute,
+  DashboardServersInterfacesRoute: DashboardServersInterfacesRoute,
   DashboardServersPort25Route: DashboardServersPort25Route,
+  DashboardServersQueuesRoute: DashboardServersQueuesRoute,
+  DashboardServersReinstallRoute: DashboardServersReinstallRoute,
   DashboardServersReportsRoute: DashboardServersReportsRoute,
+  DashboardServersStatusRoute: DashboardServersStatusRoute,
   DashboardTemplatesDriverRoute: DashboardTemplatesDriverRoute,
   DashboardFinanceSponsorsDriverRoute: DashboardFinanceSponsorsDriverRoute,
   DashboardTemplatesDriverConnectRoute: DashboardTemplatesDriverConnectRoute,
@@ -1659,10 +1937,12 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicSenderRepliesRoute: ApiPublicSenderRepliesRoute,
   ApiPublicAgentCampaignControlRoute: ApiPublicAgentCampaignControlRoute,
   ApiPublicAgentConfigRoute: ApiPublicAgentConfigRoute,
+  ApiPublicAgentControlDotpyRoute: ApiPublicAgentControlDotpyRoute,
   ApiPublicAgentDanePublicationRoute: ApiPublicAgentDanePublicationRoute,
   ApiPublicAgentEventsRoute: ApiPublicAgentEventsRoute,
   ApiPublicAgentInstallDotshRoute: ApiPublicAgentInstallDotshRoute,
   ApiPublicAgentJobsRoute: ApiPublicAgentJobsRoute,
+  ApiPublicAgentOperationsRoute: ApiPublicAgentOperationsRoute,
   ApiPublicAgentProbeDotpyRoute: ApiPublicAgentProbeDotpyRoute,
   ApiPublicAgentProbesRoute: ApiPublicAgentProbesRoute,
   ApiPublicAgentReportRoute: ApiPublicAgentReportRoute,

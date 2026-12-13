@@ -260,6 +260,27 @@
       "when": 1797156367402,
       "tag": "0036_daily_report_distinct_messages",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1797161528806,
+      "tag": "0037_delivery_management_profiles_jobs_connections",
+      "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1797161558969,
+      "tag": "0038_delivery_profile_indexes_rls",
+      "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1797161902115,
+      "tag": "0039_server_operation_atomic_enqueue",
+      "breakpoints": true
     }
   ]
 }

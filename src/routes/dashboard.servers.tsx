@@ -1,10 +1,10 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { z } from 'zod';
-import { VpsMonitor } from '@/components/dash/vps-monitor';
+import { DeliveryWorkspace } from '@/components/dash/delivery-workspace';
 export const Route = createFileRoute('/dashboard/servers')({
-  validateSearch: (search: Record<string, unknown>): { server?: string } => {
+  validateSearch: (search: Record<string, unknown>): { server?: string; q?:string } => {
     const server = z.string().uuid().safeParse(search['server']);
-    return server.success ? { server: server.data } : {};
+    return { ...(server.success ? { server: server.data } : {}), ...(typeof search['q']==='string'?{q:search['q']}: {}) };
   },
   head: () => ({ meta: [
     { title: 'Serveurs réels — Email Direct' },
@@ -18,6 +18,6 @@ export const Route = createFileRoute('/dashboard/servers')({
 });
 
 function ServersPage() {
-  const { server } = Route.useSearch();
-  return <VpsMonitor key={server} initialServerId={server ?? ''} />;
+  const { server,q } = Route.useSearch(),navigate=Route.useNavigate();
+  return <DeliveryWorkspace mode="servers" initialServerId={server??''} filter={q??''} onFilter={q=>void navigate({search:prev=>({...prev,q})})}/>;
 }

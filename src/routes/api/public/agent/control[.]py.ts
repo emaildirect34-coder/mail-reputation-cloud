@@ -1,0 +1,2 @@
+import { createFileRoute } from '@tanstack/react-router';
+export const Route=createFileRoute('/api/public/agent/control.py')({server:{handlers:{GET:async()=>{const {serverControlScript}=await import('@/lib/server-control-script.server');return new Response(serverControlScript,{headers:{'Content-Type':'text/x-python; charset=utf-8','Cache-Control':'no-store'}});}}}});

@@ -150,3 +150,14 @@
 - [ ] Achat Fotbo / choix OS depuis le site : aucun compte Fotbo ; attend jeton et validation du contrat de prix/création. Création désactivée, aucune commande payante effectuée.
 - [ ] SSH distant : attend exécuteur sécurisé et clés d’hôte vérifiées ; aucune connexion simulée.
 - [ ] Premier rapport quotidien automatique et notifications : attend publication et canal de notification configuré.
+
+# Délivrabilité industrielle — nouvelles captures
+- [x] Réorganiser Serveurs d’envoi et ajouter les pages interfaces, bulk, cloud, réinstallation et état des services.
+- [x] Ajouter configuration globale/par serveur bornée, règles FAI et aperçu des catégories SMTP adapté à KumoMTA.
+- [x] Ajouter commandes agent structurées avec résultats confirmés et protocole Codex ; ne pas exécuter de SSH arbitraire.
+- [x] Ajouter gestion privée des groupes SMTP et comptes Email API, sans déclarer les connexions non testées actives.
+- [x] Vérifier navigation, règles, affichage ordinateur/téléphone et compiler ; documenter les raccordements externes restants.
+
+- [ ] Confirmer les opérations, IP découvertes et installation sur VPS réel : attend publication puis déploiement du contrôleur par Codex sur l’agent existant.
+- [ ] Activer tests/envoi SMTP et Email API : stockage privé prêt ; attend connecteurs spécifiques, identifiants complets et validation de compte, sans bascule automatique de campagnes.
+- [ ] Achat Fotbo et OS supplémentaires : attend compte Fotbo autorisé et validation des contrats fournisseur ; aucune commande payante effectuée.

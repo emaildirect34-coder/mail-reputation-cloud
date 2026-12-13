@@ -275,3 +275,18 @@ The console verifies connected cx3/TUNE accounts and sufficient campaign-attribu
 ## Fotbo account workspace
 
 `/dashboard/servers/fotbo` adds encrypted/private provider credentials through the existing guarded account form, lists multiple accounts, scopes imported VPS/IPs to the selected account and reads actual regions/flavors. Purchase, OS image selection and remote SSH remain disabled pending an authorized account and verified pricing/create/SSH contracts. Existing VPS creation in the provider portal followed by inventory sync and KumoMTA token installation remains the supported path. Never report command preparation as remote installation.
+
+## Delivery management controller (13 December 2026)
+The dashboard now shares the server inventory under Deliverability: bulk declaration, cloud deployment, reinstall command preparation, interfaces, profiles, status, SMTP groups and Email API credentials.
+
+### Agent operations
+- `GET /api/public/agent/operations` with the existing server bearer token claims at most one operation; response `{operations:[{id,kind,leaseToken,expiresAt}]}`. Allowed kinds: diagnostic, inventory, reload. The database serializes enqueue per server; claims use row locks, scoped leases and 15-minute expiry.
+- `POST /api/public/agent/operations` requires `{id,leaseToken,ok,result:{kumoActive,diskUsedPct,addresses,reloaded}}`. It is bounded to 8 KiB, scoped to the authenticated server and unexpired running lease, accepted once. Reload success requires reloaded=true. No free-form stdout, credentials or recipient data.
+- Public script `/api/public/agent/control.py` has no secrets and reads the existing `/etc/kumo-agent/env` token only on the VPS. Diagnostics are fixed; IPv4 discovery reads local network interfaces; reload validates the current policy using the installed kumod and calls systemctl reload, never restart or clear queues.
+- New install.sh embeds `/usr/local/bin/kumo-server-control.py` and calls it after the existing config/send agent. Existing VPS: deploy this script via your authenticated administration workflow and append its execution to the existing agent. Publish the site first. Do not invalidate tokens unless the owner explicitly confirms reinstall.
+- A completed inventory does NOT auto-import addresses. The superadmin must confirm import in the operations journal. Import refuses non-public/example addresses and addresses recorded on another server. It does not allocate, route, move an IP, update provider PTR or clear a quarantine.
+
+### Profiles and connections
+MTA profiles contain only bounded connections/hourly-message/deliveries-per-connection/TLS settings. Global and server settings combine by minimum; required TLS dominates. They compile as an additional shared per-source throttle, retaining source/ISP warm-up limits and protective holds. No arbitrary Lua/PMTA syntax, source concealment, unlimited speed or source swapping. SMTP bounce reference is explanatory: it does not replace protected ingestion classification.
+SMTP groups and Email API accounts store credentials with service-role-only access. Browser DTOs omit keys and passwords. Status configured is never verified. SMTP tests and routing, SES IAM/region setup and provider-specific send adapters must be implemented and account-tested before enabling delivery. They never bypass campaign approvals, suppression or injection permits. No automatic fallback through alternate credentials on rejection.
+Fotbo purchase remains disabled until the actual account confirms price, OS and creation response contracts. Other cloud purchases recheck live plan/region/price before ordering; Ubuntu 22.04 is the existing supported image. No new arbitrary OS support is implied.
