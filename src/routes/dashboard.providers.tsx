@@ -15,11 +15,12 @@ import { toast } from "sonner";
 import { PROVIDERS, listAccounts, addAccount, recheckAccount, deleteAccount, listZones, deployMailDns } from "@/lib/providers.functions";
 
 export const Route = createFileRoute("/dashboard/providers")({
-  head: () => ({ meta: [{ title: "Fournisseurs & comptes — Email Direct" }, { name: "description", content: "Comptes multiples Linode, Cloudflare, Vultr, Hetzner, DigitalOcean et Postmaster." }] }),
+  head: () => ({ meta: [{ title: "Fournisseurs & comptes — Email Direct" }, { name: "description", content: "Comptes multiples Fotbo, Linode, Cloudflare et fournisseurs VPS." }, { property: "og:title", content: "Fournisseurs — Email Direct" }, { property: "og:description", content: "Connexions sécurisées multi-comptes VPS et DNS." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Providers,
 });
 
 const HELP: Record<string, string> = {
+  fotbo: "Fotbo → Home → Profile → API tokens → Create API Token. Import des VPS existants ; commande automatique en attente de validation.",
   linode: "Cloud Manager → Profil → API Tokens (Linodes, IPs : lecture/écriture).",
   vultr: "Account → API → Enable API. Autorisez l'IP ou choisissez « Allow all ».",
   hetzner: "Console → Projet → Sécurité → API tokens (lecture & écriture).",

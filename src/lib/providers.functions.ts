@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 export const PROVIDERS = [
+  { id: "fotbo", name: "Fotbo", kind: "servers" },
   { id: "linode", name: "Linode (Akamai)", kind: "servers" },
   { id: "vultr", name: "Vultr", kind: "servers" },
   { id: "hetzner", name: "Hetzner Cloud", kind: "servers" },

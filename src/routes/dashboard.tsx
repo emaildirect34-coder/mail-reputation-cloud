@@ -42,6 +42,7 @@ const sections: Section[] = [
   ]},
   { title: "Infrastructure", items: [
     { to: "/dashboard/servers", icon: Server, label: "Serveurs VPS" },
+    { to: "/dashboard/servers/install", icon: Rocket, label: "Installation simple" },
     { to: "/dashboard/marketplace", icon: ShoppingCart, label: "Achat serveurs" },
     { to: "/dashboard/ips", icon: Network, label: "IP & Warmup" },
     { to: "/dashboard/pools", icon: Boxes, label: "Pools VMTA" },

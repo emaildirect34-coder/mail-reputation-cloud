@@ -1,7 +1,7 @@
 // Server-only adapters for each cloud / DNS provider. Each account has its own credentials.
-export type ProviderId = "linode" | "vultr" | "hetzner" | "digitalocean" | "cloudflare" | "google_postmaster";
+export type ProviderId = "fotbo" | "linode" | "vultr" | "hetzner" | "digitalocean" | "cloudflare" | "google_postmaster";
 export type Account = { provider: string; auth_type: string; secret: string; email: string | null };
-export type Plan = { id: string; label: string; vcpus: number; memoryMb: number; diskGb: number; monthly: number; hourly: number | null; regions?: string[] };
+export type Plan = { id: string; label: string; vcpus: number; memoryMb: number; diskGb: number; monthly: number; hourly: number | null; regions?: string[]; purchasable?: boolean };
 export type Region = { id: string; label: string };
 
 const BASES: Record<string, string> = {
@@ -35,6 +35,7 @@ async function call(a: Account, path: string, init: RequestInit = {}) {
 
 export async function verifyAccount(a: Account): Promise<Record<string, unknown>> {
   switch (a.provider) {
+    case "fotbo": { const { fotboRequest } = await import("./fotbo.server"); const { fotboPage } = await import("./fotbo"); const page = fotboPage.safeParse(await fotboRequest(a, "/backend/api/openstack/instances?page_size=1")); if (!page.success) throw new Error("Inventaire Fotbo non reconnu."); return { servers: page.data.count }; }
     case "linode": { const p = await call(a, "/profile"); return { user: p.username, email: p.email }; }
     case "vultr": { const r = await call(a, "/account"); return { user: r.account?.name, email: r.account?.email, balance: r.account?.balance }; }
     case "hetzner": { const r = await call(a, "/servers?per_page=1"); return { servers: r.meta?.pagination?.total_entries ?? 0 }; }
@@ -49,6 +50,7 @@ export async function verifyAccount(a: Account): Promise<Record<string, unknown>
 }
 
 export async function catalog(a: Account): Promise<{ plans: Plan[]; regions: Region[] }> {
+  if (a.provider === "fotbo") { const { fotboCatalog } = await import("./fotbo.server"); return fotboCatalog(a); }
   switch (a.provider) {
     case "linode": {
       const [t, r] = await Promise.all([call(a, "/linode/types?page_size=200"), call(a, "/regions?page_size=200")]);
@@ -112,6 +114,7 @@ curl -fsSL ${origin}/api/public/agent/install.sh | KAG_TOKEN=${token} bash > /va
 }
 
 export async function deploy(a: Account, o: { plan: string; region: string; label: string; userData?: string }): Promise<{ id: string; ipv4: string | null }> {
+  if (a.provider === "fotbo") throw new Error("Commande Fotbo non activée : le contrat de création doit être validé avec votre compte. Importez un VPS existant.");
   const KUMO_CLOUD_INIT = o.userData ?? KUMO_CLOUD_INIT_BASE;
   switch (a.provider) {
     case "linode": {
@@ -261,6 +264,7 @@ export async function cfMailDns(a: Account, zoneId: string, domain: string, ip: 
 
 export type InventoryServer = { external_id: string; label: string; region: string | null; plan: string | null; status: string; ipv4: string | null; ips: { address: string; family: number; rdns: string | null }[] };
 export async function inventory(a: Account): Promise<InventoryServer[]> {
+  if (a.provider === "fotbo") { const { fotboInventory } = await import("./fotbo.server"); return fotboInventory(a); }
   const out: InventoryServer[] = [];
   let cursor = '';
   for (let page = 1; page <= 100; page++) {

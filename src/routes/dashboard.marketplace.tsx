@@ -14,7 +14,7 @@ import { toast } from "sonner";
 import { PROVIDERS, listAccounts, getCatalog, deployServer, listManagedServers } from "@/lib/providers.functions";
 
 export const Route = createFileRoute("/dashboard/marketplace")({
-  head: () => ({ meta: [{ title: "Achat de serveurs — Email Direct" }, { name: "description", content: "Achetez et installez des serveurs KumoMTA en direct avec prix réels." }] }),
+  head: () => ({ meta: [{ title: "Achat de serveurs — Email Direct" }, { name: "description", content: "Catalogue réel des fournisseurs VPS et installation KumoMTA." }, { property: "og:title", content: "Achat de serveurs — Email Direct" }, { property: "og:description", content: "Catalogue VPS et déploiement sécurisé." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Marketplace,
 });
 
@@ -40,7 +40,7 @@ function Marketplace() {
   const { data: cat, isFetching, error } = useQuery({ queryKey: ["catalog", acc], queryFn: () => catalogFn({ data: { id: acc } }), enabled: !!acc, staleTime: 600_000 });
 
   const plans = useMemo(() => (cat?.plans ?? [])
-    .filter((p) => p.monthly > 0 && p.monthly <= Number(maxPrice || 1e9))
+    .filter((p) => p.purchasable === false || (p.monthly > 0 && p.monthly <= Number(maxPrice || 1e9)))
     .filter((p) => !region || !p.regions || p.regions.includes(region))
     .sort((a, b) => a.monthly - b.monthly), [cat, maxPrice, region]);
   const chosen = plans.find((p) => p.id === plan);
@@ -48,7 +48,7 @@ function Marketplace() {
   const monthlyTotal = servers.reduce((s, x: any) => s + Number(x.monthly_price ?? 0), 0);
 
   async function buy() {
-    if (!chosen) return;
+    if (!chosen || chosen.purchasable === false) return;
     setBusy(true);
     try {
       const r = await deployFn({ data: { accountId: acc, plan: chosen.id, region, label, monthly: chosen.monthly } });
@@ -71,7 +71,7 @@ function Marketplace() {
 
       <Panel title="1. Compte, région et budget">
         {sellers.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Aucun compte Linode, Vultr, Hetzner ou DigitalOcean. <Link to="/dashboard/providers" className="text-primary underline">Ajouter un compte</Link></p>
+          <p className="text-sm text-muted-foreground">Aucun compte Fotbo, Linode, Vultr, Hetzner ou DigitalOcean. <Link to="/dashboard/providers" className="text-primary underline">Ajouter un compte</Link></p>
         ) : (
           <div className="grid gap-3 md:grid-cols-4">
             <div className="space-y-1.5"><Label>Compte</Label>
@@ -94,12 +94,13 @@ function Marketplace() {
       </Panel>
 
       <Panel title="2. Choisir une offre (prix en direct)">
+        {account?.provider === "fotbo" && <p className="mb-3 text-sm text-muted-foreground">Fotbo : ressources du catalogue réel. Les tarifs et la commande automatique nécessitent une validation avec votre compte ; aucune estimation facturée. Créez le VPS sur Fotbo puis synchronisez son inventaire.</p>}
         {!acc ? <p className="text-sm text-muted-foreground">Choisissez un compte pour voir les prix.</p> : isFetching ? <p className="text-sm text-muted-foreground">Chargement des prix…</p> : (
           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
             {plans.slice(0, 40).map((p) => (
-              <button key={p.id} onClick={() => setPlan(p.id)} className={`rounded-xl border p-3 text-left transition ${plan === p.id ? "border-primary bg-primary/10" : "border-border/60 hover:bg-primary/5"}`}>
+              <button key={p.id} disabled={p.purchasable === false} onClick={() => setPlan(p.id)} className={`rounded-xl border p-3 text-left transition ${plan === p.id ? "border-primary bg-primary/10" : "border-border/60 hover:bg-primary/5"}`}>
                 <p className="truncate font-semibold" title={p.label}>{p.label}</p>
-                <p className="font-display text-xl font-extrabold text-primary">${p.monthly.toFixed(2)}<span className="text-xs font-normal text-muted-foreground"> /mois</span></p>
+                <p className="font-display text-xl font-extrabold text-primary">{p.purchasable === false ? "Tarif à confirmer" : `$${p.monthly.toFixed(2)}`}<span className="text-xs font-normal text-muted-foreground"> /mois</span></p>
                 <p className="text-xs text-muted-foreground">{p.vcpus} vCPU · {(p.memoryMb / 1024).toFixed(p.memoryMb < 1024 ? 1 : 0)} Go RAM · {p.diskGb} Go</p>
               </button>
             ))}
@@ -111,7 +112,7 @@ function Marketplace() {
       <Panel title="3. Récapitulatif et commande">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm">{chosen ? <>{account?.label} · {region || "région ?"} · <b>{chosen.label}</b> · <b className="text-primary">${chosen.monthly.toFixed(2)}/mois</b> · Ubuntu 22.04 + KumoMTA</> : "Choisissez une région et une offre."}</p>
-          <Button disabled={!chosen || !region || busy} onClick={() => setConfirm(true)}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShoppingCart className="h-4 w-4" />} Commander et installer</Button>
+          <Button disabled={!chosen || chosen.purchasable === false || !region || busy} onClick={() => setConfirm(true)}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShoppingCart className="h-4 w-4" />} Commander et installer</Button>
         </div>
       </Panel>
 

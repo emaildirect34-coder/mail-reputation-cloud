@@ -132,3 +132,10 @@
 - [ ] Notifications externes : contrôle horaire configuré ; attend identifiants Telegram/WhatsApp et premier passage publié.
 - [ ] Raccordements externes : Vault 149 Go, boîtes témoins, comptes TUNE/Affise, relais DMARC et watchdog local ; attend services/identifiants et déploiement VPS.
 - [ ] Allocation 90/10 automatique : recommandations disponibles ; attend résultats attribués suffisants et approbation explicite d’un protocole multi-offres avant tout changement d’audience/créatif.
+
+# Installation simple & Fotbo
+- [x] Créer l’installateur unique avec configuration, interfaces et suivi réel.
+- [x] Ajouter Fotbo aux comptes et à la synchronisation VPS avec contrat officiel vérifié.
+- [x] Vérifier les tests, la compilation et l’affichage ordinateur/mobile.
+- [ ] Vérification Fotbo réelle : attend un compte autorisé et son jeton API dans le formulaire Comptes fournisseurs ; achat automatique attend validation des formats de création, tarifs et réponse fournisseur.
+- [ ] SSH direct sur VPS existant : attend un exécuteur sécurisé sur VPS, sans simulation ni collecte de clés inutiles.

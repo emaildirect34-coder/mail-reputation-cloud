@@ -59,6 +59,7 @@ import { Route as DashboardCampaignsNewRouteImport } from './routes/dashboard.ca
 import { Route as DashboardCampaignsSentRouteImport } from './routes/dashboard.campaigns_.sent'
 import { Route as DashboardFinanceSponsorsRouteImport } from './routes/dashboard.finance_.sponsors'
 import { Route as DashboardLogsSmtpRouteImport } from './routes/dashboard.logs_.smtp'
+import { Route as DashboardServersInstallRouteImport } from './routes/dashboard.servers_.install'
 import { Route as DashboardTemplatesDriverRouteImport } from './routes/dashboard.templates_.$driver'
 import { Route as ApiPublicAgentCampaignControlRouteImport } from './routes/api/public/agent/campaign-control'
 import { Route as ApiPublicAgentConfigRouteImport } from './routes/api/public/agent/config'
@@ -333,6 +334,11 @@ const DashboardLogsSmtpRoute = DashboardLogsSmtpRouteImport.update({
   path: '/logs/smtp',
   getParentRoute: () => DashboardRoute,
 } as any)
+const DashboardServersInstallRoute = DashboardServersInstallRouteImport.update({
+  id: '/servers_/install',
+  path: '/servers/install',
+  getParentRoute: () => DashboardRoute,
+} as any)
 const DashboardTemplatesDriverRoute =
   DashboardTemplatesDriverRouteImport.update({
     id: '/templates_/$driver',
@@ -496,6 +502,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/campaigns/sent': typeof DashboardCampaignsSentRoute
   '/dashboard/finance/sponsors': typeof DashboardFinanceSponsorsRoute
   '/dashboard/logs/smtp': typeof DashboardLogsSmtpRoute
+  '/dashboard/servers/install': typeof DashboardServersInstallRoute
   '/dashboard/templates/$driver': typeof DashboardTemplatesDriverRoute
   '/api/public/agent/campaign-control': typeof ApiPublicAgentCampaignControlRoute
   '/api/public/agent/config': typeof ApiPublicAgentConfigRoute
@@ -567,6 +574,7 @@ export interface FileRoutesByTo {
   '/dashboard/campaigns/sent': typeof DashboardCampaignsSentRoute
   '/dashboard/finance/sponsors': typeof DashboardFinanceSponsorsRoute
   '/dashboard/logs/smtp': typeof DashboardLogsSmtpRoute
+  '/dashboard/servers/install': typeof DashboardServersInstallRoute
   '/dashboard/templates/$driver': typeof DashboardTemplatesDriverRoute
   '/api/public/agent/campaign-control': typeof ApiPublicAgentCampaignControlRoute
   '/api/public/agent/config': typeof ApiPublicAgentConfigRoute
@@ -640,6 +648,7 @@ export interface FileRoutesById {
   '/dashboard/campaigns_/sent': typeof DashboardCampaignsSentRoute
   '/dashboard/finance_/sponsors': typeof DashboardFinanceSponsorsRoute
   '/dashboard/logs_/smtp': typeof DashboardLogsSmtpRoute
+  '/dashboard/servers_/install': typeof DashboardServersInstallRoute
   '/dashboard/templates_/$driver': typeof DashboardTemplatesDriverRoute
   '/api/public/agent/campaign-control': typeof ApiPublicAgentCampaignControlRoute
   '/api/public/agent/config': typeof ApiPublicAgentConfigRoute
@@ -714,6 +723,7 @@ export interface FileRouteTypes {
     | '/dashboard/campaigns/sent'
     | '/dashboard/finance/sponsors'
     | '/dashboard/logs/smtp'
+    | '/dashboard/servers/install'
     | '/dashboard/templates/$driver'
     | '/api/public/agent/campaign-control'
     | '/api/public/agent/config'
@@ -785,6 +795,7 @@ export interface FileRouteTypes {
     | '/dashboard/campaigns/sent'
     | '/dashboard/finance/sponsors'
     | '/dashboard/logs/smtp'
+    | '/dashboard/servers/install'
     | '/dashboard/templates/$driver'
     | '/api/public/agent/campaign-control'
     | '/api/public/agent/config'
@@ -857,6 +868,7 @@ export interface FileRouteTypes {
     | '/dashboard/campaigns_/sent'
     | '/dashboard/finance_/sponsors'
     | '/dashboard/logs_/smtp'
+    | '/dashboard/servers_/install'
     | '/dashboard/templates_/$driver'
     | '/api/public/agent/campaign-control'
     | '/api/public/agent/config'
@@ -1260,6 +1272,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardLogsSmtpRouteImport
       parentRoute: typeof DashboardRoute
     }
+    '/dashboard/servers_/install': {
+      id: '/dashboard/servers_/install'
+      path: '/servers/install'
+      fullPath: '/dashboard/servers/install'
+      preLoaderRoute: typeof DashboardServersInstallRouteImport
+      parentRoute: typeof DashboardRoute
+    }
     '/dashboard/templates_/$driver': {
       id: '/dashboard/templates_/$driver'
       path: '/templates/$driver'
@@ -1445,6 +1464,7 @@ interface DashboardRouteChildren {
   DashboardCampaignsSentRoute: typeof DashboardCampaignsSentRoute
   DashboardFinanceSponsorsRoute: typeof DashboardFinanceSponsorsRoute
   DashboardLogsSmtpRoute: typeof DashboardLogsSmtpRoute
+  DashboardServersInstallRoute: typeof DashboardServersInstallRoute
   DashboardTemplatesDriverRoute: typeof DashboardTemplatesDriverRoute
   DashboardFinanceSponsorsDriverRoute: typeof DashboardFinanceSponsorsDriverRoute
   DashboardTemplatesDriverConnectRoute: typeof DashboardTemplatesDriverConnectRoute
@@ -1492,6 +1512,7 @@ const DashboardRouteChildren: DashboardRouteChildren = {
   DashboardCampaignsSentRoute: DashboardCampaignsSentRoute,
   DashboardFinanceSponsorsRoute: DashboardFinanceSponsorsRoute,
   DashboardLogsSmtpRoute: DashboardLogsSmtpRoute,
+  DashboardServersInstallRoute: DashboardServersInstallRoute,
   DashboardTemplatesDriverRoute: DashboardTemplatesDriverRoute,
   DashboardFinanceSponsorsDriverRoute: DashboardFinanceSponsorsDriverRoute,
   DashboardTemplatesDriverConnectRoute: DashboardTemplatesDriverConnectRoute,
