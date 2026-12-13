@@ -43,7 +43,7 @@ const initial = {
   sendWindowStart: "", sendWindowEnd: "",
   sendPriority: "0",
   listId: "", segmentId: "",
-  pacingRate: "0", pacingUnit: "minute", pacingBatch: "0", pacingPause: "0", pacingPauseUnit: "minute",
+  pacingScript: "queue", pacingRotate: "1", pacingRate: "0", pacingUnit: "minute", pacingBatch: "100", pacingPause: "1", pacingPauseUnit: "minute",
 };
 type Draft = typeof initial;
 const storageKey = "email-direct-campaign-draft";
@@ -360,7 +360,7 @@ function Builder() {
           <div className="flex flex-wrap items-center justify-between gap-2"><span className="text-xs text-muted-foreground">Boîtes témoins</span><CampaignInboxTest draft={sendDraft} server={selectedServer} /></div>
           <div className="flex items-center gap-2 border-t border-border pt-2 text-xs"><ShieldCheck className="size-4 text-neon-amber" />{lastTest ? `Dernier contrôle : ${lastTest}` : "Aucun contrôle du brouillon lancé"}</div>
         </Col>
-        <div id="deliv" className="scroll-mt-24"><BuilderDelivery servers={inventory.data ?? []} serverId={d.serverId} poolId={d.vmtaPoolId} onServer={id => setD(p => ({ ...p, serverId: id, vmtaPoolId: id === p.serverId ? p.vmtaPoolId : "" }))} onPool={id => u("vmtaPoolId", id)} pacing={{ rate: d.pacingRate, unit: d.pacingUnit, batch: d.pacingBatch, pause: d.pacingPause, pauseUnit: d.pacingPauseUnit }} onPacing={(key, value) => u(key, value)} /></div>
+        <div id="deliv" className="scroll-mt-24"><BuilderDelivery servers={inventory.data ?? []} serverId={d.serverId} poolId={d.vmtaPoolId} onServer={id => setD(p => ({ ...p, serverId: id, vmtaPoolId: id === p.serverId ? p.vmtaPoolId : "" }))} onPool={id => u("vmtaPoolId", id)} pacing={{ script: d.pacingScript, rotate: d.pacingRotate, rate: d.pacingRate, unit: d.pacingUnit, batch: d.pacingBatch, pause: d.pacingPause, pauseUnit: d.pacingPauseUnit }} onPacing={(key, value) => u(key, value)} /></div>
         {inventory.error && <p role="alert" className="text-xs text-destructive">{inventory.error.message}</p>}
 
         <div className="card-lux mb-3 break-inside-avoid p-3.5"><h3 className="flex   items-center gap-2 text-[14px] font-bold text-primary"><Braces className="size-5" />Variables dynamiques & Spintax</h3>

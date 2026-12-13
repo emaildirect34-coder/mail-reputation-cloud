@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Filter, Mail, Network, Settings, CheckSquare, Edit3, X, Zap } from "lucide-react";
+import { AlertCircle, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Filter, Mail, Network, Settings, CheckSquare, Edit3, X, Zap } from "lucide-react";
 import { readCampaignVmtaPools } from "@/lib/sending.functions";
 
 const inCls = "h-7 w-full min-w-0 rounded-md border border-border bg-card px-2 text-[11.5px] focus:outline-none focus:ring-1 focus:ring-ring";
@@ -18,10 +18,10 @@ function Box({ title, icon, children }: { title: string; icon: ReactNode; childr
 const Arrow = ({ label, onClick, children }: { label: string; onClick: () => void; children: ReactNode }) =>
   <Button type="button" size="icon" aria-label={label} title={label} onClick={onClick} className="h-6 w-8 rounded bg-neon-green text-primary-foreground hover:bg-neon-green/90 [&_svg]:size-3.5">{children}</Button>;
 
-type PacingKey = "pacingRate" | "pacingUnit" | "pacingBatch" | "pacingPause" | "pacingPauseUnit";
+type PacingKey = "pacingScript" | "pacingRotate" | "pacingRate" | "pacingUnit" | "pacingBatch" | "pacingPause" | "pacingPauseUnit";
 export function BuilderDelivery({ servers, serverId, poolId, onServer, onPool, pacing, onPacing }: {
   servers: { id: string; label: string }[]; serverId: string; poolId: string; onServer: (id: string) => void; onPool: (id: string) => void;
-  pacing: { rate: string; unit: string; batch: string; pause: string; pauseUnit: string }; onPacing: (key: PacingKey, value: string) => void;
+  pacing: { script: string; rotate: string; rate: string; unit: string; batch: string; pause: string; pauseUnit: string }; onPacing: (key: PacingKey, value: string) => void;
 }) {
   const readPools = useServerFn(readCampaignVmtaPools);
   const pools = useQuery({ queryKey: ["campaign-vmta-pools"], queryFn: () => readPools() });
@@ -64,14 +64,19 @@ export function BuilderDelivery({ servers, serverId, poolId, onServer, onPool, p
         <Button asChild variant="outline" size="sm"><Link to="/dashboard/shaping"><Settings className="size-4" />Traffic Shaping</Link></Button>
         <Button asChild variant="outline" size="sm"><Link to="/dashboard/warmup"><Zap className="size-4" />Warm-up</Link></Button>
       </div>
-      <fieldset className="space-y-2 border-t border-border pt-2"><legend className="pt-2 text-[13px] font-bold text-primary">Rythme d’envoi de la campagne</legend>
-      <div className="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-1.5">
-        <span className={lbl}>Vitesse maximum :</span><div className="flex items-center gap-2"><input aria-label="Vitesse" type="number" min="0" value={pacing.rate} onChange={e => onPacing("pacingRate", e.target.value)} className={inCls} /><span className="whitespace-nowrap text-[11px]">emails par</span><select aria-label="Unité" value={pacing.unit} onChange={e => onPacing("pacingUnit", e.target.value)} className={inCls}><option value="minute">Minute</option><option value="hour">Heure</option></select></div>
-        <span className={lbl}>Lot :</span><div className="flex items-center gap-2"><input aria-label="Lot" type="number" min="0" value={pacing.batch} onChange={e => onPacing("pacingBatch", e.target.value)} className={inCls} /><span className="whitespace-nowrap text-[11px]">emails par lot</span></div>
-        <span className={lbl}>Pause entre lots :</span><div className="flex items-center gap-2"><input aria-label="Pause" type="number" min="0" value={pacing.pause} onChange={e => onPacing("pacingPause", e.target.value)} className={inCls} /><select aria-label="Unité pause" value={pacing.pauseUnit} onChange={e => onPacing("pacingPauseUnit", e.target.value)} className={inCls}><option value="minute">Minute</option><option value="second">Seconde</option></select></div>
+      <div className="space-y-2 border-t border-border pt-2"><p className="text-[13px] font-bold text-primary">Rythme d’envoi de la campagne</p>
+      <div className="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-1.5 pt-1">
+        <span className={lbl}>Script d’envoi :</span><select aria-label="Script d’envoi" value={pacing.script} onChange={e => onPacing("pacingScript", e.target.value)} className={inCls}><option value="queue">Queue (x/time)</option><option value="burst">Burst</option></select>
+        <span className={lbl}>Changer d’interface (IP) après :</span><div className="flex items-center gap-2"><input aria-label="Rotation IP" value={pacing.rotate} onChange={e => onPacing("pacingRotate", e.target.value)} className={inCls} /><span className="text-[11px]">Email(s)</span></div>
+        <span className={lbl}>Vitesse d’envoi :</span><div className="flex items-center gap-2"><input aria-label="Vitesse" value={pacing.rate} onChange={e => onPacing("pacingRate", e.target.value)} className={inCls} /><span className="whitespace-nowrap text-[11px]">Emails/s</span><select aria-label="Unité" value={pacing.unit} onChange={e => onPacing("pacingUnit", e.target.value)} className={inCls}><option value="minute">Minute</option><option value="hour">Heure</option></select></div>
+        <span className={lbl}>Batch :</span><div className="flex items-center gap-2"><input aria-label="Batch" value={pacing.batch} onChange={e => onPacing("pacingBatch", e.target.value)} className={inCls} /><span className="whitespace-nowrap text-[11px]">emails par livraison.</span></div>
+        <span className={lbl}>Pause :</span><div className="flex items-center gap-2"><input aria-label="Pause" value={pacing.pause} onChange={e => onPacing("pacingPause", e.target.value)} className={inCls} /><select aria-label="Unité pause" value={pacing.pauseUnit} onChange={e => onPacing("pacingPauseUnit", e.target.value)} className={inCls}><option value="minute">Minute</option><option value="second">Seconde</option></select><span className="whitespace-nowrap text-[10.5px]">avant le prochain envoi.</span></div>
       </div>
-      <p className="text-[10.5px] text-muted-foreground">0 = sans limite propre à la campagne. Ces réglages sont appliqués au lancement. La rotation des IP se fait automatiquement dans le pool choisi.</p>
-      </fieldset>
+      <div className="rounded-lg border border-neon-amber/40 bg-neon-amber/10 p-2">
+        <p className="flex items-center gap-1.5 text-[12px] font-bold text-primary"><AlertCircle className="size-4 text-neon-amber" />Observateur de file (Queue Watcher)</p>
+        <p className="text-[10.5px] text-neon-red">Cette fonctionnalité fonctionne uniquement en mode serveur mono.</p>
+      </div>
+      </div>
       <p className="text-[10.5px] text-muted-foreground">Le rythme réel est appliqué par le Traffic Shaping et le Warm-up de chaque IP.</p>
     </Box>
     <section className="border-t border-border py-3 text-sm"><h3 className="font-semibold text-primary">Réponses des destinataires</h3>

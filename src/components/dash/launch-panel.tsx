@@ -1,4 +1,4 @@
-import { targetCountryOptions } from '@/lib/geo-targeting';
+import { allCountries, countryName } from '@/lib/geo-targeting';
 import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -23,7 +23,7 @@ import { EmailTemplateLibrary } from './email-template-library';
 import type { CampaignConflictsInput, CampaignLaunchInput } from '@/lib/sending.schemas';
 
 const cls = 'h-9 w-full rounded-md border border-border bg-card px-2 text-[12px]';
-type Fields = { name: string; fromName: string; fromEmail: string; replyTo: string; senderProfileId: string; subject: string; body: string; ampHtml?: string; digestText?: string; schedule?: string; sendDeadline: string; scheduleMode?: string; sponsorOfferId?: string; serverId: string; vmtaPoolId: string; topic: string; sendWindowStart: string; sendWindowEnd: string; sendPriority: string; listId: string; segmentId: string; pacingRate?: string; pacingUnit?: string; pacingBatch?: string; pacingPause?: string; pacingPauseUnit?: string };
+type Fields = { name: string; fromName: string; fromEmail: string; replyTo: string; senderProfileId: string; subject: string; body: string; ampHtml?: string; digestText?: string; schedule?: string; sendDeadline: string; scheduleMode?: string; sponsorOfferId?: string; serverId: string; vmtaPoolId: string; topic: string; sendWindowStart: string; sendWindowEnd: string; sendPriority: string; listId: string; segmentId: string; pacingScript?: string; pacingRotate?: string; pacingRate?: string; pacingUnit?: string; pacingBatch?: string; pacingPause?: string; pacingPauseUnit?: string };
 type DuplicateReview = Extract<Awaited<ReturnType<typeof launchCampaign>>, { kind: 'duplicate' }>['review'];
 const campaignStatuses: Record<string, string> = { queued: 'En file', paused: 'En pause', done: 'Terminée', cancelled: 'Annulée' };
 
@@ -126,7 +126,7 @@ export function LaunchPanel({ d, testMode, onPoolChange, onTopicChange, onServer
       sendWindow: windowEnabled ? { start: d.sendWindowStart, end: d.sendWindowEnd } : undefined,
       sendPriority: d.sendPriority === '1' ? 1 : d.sendPriority === '-1' ? -1 : 0,
       monitorPlacement,
-      pacing: Number(d.pacingRate) > 0 || (Number(d.pacingBatch) > 0 && Number(d.pacingPause) > 0) ? {
+      pacing: d.pacingScript !== 'burst' && (Number(d.pacingRate) > 0 || (Number(d.pacingBatch) > 0 && Number(d.pacingPause) > 0)) ? {
         rate: Math.max(0, Math.floor(Number(d.pacingRate) || 0)), unit: d.pacingUnit === 'hour' ? 'hour' : 'minute',
         batch: Math.max(0, Math.floor(Number(d.pacingBatch) || 0)), pause: Math.max(0, Math.floor(Number(d.pacingPause) || 0)),
         pauseUnit: d.pacingPauseUnit === 'second' ? 'second' : 'minute',
@@ -229,20 +229,24 @@ export function LaunchPanel({ d, testMode, onPoolChange, onTopicChange, onServer
         </select>
         <span className="text-xs text-muted-foreground">Un thème applique les centres d’intérêt choisis par les destinataires.</span>
       </label>
-      <fieldset className="mt-3 grid gap-2 text-sm">
-        <legend>Région ciblée</legend>
-        <div className="flex flex-wrap gap-2">
-          <button type="button" aria-pressed={!targetCountries.length} onClick={() => setTargetCountries([])}
-            className={`rounded-md border px-3 py-1.5 text-xs ${!targetCountries.length ? 'border-primary bg-primary text-primary-foreground' : 'border-border'}`}>Tous les pays</button>
-          {targetCountryOptions.map(([code, label]) => {
-            const on = targetCountries.includes(code);
-            return <button key={code} type="button" aria-pressed={on}
-              onClick={() => setTargetCountries(on ? targetCountries.filter(item => item !== code) : [...targetCountries, code])}
-              className={`rounded-md border px-3 py-1.5 text-xs ${on ? 'border-primary bg-primary text-primary-foreground' : 'border-border'}`}>{label}</button>;
-          })}
+      <section className="card-lux mt-3 grid gap-2 p-3.5 text-sm">
+        <label htmlFor="target-country" className="font-display text-[15px] font-bold text-primary">Région ciblée</label>
+        <select id="target-country" className={cls} value="" onChange={e => {
+          const code = e.target.value;
+          if (code === 'ALL') setTargetCountries([]);
+          else if (code && !targetCountries.includes(code)) setTargetCountries([...targetCountries, code]);
+        }}>
+          <option value="">{targetCountries.length ? 'Ajouter un pays…' : 'Tous les pays'}</option>
+          <option value="ALL">Tous les pays</option>
+          {allCountries.map(([code, label]) => <option key={code} value={code} disabled={targetCountries.includes(code)}>{label}</option>)}
+        </select>
+        <div className="flex flex-wrap gap-1.5">
+          {!targetCountries.length && <span className="rounded-full border border-border px-2.5 py-1 text-xs">Tous les pays</span>}
+          {targetCountries.map(code => <button key={code} type="button" aria-label={`Retirer ${countryName(code)}`} onClick={() => setTargetCountries(targetCountries.filter(item => item !== code))}
+            className="rounded-full bg-primary px-2.5 py-1 text-xs text-primary-foreground">{countryName(code)} ×</button>)}
         </div>
         <span className="text-xs text-muted-foreground">Le pays d’un contact est détecté lors d’un clic vérifié sur un lien de suivi. Avec un pays choisi, les contacts dont le pays est inconnu ou différent sont écartés.</span>
-      </fieldset>
+      </section>
       <label className="mt-3 grid max-w-sm gap-1 text-sm">
         Filtrage des contacts sans engagement
         <select className={cls} value={sunsetDays} onChange={e => {
