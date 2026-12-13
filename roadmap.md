@@ -1,6 +1,6 @@
 # Dashboard design
 - [x] Ajouter la page Campagnes envoyées avec statistiques par offre et parcours paginés.
-- [ ] Vérifier un envoi cx3, la destination et le clic réel : attend l’adresse de test du propriétaire.
+- [ ] Vérifier un envoi cx3, la destination et le clic réel : audience de test créée avec la seule adresse autorisée du propriétaire. Tentative dans le studio le 13 décembre 2026 refusée par la protection : l’agent doit annoncer preferencePermit et reprendre ses remontées (dernière remontée observée le 22 novembre). Aucun envoi ni clic simulé ; attend la mise à jour VPS par Codex.
 - [x] Recreate the central cockpit from the supplied reference.
 - [x] Align the header and navigation with the cockpit reference.
 - [x] Verify the signed-in dashboard, navigation and small-screen layout.
