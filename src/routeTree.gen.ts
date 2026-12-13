@@ -86,6 +86,7 @@ import { Route as ApiPublicAgentOperationsRouteImport } from './routes/api/publi
 import { Route as ApiPublicAgentProbeDotpyRouteImport } from './routes/api/public/agent/probe[.]py'
 import { Route as ApiPublicAgentProbesRouteImport } from './routes/api/public/agent/probes'
 import { Route as ApiPublicAgentReportRouteImport } from './routes/api/public/agent/report'
+import { Route as ApiPublicAgentSshJobsRouteImport } from './routes/api/public/agent/ssh-jobs'
 import { Route as ApiPublicAgentSuppressionSnapshotRouteImport } from './routes/api/public/agent/suppression-snapshot'
 import { Route as ApiPublicAgentTlsAskRouteImport } from './routes/api/public/agent/tls-ask'
 import { Route as ApiPublicCTokenRouteImport } from './routes/api/public/c/$token'
@@ -500,6 +501,11 @@ const ApiPublicAgentReportRoute = ApiPublicAgentReportRouteImport.update({
   path: '/api/public/agent/report',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicAgentSshJobsRoute = ApiPublicAgentSshJobsRouteImport.update({
+  id: '/api/public/agent/ssh-jobs',
+  path: '/api/public/agent/ssh-jobs',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicAgentSuppressionSnapshotRoute =
   ApiPublicAgentSuppressionSnapshotRouteImport.update({
     id: '/api/public/agent/suppression-snapshot',
@@ -652,6 +658,7 @@ export interface FileRoutesByFullPath {
   '/api/public/agent/probe.py': typeof ApiPublicAgentProbeDotpyRoute
   '/api/public/agent/probes': typeof ApiPublicAgentProbesRoute
   '/api/public/agent/report': typeof ApiPublicAgentReportRoute
+  '/api/public/agent/ssh-jobs': typeof ApiPublicAgentSshJobsRoute
   '/api/public/agent/suppression-snapshot': typeof ApiPublicAgentSuppressionSnapshotRoute
   '/api/public/agent/tls-ask': typeof ApiPublicAgentTlsAskRoute
   '/api/public/c/$token': typeof ApiPublicCTokenRoute
@@ -743,6 +750,7 @@ export interface FileRoutesByTo {
   '/api/public/agent/probe.py': typeof ApiPublicAgentProbeDotpyRoute
   '/api/public/agent/probes': typeof ApiPublicAgentProbesRoute
   '/api/public/agent/report': typeof ApiPublicAgentReportRoute
+  '/api/public/agent/ssh-jobs': typeof ApiPublicAgentSshJobsRoute
   '/api/public/agent/suppression-snapshot': typeof ApiPublicAgentSuppressionSnapshotRoute
   '/api/public/agent/tls-ask': typeof ApiPublicAgentTlsAskRoute
   '/api/public/c/$token': typeof ApiPublicCTokenRoute
@@ -836,6 +844,7 @@ export interface FileRoutesById {
   '/api/public/agent/probe.py': typeof ApiPublicAgentProbeDotpyRoute
   '/api/public/agent/probes': typeof ApiPublicAgentProbesRoute
   '/api/public/agent/report': typeof ApiPublicAgentReportRoute
+  '/api/public/agent/ssh-jobs': typeof ApiPublicAgentSshJobsRoute
   '/api/public/agent/suppression-snapshot': typeof ApiPublicAgentSuppressionSnapshotRoute
   '/api/public/agent/tls-ask': typeof ApiPublicAgentTlsAskRoute
   '/api/public/c/$token': typeof ApiPublicCTokenRoute
@@ -930,6 +939,7 @@ export interface FileRouteTypes {
     | '/api/public/agent/probe.py'
     | '/api/public/agent/probes'
     | '/api/public/agent/report'
+    | '/api/public/agent/ssh-jobs'
     | '/api/public/agent/suppression-snapshot'
     | '/api/public/agent/tls-ask'
     | '/api/public/c/$token'
@@ -1021,6 +1031,7 @@ export interface FileRouteTypes {
     | '/api/public/agent/probe.py'
     | '/api/public/agent/probes'
     | '/api/public/agent/report'
+    | '/api/public/agent/ssh-jobs'
     | '/api/public/agent/suppression-snapshot'
     | '/api/public/agent/tls-ask'
     | '/api/public/c/$token'
@@ -1113,6 +1124,7 @@ export interface FileRouteTypes {
     | '/api/public/agent/probe.py'
     | '/api/public/agent/probes'
     | '/api/public/agent/report'
+    | '/api/public/agent/ssh-jobs'
     | '/api/public/agent/suppression-snapshot'
     | '/api/public/agent/tls-ask'
     | '/api/public/c/$token'
@@ -1149,6 +1161,7 @@ export interface RootRouteChildren {
   ApiPublicAgentProbeDotpyRoute: typeof ApiPublicAgentProbeDotpyRoute
   ApiPublicAgentProbesRoute: typeof ApiPublicAgentProbesRoute
   ApiPublicAgentReportRoute: typeof ApiPublicAgentReportRoute
+  ApiPublicAgentSshJobsRoute: typeof ApiPublicAgentSshJobsRoute
   ApiPublicAgentSuppressionSnapshotRoute: typeof ApiPublicAgentSuppressionSnapshotRoute
   ApiPublicAgentTlsAskRoute: typeof ApiPublicAgentTlsAskRoute
   ApiPublicCTokenRoute: typeof ApiPublicCTokenRoute
@@ -1703,6 +1716,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicAgentReportRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/agent/ssh-jobs': {
+      id: '/api/public/agent/ssh-jobs'
+      path: '/api/public/agent/ssh-jobs'
+      fullPath: '/api/public/agent/ssh-jobs'
+      preLoaderRoute: typeof ApiPublicAgentSshJobsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/agent/suppression-snapshot': {
       id: '/api/public/agent/suppression-snapshot'
       path: '/api/public/agent/suppression-snapshot'
@@ -1946,6 +1966,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicAgentProbeDotpyRoute: ApiPublicAgentProbeDotpyRoute,
   ApiPublicAgentProbesRoute: ApiPublicAgentProbesRoute,
   ApiPublicAgentReportRoute: ApiPublicAgentReportRoute,
+  ApiPublicAgentSshJobsRoute: ApiPublicAgentSshJobsRoute,
   ApiPublicAgentSuppressionSnapshotRoute:
     ApiPublicAgentSuppressionSnapshotRoute,
   ApiPublicAgentTlsAskRoute: ApiPublicAgentTlsAskRoute,

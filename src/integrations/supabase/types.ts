@@ -3246,6 +3246,107 @@ export type Database = {
           },
         ]
       }
+      ssh_install_jobs: {
+        Row: {
+          actor_id: string
+          completed_at: string | null
+          created_at: string
+          encrypted_payload: Json | null
+          expires_at: string
+          id: string
+          lease_expires_at: string | null
+          lease_token: string | null
+          pending_token_hash: string | null
+          relay_id: string
+          result_code: string | null
+          server_id: string
+          stage: string
+          status: string
+          target_ip: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id: string
+          completed_at?: string | null
+          created_at?: string
+          encrypted_payload?: Json | null
+          expires_at?: string
+          id?: string
+          lease_expires_at?: string | null
+          lease_token?: string | null
+          pending_token_hash?: string | null
+          relay_id: string
+          result_code?: string | null
+          server_id: string
+          stage?: string
+          status?: string
+          target_ip: string
+        }
+        Update: {
+          actor_id?: string
+          completed_at?: string | null
+          created_at?: string
+          encrypted_payload?: Json | null
+          expires_at?: string
+          id?: string
+          lease_expires_at?: string | null
+          lease_token?: string | null
+          pending_token_hash?: string | null
+          relay_id?: string
+          result_code?: string | null
+          server_id?: string
+          stage?: string
+          status?: string
+          target_ip?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ssh_install_jobs_relay_id_fkey"
+            columns: ["relay_id"]
+            isOneToOne: false
+            referencedRelation: "ssh_relays"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ssh_install_jobs_server_id_fkey"
+            columns: ["server_id"]
+            isOneToOne: false
+            referencedRelation: "managed_servers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ssh_relays: {
+        Row: {
+          created_at: string
+          enabled: boolean
+          id: string
+          last_seen: string | null
+          name: string
+          public_key: string
+          token_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          last_seen?: string | null
+          name: string
+          public_key: string
+          token_hash: string
+        }
+        Update: {
+          created_at?: string
+          enabled?: boolean
+          id?: string
+          last_seen?: string | null
+          name?: string
+          public_key?: string
+          token_hash?: string
+        }
+        Relationships: []
+      }
       subscription_confirmations: {
         Row: {
           confirmed_at: string
@@ -4201,6 +4302,32 @@ export type Database = {
           tracking_url: string
         }[]
       }
+      claim_ssh_install: {
+        Args: { _relay: string }
+        Returns: {
+          actor_id: string
+          completed_at: string | null
+          created_at: string
+          encrypted_payload: Json | null
+          expires_at: string
+          id: string
+          lease_expires_at: string | null
+          lease_token: string | null
+          pending_token_hash: string | null
+          relay_id: string
+          result_code: string | null
+          server_id: string
+          stage: string
+          status: string
+          target_ip: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "ssh_install_jobs"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       claim_vps_probe: {
         Args: { _server: string }
         Returns: {
@@ -4333,6 +4460,17 @@ export type Database = {
       }
       enqueue_server_operation: {
         Args: { _actor: string; _kind: string; _server: string }
+        Returns: string
+      }
+      enqueue_ssh_install: {
+        Args: {
+          _actor: string
+          _hash: string
+          _ip: string
+          _payload: Json
+          _relay: string
+          _server: string
+        }
         Returns: string
       }
       erase_contact_data: { Args: { _email_md5: string }; Returns: Json }
@@ -4803,6 +4941,16 @@ export type Database = {
         }[]
       }
       read_weekly_operations_report: { Args: { _now?: string }; Returns: Json }
+      receipt_ssh_install: {
+        Args: {
+          _code: string
+          _job: string
+          _lease: string
+          _relay: string
+          _stage: string
+        }
+        Returns: boolean
+      }
       recipient_fatigue_until: {
         Args: { _at: string; _message: string; _recipient: string }
         Returns: string
@@ -4915,6 +5063,7 @@ export type Database = {
           uncertain: number
         }[]
       }
+      revoke_ssh_relay: { Args: { _relay: string }; Returns: boolean }
       save_email_template: {
         Args: { _html: string; _id: string; _name: string; _subject: string }
         Returns: {

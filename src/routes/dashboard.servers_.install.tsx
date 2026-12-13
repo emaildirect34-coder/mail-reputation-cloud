@@ -11,6 +11,7 @@ import { PageHeader, Panel, Pill, Stat, DataTable } from '@/components/dash/kit'
 import { readInfrastructure, issueAgentToken, bindDomainServer, listDomainBindings } from '@/lib/infrastructure.functions';
 import { declareServer } from '@/lib/providers.functions';
 import { listDomains } from '@/lib/domains.functions';
+import { SshInstaller } from '@/components/dash/ssh-installer';
 import { DeliveryNav } from '@/components/dash/delivery-workspace';
 
 export const Route = createFileRoute('/dashboard/servers_/install')({
@@ -63,7 +64,7 @@ function Installer() {
         <Button disabled={!admin || busy} type="submit"><Save className="h-4 w-4" /> Enregistrer le serveur</Button>
       </form> : <div className="grid gap-4 md:grid-cols-3"><div><Label>Fournisseur</Label><p>{server?.provider ?? '—'}</p></div><div><Label>Nom du serveur</Label><p>{server?.label ?? '—'}</p></div><div><Label>IP principale</Label><p>{server?.ipv4 ?? 'En attente du fournisseur'}</p></div></div>}
       <div className="mt-5 grid gap-4 border-t pt-4 md:grid-cols-3"><div><Label>Installation initiale</Label><p className="text-sm">Session SSH sur votre VPS · utilisateur root / sudo</p></div><div><Label>Moteur</Label><p className="text-sm">KumoMTA · dépôt officiel</p></div><div><Label>SMTP / contrôle local</Label><p className="text-sm">Port 25 · interface de contrôle 127.0.0.1:8000</p></div></div>
-      <details className="mt-4 rounded-lg border p-3 text-sm"><summary className="cursor-pointer font-medium">Connexion SSH directe : service à raccorder</summary><p className="mt-2 text-muted-foreground">Tester ou réparer SSH depuis le site nécessite un exécuteur sécurisé sur VPS. Aucun mot de passe ni clé privée n’est demandé ici. Vous pouvez déjà installer l’agent avec la commande préparée en bas.</p><div className="mt-3 flex flex-wrap gap-2"><Button disabled variant="outline">Tester la connexion SSH</Button><Button disabled variant="outline">Réparer la connexion SSH</Button></div></details>
+
     </Panel>
     <Panel title="2. Configuration de l’installateur">
       <div className="grid items-end gap-4 md:grid-cols-3"><div className="md:col-span-2"><Label htmlFor="installer-domain">Domaine à associer</Label><select id="installer-domain" value={domainId} onChange={e => setDomainId(e.target.value)} className={selectClass}><option value="">Choisir un domaine enregistré</option>{(domains.data ?? []).map(d => <option key={d.id} value={d.id}>{d.domain}</option>)}</select></div><Button variant="outline" disabled={!admin || !serverId || !domainId || busy} onClick={() => link.mutate({ data: { serverId, domainId } })}>Associer le domaine</Button></div>
@@ -79,6 +80,7 @@ function Installer() {
       {!ips.length && <p className="mt-3 text-sm text-muted-foreground">Sélectionnez un serveur et synchronisez son inventaire pour afficher ses interfaces.</p>}
       <div className="mt-4 flex flex-wrap gap-2"><Button variant="outline" asChild><Link to="/dashboard/ips">Gérer les interfaces</Link></Button><Button variant="outline" asChild><Link to="/dashboard/pools">Affecter les pools VMTA</Link></Button></div>
     </Panel>
+    <SshInstaller key={serverId} servers={servers} admin={admin} serverId={serverId}/>
     <Panel title="4. Journal & installation" action={<Button size="sm" variant="outline" onClick={() => refresh()}><RefreshCw className="h-4 w-4" /> Actualiser</Button>}>
       <div role="log" aria-label="Journal d’installation" className="min-h-36 space-y-2 rounded-lg border bg-muted/40 p-4 font-mono text-xs">
         <p>{serverId ? `Serveur : ${server?.label ?? 'chargement'}` : 'En attente de sélection du serveur.'}</p>

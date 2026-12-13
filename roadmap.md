@@ -138,7 +138,7 @@
 - [x] Ajouter Fotbo aux comptes et à la synchronisation VPS avec contrat officiel vérifié.
 - [x] Vérifier les tests, la compilation et l’affichage ordinateur/mobile.
 - [ ] Vérification Fotbo réelle : attend un compte autorisé et son jeton API dans le formulaire Comptes fournisseurs ; achat automatique attend validation des formats de création, tarifs et réponse fournisseur.
-- [ ] SSH direct sur VPS existant : attend un exécuteur sécurisé sur VPS, sans simulation ni collecte de clés inutiles.
+- [ ] SSH direct sur VPS existant : relais et formulaires fournis ; attend le VPS de contrôle et son déploiement Codex, puis publication.
 
 # VPS, Fotbo & rapports — 13 décembre
 - [x] Suivi VPS/agents/IP avec événements récents ; test TCP 25 exécuté depuis le VPS et résultats authentifiés.
@@ -148,7 +148,7 @@
 - [ ] Vérifier le test port 25 depuis un VPS réel : attend publication puis exécution du contrôle par Codex sur le VPS.
 - [ ] Activer le trafic 90/10 cx3/TUNE : aucun compte TUNE, campagne, livraison SMTP ni revenu attribué en base à la vérification ; attend connexion TUNE et mesures, puis protocole multi-offres approuvé.
 - [ ] Achat Fotbo / choix OS depuis le site : aucun compte Fotbo ; attend jeton et validation du contrat de prix/création. Création désactivée, aucune commande payante effectuée.
-- [ ] SSH distant : attend exécuteur sécurisé et clés d’hôte vérifiées ; aucune connexion simulée.
+- [ ] SSH distant : relais fourni ; attend son déploiement sur le VPS de contrôle et les clés d’hôte vérifiées. Aucune connexion distante testée.
 - [ ] Premier rapport quotidien automatique et notifications : attend publication et canal de notification configuré.
 
 # Délivrabilité industrielle — nouvelles captures
@@ -161,3 +161,9 @@
 - [ ] Confirmer les opérations, IP découvertes et installation sur VPS réel : attend publication puis déploiement du contrôleur par Codex sur l’agent existant.
 - [ ] Activer tests/envoi SMTP et Email API : stockage privé prêt ; attend connecteurs spécifiques, identifiants complets et validation de compte, sans bascule automatique de campagnes.
 - [ ] Achat Fotbo et OS supplémentaires : attend compte Fotbo autorisé et validation des contrats fournisseur ; aucune commande payante effectuée.
+
+# Installation SSH automatique
+- [x] Ajouter relais authentifié, demandes chiffrées et baux exclusifs.
+- [x] Raccorder les formulaires simple/bulk, progression et confirmations.
+- [x] Fournir le relais Python et le contrat Codex ; vérifier chiffrement, baux SQL isolés, révocation, formulaires ordinateur/téléphone et sécurité.
+- [ ] Installation réelle : attend le choix du VPS relais, son déploiement Codex, la publication et les accès des VPS cibles.

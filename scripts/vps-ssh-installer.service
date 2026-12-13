@@ -1,0 +1,25 @@
+[Unit]
+Description=Email Direct SSH bootstrap relay
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=300
+StartLimitBurst=3
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/email-direct-relay
+EnvironmentFile=/etc/email-direct-relay/env
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/opt/email-direct-relay/venv/bin/python /opt/email-direct-relay/vps_ssh_installer.py
+Restart=on-failure
+RestartSec=15
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

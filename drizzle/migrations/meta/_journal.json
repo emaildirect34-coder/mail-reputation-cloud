@@ -281,6 +281,27 @@
       "when": 1797161902115,
       "tag": "0039_server_operation_atomic_enqueue",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1797163020434,
+      "tag": "0040_ssh_install_relay",
+      "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1797163300302,
+      "tag": "0041_ssh_relay_revocation",
+      "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1797163413956,
+      "tag": "0042_ssh_agent_awaiting_status",
+      "breakpoints": true
     }
   ]
 }
