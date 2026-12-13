@@ -188,3 +188,7 @@
 - [x] Élargir à 24 services documentés avec Oracle, IONOS, Gcore Cloud/DNS et Porkbun ; vérifier les formulaires, les DNS Cloudflare réels, le téléphone et 265 tests.
 - [ ] Valider Hostinger/Bunny/ClouDNS/DigitalOcean DNS réels : attend les comptes autorisés dans le formulaire ; tests automatisés uniquement pour ces nouveaux adaptateurs.
 - [ ] Couverture API intégrale des fournisseurs restants : dépend des contrats API documentés et de comptes autorisés ; aucun achat automatique ni déplacement de l’IP Hostinger.
+
+# Robustesse et confort (13 déc.)
+- [x] Surveillance horaire PTR/FCrDNS et listes noires de toutes les IP, retrait automatique et alerte Telegram.
+- [ ] Assistant serveur en un clic, tir d'essai en campagne, import CSV avancé, coupe-circuits par FAI, DNS secondaire : déjà partiellement présents (installateur, tests de placement, import CSV, protections FAI) ; à compléter un par un.

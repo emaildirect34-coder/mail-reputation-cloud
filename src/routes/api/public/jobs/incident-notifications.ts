@@ -14,6 +14,9 @@ export const Route = createFileRoute('/api/public/jobs/incident-notifications')(
         if(stalled.error&&stalled.error.code!=='PGRST202')console.error('Stalled campaign scan failed',stalled.error.code);
         const { monitorTlsCertificates } = await import('@/lib/tls-monitor.server');
         const tls = await monitorTlsCertificates(supabaseAdmin).catch(()=>{console.error('TLS certificate scan failed');return null;});
+        const { watchPtrs, sweepBlacklists } = await import('@/lib/ip-health.server');
+        const ptr = await watchPtrs(supabaseAdmin).catch(()=>{console.error('PTR watch failed');return null;});
+        const dnsbl = await sweepBlacklists(supabaseAdmin).then(r=>r.length).catch(()=>{console.error('DNSBL sweep failed');return null;});
         const { notifyIncidents } = await import('@/lib/incident-notifications.server');
         const { monitorSponsorLinks } = await import('@/lib/sponsor-link-monitor.server');
         const [notifications, expiry, center, sponsorChecks] = await Promise.all([
@@ -25,7 +28,7 @@ export const Route = createFileRoute('/api/public/jobs/incident-notifications')(
         if (expiry.error && expiry.error.code !== 'PGRST202') console.error('Campaign deadline sweep failed', expiry.error.code);
         if (center.error && center.error.code !== 'PGRST202') console.error('Operations incident scan failed', center.error.code);
         return Response.json({ ...notifications, ...(expiry.data !== null ? { expiredCampaignMessages: expiry.data } : {}),
-          ...(center.data !== null ? { incidentsScanned: center.data } : {}),stalledCampaigns:stalled.data??0,tls,sponsorChecks });
+          ...(center.data !== null ? { incidentsScanned: center.data } : {}),stalledCampaigns:stalled.data??0,tls,ptr,dnsbl,sponsorChecks });
         });
       },
     },

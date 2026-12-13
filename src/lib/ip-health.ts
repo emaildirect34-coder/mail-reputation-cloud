@@ -8,3 +8,11 @@ export function quarantineDecision(quarantined: boolean, listed: string[], fully
   if (quarantined && fullyChecked && listed.length === 0) return 'release';
   return 'keep';
 }
+
+// PTR rule: a confirmed missing/mismatched FCrDNS removes the IP from sending; only a confirmed match releases a PTR quarantine. Unknown DNS never changes state.
+export const PTR_REASON = 'PTR invalide';
+export function ptrDecision(status: 'ok' | 'missing-ptr' | 'mismatch' | 'unknown', quarantineReason: string | null): 'quarantine' | 'release' | 'keep' {
+  if (status === 'unknown') return 'keep';
+  if (status === 'ok') return quarantineReason?.startsWith(PTR_REASON) ? 'release' : 'keep';
+  return quarantineReason ? 'keep' : 'quarantine';
+}
