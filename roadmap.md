@@ -182,4 +182,9 @@
 # Fournisseurs VPS, DNS & IP
 - [x] Ajouter 19 entrées documentées : 10 VPS, 7 DNS, 2 services IP ; distinguer intégration existante, candidat, conditions SMTP et IP routées.
 - [x] Vérifier catalogue connecté, formulaire Fotbo sans création de compte, navigation Achat et téléphone sans débordement ; tests réussis.
-- [ ] Raccorder le premier nouveau fournisseur : attend choix OVHcloud / Contabo / Bunny DNS / ClouDNS et compte autorisé.
+- [ ] Valider les nouveaux raccordements avec les comptes réels : attend les accès autorisés, sans choix d’un premier fournisseur.
+- [x] Auditer les API existantes, afficher leur couverture et ajouter le remplacement sécurisé des identifiants ; ne pas déclarer le formulaire Google OAuth fonctionnel.
+- [x] Ajouter les accès en lecture Hostinger, Bunny DNS, ClouDNS et DigitalOcean DNS ; renforcer la vérification Cloudflare et la publication DNS contre les conflits.
+- [x] Élargir à 24 services documentés avec Oracle, IONOS, Gcore Cloud/DNS et Porkbun ; vérifier les formulaires, les DNS Cloudflare réels, le téléphone et 265 tests.
+- [ ] Valider Hostinger/Bunny/ClouDNS/DigitalOcean DNS réels : attend les comptes autorisés dans le formulaire ; tests automatisés uniquement pour ces nouveaux adaptateurs.
+- [ ] Couverture API intégrale des fournisseurs restants : dépend des contrats API documentés et de comptes autorisés ; aucun achat automatique ni déplacement de l’IP Hostinger.

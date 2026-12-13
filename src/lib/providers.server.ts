@@ -1,5 +1,5 @@
 // Server-only adapters for each cloud / DNS provider. Each account has its own credentials.
-export type ProviderId = "fotbo" | "linode" | "vultr" | "hetzner" | "digitalocean" | "cloudflare" | "google_postmaster";
+export type ProviderId = "fotbo" | "linode" | "vultr" | "hetzner" | "digitalocean" | "cloudflare" | "google_postmaster" | "hostinger" | "bunny" | "cloudns" | "digitalocean_dns";
 export type Account = { provider: string; auth_type: string; secret: string; email: string | null };
 export type Plan = { id: string; label: string; vcpus: number; memoryMb: number; diskGb: number; monthly: number; hourly: number | null; regions?: string[]; purchasable?: boolean };
 export type Region = { id: string; label: string };
@@ -35,14 +35,19 @@ async function call(a: Account, path: string, init: RequestInit = {}) {
 
 export async function verifyAccount(a: Account): Promise<Record<string, unknown>> {
   switch (a.provider) {
+    case 'hostinger': { const {hostingerInventory}=await import('./provider-read.server'); return {servers:(await hostingerInventory(a)).length, access:'Inventaire en lecture seulement'}; }
+    case 'bunny': case 'cloudns': case 'digitalocean_dns': { const {readProviderZones}=await import('./provider-read.server'); return {zones:(await readProviderZones(a)).length, access:'DNS en lecture seulement'}; }
     case "fotbo": { const { fotboRequest } = await import("./fotbo.server"); const { fotboPage } = await import("./fotbo"); const page = fotboPage.safeParse(await fotboRequest(a, "/backend/api/openstack/instances?page_size=1")); if (!page.success) throw new Error("Inventaire Fotbo non reconnu."); return { servers: page.data.count }; }
     case "linode": { const p = await call(a, "/profile"); return { user: p.username, email: p.email }; }
     case "vultr": { const r = await call(a, "/account"); return { user: r.account?.name, email: r.account?.email, balance: r.account?.balance }; }
     case "hetzner": { const r = await call(a, "/servers?per_page=1"); return { servers: r.meta?.pagination?.total_entries ?? 0 }; }
     case "digitalocean": { const r = await call(a, "/account"); return { email: r.account?.email, droplet_limit: r.account?.droplet_limit }; }
     case "cloudflare": {
-      if (a.auth_type === "global") { const r = await call(a, "/user"); return { email: r.result?.email }; }
-      const r = await call(a, "/user/tokens/verify"); return { token_status: r.result?.status };
+      if (a.auth_type === "global") { const r = await call(a, "/user"); const {readProviderZones}=await import('./provider-read.server'); return { email: r.result?.email, zones:(await readProviderZones(a)).length, access:'Lecture zones confirmée ; droits de publication non testés' }; }
+      const r = await call(a, "/user/tokens/verify");
+      if(r.result?.status !== 'active')throw new Error('Le jeton Cloudflare n’est pas actif.');
+      const {readProviderZones}=await import('./provider-read.server');
+      return { token_status: r.result.status, zones:(await readProviderZones(a)).length, access:'Lecture zones confirmée ; droits de publication non testés'};
     }
     case "google_postmaster": return { note: "Connexion Google OAuth requise pour lire les données" };
     default: throw new Error("Fournisseur inconnu");
@@ -138,8 +143,16 @@ export async function deploy(a: Account, o: { plan: string; region: string; labe
 }
 
 export async function cfZones(a: Account) {
-  const r = await call(a, "/zones?per_page=50");
-  return (r.result as any[]).map((z) => ({ id: z.id, name: z.name, status: z.status }));
+  if(a.provider!=='cloudflare')throw new Error('Compte Cloudflare requis.');
+  const {readProviderZones}=await import('./provider-read.server');
+  return readProviderZones(a);
+}
+
+export async function inspectResources(a: Account, zoneId?:string) {
+  const {hostingerInventory,readProviderZones,readProviderRecords}=await import('./provider-read.server');
+  if(a.provider==='hostinger')return {zones:[],records:[],servers:await hostingerInventory(a)};
+  const zones=await readProviderZones(a);
+  return {zones,records:zoneId?await readProviderRecords(a,zoneId):[],servers:[]};
 }
 
 export async function cfCertificatePacks(a: Account, zoneId: string) {
@@ -248,14 +261,26 @@ export async function cfUpsert(a: Account, zoneId: string, recs: { key: string; 
 }
 
 export async function cfMailDns(a: Account, zoneId: string, domain: string, ip: string) {
+  if(a.provider!=='cloudflare')throw new Error('Compte Cloudflare requis.');
   const recs = [
     { type: "A", name: `mail.${domain}`, content: ip, ttl: 3600, proxied: false },
     { type: "MX", name: domain, content: `mail.${domain}`, priority: 10, ttl: 3600 },
     { type: "TXT", name: domain, content: `v=spf1 ip4:${ip} -all`, ttl: 3600 },
     { type: "TXT", name: `_dmarc.${domain}`, content: `v=DMARC1; p=reject; adkim=s; aspf=s; rua=mailto:dmarc@${domain}`, ttl: 3600 },
   ];
+  // Complete conflict check before the first write. Never duplicate/replace an existing policy.
+  const present=new Set<string>();
+  for(const rec of recs){
+    const query=new URLSearchParams({type:rec.type,'name.exact':rec.name,per_page:'100'});
+    const existing=await call(a,`/zones/${zoneId}/dns_records?${query}`);
+    const matches=(existing.result as any[]).filter(r=>r.type===rec.type&&r.name.toLowerCase()===rec.name.toLowerCase());
+    const relevant=rec.type==='TXT'?matches.filter(r=>String(r.content).replace(/^"|"$/g,'').startsWith(rec.content.split(' ')[0]?.split(';')[0]??'')):matches;
+    if(relevant.some(r=>String(r.content).replace(/^"|"$/g,'')!==rec.content||(rec.type==='MX'&&Number(r.priority)!==rec.priority)||(rec.type==='A'&&r.proxied===true)))throw new Error(`Conflit DNS sur ${rec.name}. Aucun enregistrement n’a été modifié.`);
+    if(relevant.length)present.add(`${rec.type}:${rec.name}`);
+  }
   const out: { name: string; type: string; ok: boolean; error?: string }[] = [];
   for (const rec of recs) {
+    if(present.has(`${rec.type}:${rec.name}`)){out.push({name:rec.name,type:rec.type,ok:true});continue;}
     try { await call(a, `/zones/${zoneId}/dns_records`, { method: "POST", body: JSON.stringify(rec) }); out.push({ name: rec.name, type: rec.type, ok: true }); }
     catch (e) { out.push({ name: rec.name, type: rec.type, ok: false, error: (e as Error).message }); }
   }

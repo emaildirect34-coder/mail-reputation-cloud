@@ -12,3 +12,4 @@
 - Operational preflight is shared by the checklist, draft audit and campaign launch; unknown PTR/HTTPS/provider state blocks launch, and probes use owned public source IPs without recipient tokens, to prevent stale approvals or synthetic clicks.
 
 - The reviewed provider directory is a finite capability matrix separate from enabled account adapters; documentary SMTP policies never authorize injection, and leased prefixes never imply routed VPS IPs, to avoid false integrations and network readiness.
+- Provider capability metadata lives in `provider-settings.ts`; read-only adapters use fixed HTTPS hosts, bounded pagination/bodies and account-owned zone checks in `provider-read.server.ts`. Credential replacement verifies before saving, so partial API access cannot imply purchase, DNS automation or SMTP permission.

@@ -1,16 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { z } from 'zod';
+import { providerAccountInput, accountVerificationStatus } from './provider-settings';
+export { PROVIDERS } from './provider-settings';
 
-export const PROVIDERS = [
-  { id: "fotbo", name: "Fotbo", kind: "servers" },
-  { id: "linode", name: "Linode (Akamai)", kind: "servers" },
-  { id: "vultr", name: "Vultr", kind: "servers" },
-  { id: "hetzner", name: "Hetzner Cloud", kind: "servers" },
-  { id: "digitalocean", name: "DigitalOcean", kind: "servers" },
-  { id: "cloudflare", name: "Cloudflare", kind: "dns" },
-  { id: "google_postmaster", name: "Google Postmaster Tools", kind: "reputation" },
-] as const;
-const IDS = PROVIDERS.map((p) => p.id) as string[];
 
 async function admin(ctx: { supabase: any; userId: string }) {
   const { data } = await ctx.supabase.rpc("has_role", { _user_id: ctx.userId, _role: "superadmin" });
@@ -23,7 +16,7 @@ async function loadAccount(db: any, id: string) {
   if (error || !data) throw new Error("Compte introuvable");
   return data;
 }
-const idInput = (i: { id: string }) => ({ id: String(i.id) });
+const idInput = (i: { id: string }) => z.object({ id:z.string().uuid() }).parse(i);
 
 export const listAccounts = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -36,23 +29,14 @@ export const listAccounts = createServerFn({ method: "POST" })
 
 export const addAccount = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i: { provider: string; label: string; authType: string; secret: string; email?: string }) => {
-    if (!IDS.includes(i.provider)) throw new Error("Fournisseur inconnu");
-    const label = String(i.label).trim().slice(0, 80);
-    const secret = String(i.secret).trim();
-    if (!label || secret.length < 8) throw new Error("Nom et clé API obligatoires");
-    const authType = i.provider === "cloudflare" && i.authType === "global" ? "global" : "token";
-    const email = i.email ? String(i.email).trim() : null;
-    if (authType === "global" && !email) throw new Error("Email du compte Cloudflare requis pour la clé globale");
-    return { provider: i.provider, label, authType, secret, email };
-  })
+  .inputValidator((i: z.input<typeof providerAccountInput>) => providerAccountInput.parse(i))
   .handler(async ({ data, context }) => {
     const db = await admin(context);
     const { verifyAccount } = await import("./providers.server");
     const info = await verifyAccount({ provider: data.provider, auth_type: data.authType, secret: data.secret, email: data.email });
     const created = await db.from("provider_accounts").insert({
       provider: data.provider, label: data.label, auth_type: data.authType, secret: data.secret, email: data.email,
-      status: data.provider === "google_postmaster" ? "pending" : "ok", info: info as any, created_by: context.userId, checked_at: new Date().toISOString(),
+      status: accountVerificationStatus(data.provider), info: info as any, created_by: context.userId, checked_at: new Date().toISOString(),
     }).select('id').single();
     if (created.error || !created.data) throw new Error(created.error?.message ?? 'Impossible de créer ce compte.');
     const { recordAuditEvent } = await import('./audit-log.server');
@@ -66,9 +50,10 @@ export const recheckAccount = createServerFn({ method: "POST" })
     const db = await admin(context);
     const acc = await loadAccount(db, data.id);
     const { verifyAccount } = await import("./providers.server");
-    let status = "ok", info: any = {};
+    let status = accountVerificationStatus(acc.provider), info: any = {};
     try { info = await verifyAccount(acc); } catch (e) { status = "error"; info = { error: (e as Error).message }; }
-    await db.from("provider_accounts").update({ status, info, checked_at: new Date().toISOString() }).eq("id", data.id);
+    const saved = await db.from("provider_accounts").update({ status, info, checked_at: new Date().toISOString() }).eq("id", data.id);
+    if (saved.error) throw new Error('Le résultat du test n’a pas été enregistré.');
     const { recordAuditEvent } = await import('./audit-log.server');
     await recordAuditEvent(db, { actorId: context.userId, action: 'provider_account.checked', entityType: 'provider_account', entityId: data.id, summary: { status } });
     return { status };
@@ -78,10 +63,35 @@ export const deleteAccount = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth]).inputValidator(idInput)
   .handler(async ({ data, context }) => {
     const db = await admin(context);
-    await db.from("provider_accounts").delete().eq("id", data.id);
+    const removed = await db.from("provider_accounts").delete().eq("id", data.id);
+    if (removed.error) throw new Error('Le compte n’a pas été supprimé.');
     const { recordAuditEvent } = await import('./audit-log.server');
     await recordAuditEvent(db, { actorId: context.userId, action: 'provider_account.deleted', entityType: 'provider_account', entityId: data.id });
     return { ok: true };
+  });
+
+export const replaceAccountCredentials = createServerFn({ method:'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: { id:string; authType:string; secret:string; email?:string; authId?:string }) => z.object({ id:z.string().uuid(), authType:z.string(), secret:z.string().trim().min(8).max(8192), email:z.string().optional(), authId:z.string().optional() }).parse(i))
+  .handler(async ({ data,context }) => {
+    const db=await admin(context); const old=await loadAccount(db,data.id);
+    const validated=providerAccountInput.parse({ ...data, provider:old.provider, label:old.label });
+    const { verifyAccount }=await import('./providers.server');
+    const info=await verifyAccount({ provider:old.provider, auth_type:validated.authType, secret:validated.secret, email:validated.email });
+    const result=await db.from('provider_accounts').update({ secret:validated.secret, auth_type:validated.authType, email:validated.email, info:info as any, status:accountVerificationStatus(old.provider), checked_at:new Date().toISOString() }).eq('id',data.id);
+    if(result.error)throw new Error('Les nouveaux identifiants n’ont pas été enregistrés.');
+    const { recordAuditEvent }=await import('./audit-log.server');
+    await recordAuditEvent(db,{actorId:context.userId,action:'provider_account.credentials_replaced',entityType:'provider_account',entityId:data.id,summary:{provider:old.provider}});
+    return {ok:true};
+  });
+
+export const inspectProviderResources = createServerFn({ method:'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: {id:string;zoneId?:string})=>z.object({id:z.string().uuid(),zoneId:z.string().min(1).max(253).optional()}).parse(i))
+  .handler(async ({data,context})=>{
+    const db=await admin(context); const account=await loadAccount(db,data.id);
+    const {inspectResources}=await import('./providers.server');
+    return inspectResources(account,data.zoneId);
   });
 
 export const getCatalog = createServerFn({ method: "POST" })
@@ -147,13 +157,15 @@ export const listZones = createServerFn({ method: "POST" })
 export const deployMailDns = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i: { accountId: string; zoneId: string; domain: string; ip: string }) => {
-    if (!/^\d{1,3}(\.\d{1,3}){3}$/.test(String(i.ip))) throw new Error("Adresse IP invalide");
-    return { accountId: String(i.accountId), zoneId: String(i.zoneId), domain: String(i.domain), ip: String(i.ip) };
+    return z.object({accountId:z.string().uuid(),zoneId:z.string().regex(/^[a-f0-9]{32}$/),domain:z.string().trim().toLowerCase().regex(/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/),ip:z.string().ip({version:'v4'})}).parse(i);
   })
   .handler(async ({ data, context }) => {
     const db = await admin(context);
-    const { cfMailDns } = await import("./providers.server");
-    return cfMailDns(await loadAccount(db, data.accountId), data.zoneId, data.domain, data.ip);
+    const { cfMailDns,cfZones } = await import("./providers.server");
+    const account=await loadAccount(db,data.accountId);
+    const zone=(await cfZones(account)).find(z=>z.id===data.zoneId&&z.name===data.domain);
+    if(!zone)throw new Error('Le domaine ne correspond pas à la zone de ce compte Cloudflare.');
+    return cfMailDns(account, data.zoneId, data.domain, data.ip);
   });
 
 export const declareServer = createServerFn({ method: "POST" })

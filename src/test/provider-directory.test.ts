@@ -12,6 +12,6 @@ describe('Classification documentaire des fournisseurs', () => {
  it('never presents a candidate as an enabled account adapter', () => {
   const adapters=new Set<string>(PROVIDERS.map(provider=>provider.id));
   for (const entry of PROVIDER_DIRECTORY) if (entry.adapter) expect(adapters.has(entry.adapter)).toBe(true);
-  for (const id of ['ovhcloud','contabo','route53','bunny-dns','cloudns','ipxo','interlir']) expect(PROVIDER_DIRECTORY.find(entry=>entry.id===id)?.adapter).toBeUndefined();
+  for (const id of ['ovhcloud','contabo','route53','ipxo','interlir','oracle','ionos','gcore','porkbun']) expect(PROVIDER_DIRECTORY.find(entry=>entry.id===id)?.adapter).toBeUndefined();
  });
 });

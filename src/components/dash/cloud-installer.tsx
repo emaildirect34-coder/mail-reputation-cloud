@@ -14,7 +14,7 @@ import { toast } from "sonner";
 import { DeliveryNav } from "./delivery-workspace";
 import { PROVIDERS, listAccounts, getCatalog, deployServer, listManagedServers } from "@/lib/providers.functions";
 
-const SELLERS = PROVIDERS.filter((p) => p.kind === "servers").map((p) => p.id) as string[];
+const SELLERS = PROVIDERS.filter((p) => p.purchase || p.id === 'fotbo').map((p) => p.id) as string[];
 const pname = (id: string) => PROVIDERS.find((p) => p.id === id)?.name ?? id;
 
 export function CloudInstaller() {

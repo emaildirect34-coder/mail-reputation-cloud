@@ -6,7 +6,7 @@ import { PROVIDER_DIRECTORY, SMTP_LABELS } from '@/lib/provider-directory';
 export function ProviderDirectory({ accounts, onConnect }: { accounts: { provider: string; status: string }[]; onConnect: (id: string) => void }) {
   return <section aria-label="Catalogue VPS, DNS et IP" className="space-y-3">
     <Panel title="Catalogue multi-fournisseurs — conditions documentées">
-      <p className="text-sm">Ce catalogue compare les services, pas des connexions déjà actives. « Connecteur disponible » signifie que l’application possède un raccordement ; « À intégrer » signifie qu’aucune opération API n’est proposée ici.</p>
+      <p className="text-sm">{PROVIDER_DIRECTORY.length} services documentés. Ce catalogue compare les services, pas des connexions déjà actives. « Connecteur disponible » signifie qu’au moins une opération est raccordée, pas une intégration complète ; consultez « Couverture réelle des API ». « À intégrer » signifie qu’aucune opération API n’est proposée ici.</p>
       <p className="mt-2 text-sm text-muted-foreground">Sources consultées le 13 décembre 2026. Aucun catalogue ne peut garantir toutes les offres du marché ni l’ouverture d’un VPS particulier. Le port 25 doit être testé depuis votre serveur, avec ses limites et les conditions du fournisseur.</p>
       <p className="mt-2 text-sm text-muted-foreground">Les DNS ne remplacent pas automatiquement les fonctions CDN/WAF de Cloudflare. Les IP supplémentaires d’un VPS et les préfixes loués sont deux services différents.</p>
     </Panel>
