@@ -1,5 +1,5 @@
 import { allCountries, countryName } from '@/lib/geo-targeting';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
@@ -27,8 +27,9 @@ type Fields = { name: string; fromName: string; fromEmail: string; replyTo: stri
 type DuplicateReview = Extract<Awaited<ReturnType<typeof launchCampaign>>, { kind: 'duplicate' }>['review'];
 const campaignStatuses: Record<string, string> = { queued: 'En file', paused: 'En pause', done: 'Terminée', cancelled: 'Annulée' };
 
-export function LaunchPanel({ d, testMode, onPoolChange, onTopicChange, onServerChange, onSendWindowChange, onPriorityChange, onDeadlineChange, onAudienceChange, onDraftContentChange }: {
+export function LaunchPanel({ d, testMode, sponsorCountries = [], onPoolChange, onTopicChange, onServerChange, onSendWindowChange, onPriorityChange, onDeadlineChange, onAudienceChange, onDraftContentChange }: {
   d: Fields; testMode: boolean; onPoolChange: (id: string) => void; onTopicChange: (topic: string) => void;
+  sponsorCountries?: string[];
   onServerChange: (id: string) => void;
   onSendWindowChange: (start: string, end: string) => void;
   onPriorityChange: (priority: string) => void;
@@ -75,6 +76,8 @@ export function LaunchPanel({ d, testMode, onPoolChange, onTopicChange, onServer
   const [sendWindowHours, setSendWindowHours] = useState<2 | 4 | 8 | undefined>();
   const [sunsetDays, setSunsetDays] = useState<'isp' | 'off' | 30 | 60 | 90 | 365>('isp');
   const [targetCountries, setTargetCountries] = useState<string[]>([]);
+  const sponsorCountryKey = sponsorCountries.filter(code => allCountries.some(([iso]) => iso === code)).join(',');
+  useEffect(() => { setTargetCountries(sponsorCountryKey ? sponsorCountryKey.split(',').slice(0, 30) : []); }, [d.sponsorOfferId, sponsorCountryKey]);
   const [typoApproval, setTypoApproval] = useState('');
   const [fatigueProtection, setFatigueProtection] = useState(false);
   const [monitorPlacement, setMonitorPlacement] = useState(true);
@@ -126,7 +129,8 @@ export function LaunchPanel({ d, testMode, onPoolChange, onTopicChange, onServer
       sendWindow: windowEnabled ? { start: d.sendWindowStart, end: d.sendWindowEnd } : undefined,
       sendPriority: d.sendPriority === '1' ? 1 : d.sendPriority === '-1' ? -1 : 0,
       monitorPlacement,
-      pacing: d.pacingScript !== 'burst' && (Number(d.pacingRate) > 0 || (Number(d.pacingBatch) > 0 && Number(d.pacingPause) > 0)) ? {
+      pacing: d.pacingScript !== 'burst' && (d.pacingScript === 'delay' || Number(d.pacingRate) > 0 || (Number(d.pacingBatch) > 0 && Number(d.pacingPause) > 0)) ? {
+        script: d.pacingScript === 'delay' ? 'delay' : 'queue',
         rate: Math.max(0, Math.floor(Number(d.pacingRate) || 0)), unit: d.pacingUnit === 'hour' ? 'hour' : 'minute',
         batch: Math.max(0, Math.floor(Number(d.pacingBatch) || 0)), pause: Math.max(0, Math.floor(Number(d.pacingPause) || 0)),
         pauseUnit: d.pacingPauseUnit === 'second' ? 'second' : 'minute',
@@ -234,7 +238,7 @@ export function LaunchPanel({ d, testMode, onPoolChange, onTopicChange, onServer
         <select id="target-country" className={cls} value="" onChange={e => {
           const code = e.target.value;
           if (code === 'ALL') setTargetCountries([]);
-          else if (code && !targetCountries.includes(code)) setTargetCountries([...targetCountries, code]);
+          else if (code && !targetCountries.includes(code) && targetCountries.length < 30) setTargetCountries([...targetCountries, code]);
         }}>
           <option value="">{targetCountries.length ? 'Ajouter un pays…' : 'Tous les pays'}</option>
           <option value="ALL">Tous les pays</option>
@@ -246,6 +250,7 @@ export function LaunchPanel({ d, testMode, onPoolChange, onTopicChange, onServer
             className="rounded-full bg-primary px-2.5 py-1 text-xs text-primary-foreground">{countryName(code)} ×</button>)}
         </div>
         <span className="text-xs text-muted-foreground">Le pays d’un contact est détecté lors d’un clic vérifié sur un lien de suivi. Avec un pays choisi, les contacts dont le pays est inconnu ou différent sont écartés.</span>
+        {sponsorCountryKey && <span className="text-xs text-muted-foreground">Pays du sponsor préremplis. Toute modification reste soumise à ses conditions.</span>}
       </section>
       <label className="mt-3 grid max-w-sm gap-1 text-sm">
         Filtrage des contacts sans engagement

@@ -563,7 +563,7 @@ export const launchCampaign = createServerFn({ method: 'POST' }).middleware([req
       throw new Error('Utilisez un domaine expéditeur autorisé pour les campagnes marketing.');
     }
     if (data.digestText && (data.ampHtml || data.sponsorOfferId)) throw new Error('Le récapitulatif utilise ses propres rubriques HTML, sans offre sponsor ni AMP.');
-    const html = data.digestText ? renderWeeklyDigest(data.digestText) : data.html;
+    let html = data.digestText ? renderWeeklyDigest(data.digestText) : data.html;
     const amp = await campaignAmp(db, data.ampHtml);
     await checkCampaignList(db, data.listId);
     const metadata = context.claims.user_metadata as { campaign_time_zone?: unknown } | undefined;
@@ -602,6 +602,14 @@ export const launchCampaign = createServerFn({ method: 'POST' }).middleware([req
     const flight = await operationalPreflight(data.serverIds, recipientDomain(data.fromEmail) ?? '', data.vmtaPoolId ?? null);
     const blockers = flight.filter(check => check.tone === 'bad');
     if (blockers.length) throw new Error(`Checklist pré-vol : ${blockers.map(check => check.name + ' — ' + check.detail).join(' ; ')}`);
+    const { completeImageAlt, creativeImagePaths, brandCreativeImages } = await import('./creative-images');
+    html = completeImageAlt(html, data.fromName);
+    const imagePaths = creativeImagePaths(html);
+    if (imagePaths[0]) {
+      const { confirmedImageOrigin } = await import('./creative-images.server');
+      const imageOrigin = await confirmedImageOrigin(db, recipientDomain(data.fromEmail) ?? '', imagePaths[0]);
+      if (imageOrigin) html = brandCreativeImages(html, imageOrigin, imagePaths);
+    }
     const serverId = data.serverIds[0]!;
     const srv = await campaignServer(db, serverId);
     if (data.senderProfileId) await (await import('./sender-profiles.server')).assertSenderProfile(db, data, serverId);

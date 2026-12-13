@@ -232,6 +232,7 @@ export async function syncCakeRevenue(id: string, from: string, to: string) {
 }
 export async function storeCreativeBundle(bytes: Uint8Array, offerId: string) {
   const { extractCreativeBundle, creativeImageMime } = await import("./cake-reporting");
+  const { completeImageAlt } = await import('./creative-images');
   const kit = extractCreativeBundle(bytes);
   let html = kit.html;
   const sources = [...html.matchAll(/\bsrc\s*=\s*["']([^"']+)["']/gi)]
@@ -254,5 +255,7 @@ export async function storeCreativeBundle(bytes: Uint8Array, offerId: string) {
     const url = `${origin}/api/public/creative/${offerId}/${file}`;
     html = html.split(source).join(url);
   }
-  return html;
+  const offer = await db.from('sponsor_offers').select('name').eq('id', offerId).single();
+  if (offer.error || !offer.data) throw new Error('Offre du créatif introuvable.');
+  return completeImageAlt(html, offer.data.name);
 }

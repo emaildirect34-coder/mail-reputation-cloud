@@ -192,3 +192,11 @@
 # Robustesse et confort (13 déc.)
 - [x] Surveillance horaire PTR/FCrDNS et listes noires de toutes les IP, retrait automatique et alerte Telegram.
 - [ ] Assistant serveur en un clic, tir d'essai en campagne, import CSV avancé, coupe-circuits par FAI, DNS secondaire : déjà partiellement présents (installateur, tests de placement, import CSV, protections FAI) ; à compléter un par un.
+
+# Raccordement du studio — objets, images et délais
+- [x] Récupérer les objets, noms et conditions sponsors ; choix déroulants et variantes IA contextualisées, vérifiés sur l’offre ThermiVest et par un appel IA réel.
+- [x] Préparer les images et alt ; liens sur le suivi HTTPS confirmé, sans migration Cloudflare R2 implicite ; image réelle vérifiée dans l’aperçu et protections testées.
+- [x] Ajouter x par délai appliqué à la file, en conservant les plafonds existants ; tests de lot/délai et invalidité réussis.
+- [x] Vérifier tests et studio connecté, ordinateur et largeur 679 px sans débordement.
+
+- [ ] Images sur le domaine en production : attend publication de la route images et relais VPS `/api/public/creative/*` confirmé ; pas de migration R2 ni modification DNS effectuée. Images distantes hors kits : attend des hôtes sponsors approuvés pour la liste serveur.

@@ -4,6 +4,7 @@ import { Monitor, Smartphone, Moon, Sun, Maximize2, X, Shuffle, ImageOff } from 
 import { expand, countVariants } from "@/lib/spintax";
 import { auditEmailAccessibility, auditEmailClientCompatibility } from "@/lib/email-accessibility";
 import { preflightCampaignLinks } from "@/lib/campaign-preflight.functions";
+import { previewCreativeImages } from '@/lib/creative-images';
 
 // Macros actually replaced at send time (see renderMessage).
 export const MACROS = [
@@ -41,7 +42,7 @@ export function EmailPreview({ html, subject, fromName }: { html: string; subjec
   const [checking, setChecking] = useState(false), [linkError, setLinkError] = useState('');
   const [samples, setSamples] = useState<{ subject: string; text: string }[] | null>(null);
   const [audit, setAudit] = useState<{ html: string; issues: string[]; compatibility: string[] }>();
-  const sample = fillSample(html, `p${seed}`);
+  const sample = previewCreativeImages(fillSample(html, `p${seed}`));
   const frameHtml = hideImages
     ? sample.replace(/^(\s*<!doctype[^>]*>)?/i, doctype => doctype + NO_IMAGES)
     : sample;

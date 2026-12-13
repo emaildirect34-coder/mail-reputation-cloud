@@ -11,7 +11,7 @@ import { CampaignInboxTest } from "@/components/dash/campaign-inbox-test";
 import { AiDiagnostic } from '@/components/dash/ai-diagnostic';
 import { useServerFn } from '@tanstack/react-start';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { campaignOffers, setSponsorOfferStatus } from '@/lib/finance.functions';
+import { campaignOffers, setSponsorOfferStatus, prepareSponsorImages } from '@/lib/finance.functions';
 import { EmailPreview, MACROS } from '@/components/dash/email-preview';
 import { VisualEmailEditor } from '@/components/dash/visual-email-editor';
 import { SubjectOptimizer } from '@/components/dash/subject-optimizer';
@@ -19,6 +19,9 @@ import { renderWeeklyDigest } from '@/lib/weekly-digest';
 import { inboxTestServers, readCampaignVersion } from '@/lib/sending.functions';
 import { readSenderProfiles } from '@/lib/sender-profiles.functions';
 import { campaignVersionKey } from '@/lib/campaign-version';
+import { offerDraft, sponsorChoices } from '@/lib/studio-offer';
+import { completeImageAlt } from '@/lib/creative-images';
+import { countryName } from '@/lib/geo-targeting';
 import { isCampaignTopic } from '@/lib/campaign-topics';
 
 export const Route = createFileRoute("/dashboard/campaigns_/new")({
@@ -83,6 +86,8 @@ function Builder() {
   });
   const readOffers=useServerFn(campaignOffers);
   const sponsorOffers=useQuery({queryKey:['campaign-offers'],queryFn:()=>readOffers()});
+  const recoverImages = useServerFn(prepareSponsorImages);
+  const imagePreparation = useMutation({ mutationFn: (id: string) => recoverImages({ data: { id, fromEmail: d.fromEmail } }), onSuccess: (result, id) => { setD(p => p.sponsorOfferId === id ? { ...p, body: result.html } : p); toast.success(result.hosting, { description: `${result.recovered} image(s) récupérée(s) · ${result.skipped} à vérifier.` }); }, onError: (error: Error) => toast.error(error.message) });
   const qc=useQueryClient();const activateFn=useServerFn(setSponsorOfferStatus);
   const activate=useMutation({mutationFn:(id:string)=>activateFn({data:{id,active:true}}),onSuccess:()=>{toast.success('Offre activée');qc.invalidateQueries({queryKey:['campaign-offers']});},onError:(e:Error)=>toast.error(e.message)});
   const readServers = useServerFn(inboxTestServers);
@@ -110,7 +115,7 @@ function Builder() {
   useEffect(()=>{
     if(!search.offer||!sponsorOffers.data)return;
     const selected=sponsorOffers.data.find(o=>o.id===search.offer);
-    if(selected){setD(p=>({...p,sponsorOfferId:selected.id,offer:selected.name,subject:selected.subject||p.subject,body:selected.html||p.body}));toast.success('Offre chargée dans le Studio');}
+    if(selected){setD(p=>({...p,...offerDraft(selected),body:completeImageAlt(selected.html,selected.name)}));toast.success('Offre chargée dans le Studio');}
     else toast.error('Cette offre doit être active avant de la charger.');
     void navigate({search:prev=>{const next={...prev};delete next.offer;return next;},replace:true});
   },[search.offer,sponsorOffers.data,navigate]);
@@ -248,10 +253,17 @@ function Builder() {
             </select>
           </Row>}
           <Sub title="Sélectionner l'offre" icon={<Pointer />}>
-            <select aria-label="Offre sponsor" className={inCls} value={d.sponsorOfferId} onChange={e=>{const o=sponsorOffers.data?.find(o=>o.id===e.target.value);setD(p=>({...p,sponsorOfferId:o?.id??'',offer:o?.name??'',subject:o?.subject||p.subject,body:o?.html||p.body}));}}><option value="">Sélectionner une offre...</option>{[['active','Offres actives'],['paused','Kits prêts · en pause']].map(([st,label])=>{const list=(sponsorOffers.data??[]).filter(o=>(o.status==='active')===(st==='active'));return list.length?<optgroup key={st} label={label}>{list.map(o=><option key={o.id} value={o.id}>{o.name} · {o.payout} {o.currency}{o.status!=='active'?' · en pause':''}</option>)}</optgroup>:null;})}</select>
+            <select aria-label="Offre sponsor" className={inCls} value={d.sponsorOfferId} onChange={e=>{const o=sponsorOffers.data?.find(o=>o.id===e.target.value);setD(p=>({...p,...offerDraft(o),body:completeImageAlt(o?.html??'',o?.name??'')}));}}><option value="">Sélectionner une offre...</option>{[['active','Offres actives'],['paused','Kits prêts · en pause']].map(([st,label])=>{const list=(sponsorOffers.data??[]).filter(o=>(o.status==='active')===(st==='active'));return list.length?<optgroup key={st} label={label}>{list.map(o=><option key={o.id} value={o.id}>{o.name} · {o.payout} {o.currency}{o.status!=='active'?' · en pause':''}</option>)}</optgroup>:null;})}</select>
             {sponsorOffers.data&&!sponsorOffers.data.length&&<p className="text-xs text-muted-foreground">Aucune offre prête. Importez un kit dans <Link to="/dashboard/templates" className="underline">Offres Sponsors</Link>.</p>}
             {(()=>{const sel=sponsorOffers.data?.find(o=>o.id===d.sponsorOfferId);return sel&&sel.status!=='active'?<div className="flex items-center justify-between gap-2 rounded-md border border-amber-500/40 bg-amber-500/10 p-2 text-xs"><span className="min-w-0">Cette offre est en pause : activez-la pour pouvoir l'envoyer.</span><Button type="button" size="sm" className="shrink-0" disabled={activate.isPending} onClick={()=>activate.mutate(sel.id)}>Activer</Button></div>:null;})()}
             {sponsorOffers.error&&<p role="alert" className="text-xs text-destructive">{sponsorOffers.error.message}</p>}
+            {(() => { const offer = sponsorOffers.data?.find(o => o.id === d.sponsorOfferId); return offer ? <div className="space-y-2 rounded-lg border border-border bg-card p-3">
+              <p className="text-xs text-muted-foreground">Pays autorisés : {offer.geo.map(countryName).join(' · ') || 'Non renseignés : vérifier les conditions du sponsor.'}</p>
+              {!offer.html && <p role="status" className="text-xs text-warning">Aucun créatif disponible pour cette offre : importez le kit dans Offres Sponsors.</p>}
+              <Button type="button" size="sm" variant="outline" disabled={!offer.html || imagePreparation.isPending} onClick={() => imagePreparation.mutate(offer.id)}><Image className="size-4" />{imagePreparation.isPending ? 'Préparation des images…' : 'Récupérer les images'}</Button>
+              <p className="text-xs text-muted-foreground">Les images du kit sont conservées. Les textes alt manquants sont complétés sans remplacer ceux du sponsor. Les images distantes ne sont copiées que depuis des hôtes approuvés ; les autres gardent leur lien.</p>
+              {offer.rules && <div className="max-h-40 overflow-y-auto whitespace-pre-wrap text-xs text-muted-foreground"><strong>Conditions du sponsor</strong><p>{offer.rules.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()}</p></div>}
+            </div> : null; })()}
             <p className="text-xs text-muted-foreground">Sélectionner une offre charge son objet et son créatif disponibles dans le brouillon. Le lien affilié reste la destination finale ; les liens HTTP(S) compatibles et le suivi d’ouverture utilisent le sous-domaine de suivi de l’expéditeur s’il est configuré. <Link to="/dashboard/domains" className="underline">Vérifier DNS & suivi</Link>. Les désabonnements restent sur l’adresse du site.</p>
           </Sub>
 
@@ -272,12 +284,20 @@ function Builder() {
             {profileChanged && <Button className="ml-2" size="sm" variant="outline" onClick={() => selectProfile(d.senderProfileId)}>Réappliquer le profil</Button>}
           </Row>
           </div>
+          {(() => { const offer = sponsorOffers.data?.find(o => o.id === d.sponsorOfferId); if (!offer) return null; const subjects = sponsorChoices(offer.approved_subjects); const names = sponsorChoices(offer.approved_from_lines); return <>
+            <label className="grid gap-1 text-[11.5px] font-semibold text-muted-foreground">Objets approuvés par le sponsor
+              <select aria-label="Objets approuvés par le sponsor" className={inCls} value={subjects.includes(d.subject) ? d.subject : ''} disabled={!subjects.length} onChange={e => { if(e.target.value) u('subject', e.target.value); }}><option value="">{subjects.length ? 'Choisir un objet approuvé' : 'Aucun objet approuvé fourni'}</option>{subjects.map(text => <option key={text} value={text}>{text}</option>)}</select>
+            </label>
+            <label className="grid gap-1 text-[11.5px] font-semibold text-muted-foreground">Noms d’expéditeur approuvés par le sponsor
+              <select aria-label="Noms d’expéditeur approuvés par le sponsor" className={inCls} value={names.includes(d.fromName) ? d.fromName : ''} disabled={!names.length || !!d.senderProfileId} onChange={e => { if(e.target.value) u('fromName', e.target.value); }}><option value="">{d.senderProfileId ? 'Nom géré par le profil expéditeur' : names.length ? 'Choisir un nom approuvé' : 'Aucun nom approuvé fourni'}</option>{names.map(text => <option key={text} value={text}>{text}</option>)}</select>
+            </label>
+          </>; })()}
           <Row label="Nom de l’expéditeur">{inp("fromName", "", "text", !!d.senderProfileId)}</Row>
           <Row label="Email de l’expéditeur">{inp("fromEmail", "", "email", !!d.senderProfileId)}</Row>
           <Row label="Adresse de réponse">{inp("replyTo", "", "email", !!d.senderProfileId)}</Row>
           <Row label="Objet"><div className="flex items-center gap-2">{inp("subject")}<AiDiagnostic compact input={{skill:'subject',subject:d.subject,body:d.body}} before={d.subject} onApply={v=>u('subject',v)}/></div></Row>
           </div>
-          <SubjectOptimizer subject={d.subject} body={d.body} offer={d.offer} onApply={(s, p) => setD(prev => {
+          <SubjectOptimizer key={d.sponsorOfferId} offerId={d.sponsorOfferId || undefined} approvedSubjects={sponsorOffers.data?.find(o=>o.id===d.sponsorOfferId)?.approved_subjects ?? []} subject={d.subject} body={d.body} offer={d.offer} onApply={(s, p) => setD(prev => {
             const tag = `<div style="display:none;max-height:0;overflow:hidden;opacity:0">${p.replace(/[<>&]/g, '')}</div>`;
             const re = /<div style="display:none;max-height:0;overflow:hidden;opacity:0">[\s\S]*?<\/div>/;
             const body = re.test(prev.body) ? prev.body.replace(re, tag) : /<body[^>]*>/i.test(prev.body) ? prev.body.replace(/<body[^>]*>/i, m => `${m}\n    ${tag}`) : tag + prev.body;
@@ -369,7 +389,7 @@ function Builder() {
       </div>
     </div>
 
-    <LaunchPanel key={launchPanelKey} d={sendDraft} testMode={testMode} onServerChange={id => u("serverId", id)} onPoolChange={id => u("vmtaPoolId", id)} onTopicChange={topic => u("topic", topic)} onPriorityChange={priority => u("sendPriority", priority)} onDeadlineChange={date => u("sendDeadline", date)} onSendWindowChange={(start, end) => setD(previous => ({ ...previous, sendWindowStart: start, sendWindowEnd: end }))}
+    <LaunchPanel key={launchPanelKey} d={sendDraft} testMode={testMode} sponsorCountries={sponsorOffers.data?.find(o => o.id === d.sponsorOfferId)?.geo ?? []} onServerChange={id => u("serverId", id)} onPoolChange={id => u("vmtaPoolId", id)} onTopicChange={topic => u("topic", topic)} onPriorityChange={priority => u("sendPriority", priority)} onDeadlineChange={date => u("sendDeadline", date)} onSendWindowChange={(start, end) => setD(previous => ({ ...previous, sendWindowStart: start, sendWindowEnd: end }))}
       onAudienceChange={(listId, segmentId) => setD(previous => ({ ...previous, listId, segmentId }))}
       onDraftContentChange={(subject, body) => setD(previous => ({ ...previous, subject, body }))} />
 

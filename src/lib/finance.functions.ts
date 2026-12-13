@@ -58,12 +58,24 @@ export const campaignOffers = createServerFn({ method: "POST" })
     const r = await context.supabase
       .from("sponsor_offers")
       .select(
-        "id,name,subject,html,tracking_url,currency,payout,account_id,status,creative_import_status",
+        "id,name,subject,html,tracking_url,currency,payout,account_id,status,creative_import_status,approved_subjects,approved_from_lines,geo,rules",
       )
       .or("status.eq.active,creative_import_status.eq.imported")
       .order("name");
     check(r.error);
     return r.data ?? [];
+  });
+export const prepareSponsorImages = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(input => z.object({ id: z.string().uuid(), fromEmail: z.string().max(254) }).parse(input))
+  .handler(async ({ data, context }) => {
+    await authorize(context, '/dashboard/campaigns', true);
+    const { supabaseAdmin: db } = await import('@/integrations/supabase/client.server');
+    const offer = await db.from('sponsor_offers').select('id,name,html').eq('id', data.id).single();
+    if (offer.error || !offer.data) throw new Error('Offre introuvable.');
+    const { prepareOfferImages } = await import('./creative-images.server');
+    const { recipientDomain } = await import('./email-address');
+    return prepareOfferImages(db, offer.data, recipientDomain(data.fromEmail) ?? '');
   });
 export const saveSponsorAccount = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
