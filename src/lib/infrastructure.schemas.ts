@@ -11,9 +11,9 @@ export const infrastructurePaths = ['/dashboard/servers','/dashboard/ips','/dash
 export function allowsInfrastructure(role: string | null, paths: string[], target: string) {
   return role === 'superadmin' || (role === 'worker' && paths.includes(target) && infrastructurePaths.includes(target));
 }
-/** Day of the plan in effect: active plans advance one day every 24h since activation (created_at is reset on activation/resume). */
-export function effectiveDay(w: { current_day: number; status: string; created_at: string; daily_limits: number[] }, now = Date.now()) {
-  const extra = w.status === 'active' ? Math.floor((now - new Date(w.created_at).getTime()) / 86_400_000) : 0;
+/** Autonomous plans use the day validated from SMTP results; legacy plans retain their calendar progression. */
+export function effectiveDay(w: { current_day: number; status: string; created_at: string; daily_limits: number[]; autonomous?: boolean }, now = Date.now()) {
+  const extra = w.status === 'active' && !w.autonomous ? Math.floor((now - new Date(w.created_at).getTime()) / 86_400_000) : 0;
   return Math.max(1, Math.min(w.current_day + Math.max(0, extra), w.daily_limits.length));
 }
 /** Preset curves per mailbox provider (conservative for Microsoft / French ISPs). */
@@ -39,23 +39,33 @@ export function ispOf(recipient: string) {
   return Object.entries(ISP_DOMAINS).find(([, ds]) => ds.includes(d))?.[0] ?? null;
 }
 export type IspHealth = { isp: string; total: number; deferred: number; bounced: number; complaints: number; factor: number; reason: string };
-export function ispHealth(events: { recipient: string; event_type: string }[]): Record<string, IspHealth> {
+export function ispHealth(events: { recipient: string; event_type: string; message_id?: string; smtp_code?: number | null }[]): Record<string, IspHealth> {
   const out: Record<string, IspHealth> = {};
   for (const isp of Object.keys(ISP_DOMAINS)) out[isp] = { isp, total: 0, deferred: 0, bounced: 0, complaints: 0, factor: 1, reason: 'Normal' };
-  for (const e of events) {
+  const messages = new Map<string, { recipient: string; delivered: boolean; bounced: boolean; complained: boolean; deferred: boolean }>();
+  for (const [index, e] of events.entries()) {
+    const key = e.message_id ?? `legacy-${index}`;
+    const m = messages.get(key) ?? { recipient: e.recipient, delivered: false, bounced: false, complained: false, deferred: false };
+    m.delivered ||= e.event_type === 'delivered';
+    m.bounced ||= e.event_type === 'bounce';
+    m.complained ||= e.event_type === 'complaint';
+    m.deferred ||= e.event_type === 'deferred';
+    messages.set(key, m);
+  }
+  for (const e of messages.values()) {
     const isp = ispOf(e.recipient); if (!isp) continue;
     const h = out[isp]; if (!h) continue; h.total++;
-    if (e.event_type === 'deferred') h.deferred++;
-    else if (e.event_type === 'bounce') h.bounced++;
-    else if (e.event_type === 'complaint') h.complaints++;
+    if (e.deferred && !e.delivered && !e.bounced) h.deferred++;
+    if (e.bounced) h.bounced++;
+    if (e.complained) h.complaints++;
   }
   for (const h of Object.values(out)) {
-    if (h.total < 20) { h.reason = h.total ? 'Pas assez de volume' : 'Aucun envoi récent'; continue; }
+    if (h.deferred > 0 && h.total < 20) { h.factor = 0.5; h.reason = 'Reports SMTP : freinage préventif'; continue; }
+    if (h.total < 20 && !h.complaints && !h.bounced) { h.reason = h.total ? 'Pas assez de volume' : 'Aucun envoi récent'; continue; }
     const c = h.complaints / h.total, b = h.bounced / h.total, d = h.deferred / h.total;
-    if (c > 0.003) { h.factor = 0.25; h.reason = `Plaintes ${(c * 100).toFixed(2)} %`; }
-    else if (b > 0.05) { h.factor = 0.5; h.reason = `Rebonds ${(b * 100).toFixed(1)} %`; }
-    else if (d > 0.2) { h.factor = 0.5; h.reason = `Reports ${(d * 100).toFixed(0)} %`; }
-    else if (d > 0.1) { h.factor = 0.75; h.reason = `Reports ${(d * 100).toFixed(0)} %`; }
+    if (c > 0.0008) { h.factor = 0.25; h.reason = `Plaintes ${(c * 100).toFixed(2)} %`; }
+    else if (b > 0.03) { h.factor = 0.5; h.reason = `Rebonds ${(b * 100).toFixed(1)} %`; }
+    else if (h.deferred > 0) { h.factor = 0.5; h.reason = `Reports ${(d * 100).toFixed(1)} % : freinage préventif`; }
   }
   return out;
 }

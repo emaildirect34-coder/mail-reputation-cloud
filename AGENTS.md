@@ -41,3 +41,8 @@
 - TUNE/Affise adapters use bounded HTTPS affiliate calls and per-account credentials; auto activation applies only to new verified, email-approved offers with creative and tracking, while user pauses survive refresh.
 - Sponsor campaign tracking views leave recipient email and independent click IDs unresolved until verified public clicks; why: previews must not expose recipients or invent attribution.
 - Sent campaign journeys use a service-role-only aggregate RPC behind a superadmin check, with paginated recipients and bounded SMTP events; why: complete totals must not require loading the full audience or exposing private recipient data.
+
+- Operational automation uses event-driven `autopilot_observations`/`autopilot_states`, existing injection permits and provider holds; no LLM may execute or override delivery decisions, because safety must be auditable and fail closed.
+- Autonomous warmup uses the stored measured day and source-attributed SMTP evidence, never elapsed-time catch-up; generate each source's own pacing cap so pool totals cannot inflate an individual IP's limit.
+- Sponsor yield is a same-currency recommendation using campaign-attributed approved ledger revenue and distinct SMTP deliveries, never daily-report sums or live offer substitution, to preserve attribution and approved creative integrity.
+- DNSBL unknown/refused responses never authorize quarantine release; shared scanners stay in server-only helpers, to prevent false recovery and server-function boundary leaks.

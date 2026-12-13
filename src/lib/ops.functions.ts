@@ -141,19 +141,20 @@ export const readShaping = createServerFn({ method: 'POST' }).middleware([requir
   await gate(context, '/dashboard/shaping');
   const db = context.supabase;
   const [plans, ips, events] = await Promise.all([
-    db.from('warmup_plans').select('ip_id,isp,daily_limits,current_day,status'),
+    db.from('warmup_plans').select('ip_id,isp,daily_limits,current_day,status,created_at,autonomous'),
     db.from('server_ips').select('id,address,server_id').eq('active', true),
     db.from('delivery_events').select('isp,event_type,smtp_code,detail,occurred_at,recipient').in('event_type', ['deferred', 'bounce']).order('occurred_at', { ascending: false }).limit(30),
   ]);
   for (const r of [plans, ips, events]) if (r.error) throw new Error('Lecture du shaping impossible');
-  const { ispHealth } = await import('./infrastructure.schemas');
-  const recent = await db.from('delivery_events').select('recipient,event_type').gte('occurred_at', new Date(Date.now() - 3600_000).toISOString()).limit(20000);
+  const { ispHealth, plannedQuota, effectiveDay } = await import('./infrastructure.schemas');
+  const recent = await db.from('delivery_events').select('message_id,recipient,event_type,smtp_code').gte('occurred_at', new Date(Date.now() - 3600_000).toISOString()).order('occurred_at', { ascending: false }).limit(20000);
+  if (recent.error) throw new Error('Mesures de régulation indisponibles.');
   const health = ispHealth(recent.data ?? []);
   const addr = new Map((ips.data ?? []).map((i: any) => [i.id, i.address]));
   const caps: Record<string, { ips: number; daily: number }> = {};
   for (const p of plans.data ?? []) {
-    if (p.status === 'paused') continue;
-    const lim = p.daily_limits[Math.min(p.current_day, p.daily_limits.length - 1)] ?? 0;
+    if (p.status !== 'active') continue;
+    const lim = plannedQuota(p.daily_limits, effectiveDay(p));
     const c = caps[p.isp] ?? { ips: 0, daily: 0 }; c.ips++; c.daily += lim; caps[p.isp] = c;
   }
   // Mirrors the policy compiled into the agent Lua (kumo.server.ts): hourly rate = daily cap / 24, 3 connections.
@@ -162,7 +163,7 @@ export const readShaping = createServerFn({ method: 'POST' }).middleware([requir
     const h = health[isp], f = h?.factor ?? 1;
     return { isp, domains, ips: c?.ips ?? 0, daily: c?.daily ?? 0, hourly: c ? Math.max(1, Math.ceil((c.daily / 24) * f)) : null, connections: Math.max(1, Math.round((c ? 3 : 10) * f)), factor: f, reason: h?.reason ?? 'Normal', sample: h?.total ?? 0 };
   });
-  const plansOut = (plans.data ?? []).map((p: any) => ({ ...p, address: addr.get(p.ip_id) ?? '—' }));
+  const plansOut = (plans.data ?? []).map(p => ({ ...p, current_day: effectiveDay(p), address: addr.get(p.ip_id) ?? '—' }));
   const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
   const { routingDomains, sourceReputation } = await import('./isp-source-routing');
   const history = await nullableRpc(supabaseAdmin, 'source_isp_history', { _server: null, _domains: routingDomains });

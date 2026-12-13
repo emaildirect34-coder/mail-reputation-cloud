@@ -17,6 +17,7 @@ function bundle() {
         in: () => query,
         is: () => query,
         gte: () => query,
+        order: () => query,
         single: async () => result,
         limit: async () => result,
         then: (resolve: (value: typeof result) => unknown) => Promise.resolve(result).then(resolve),
@@ -26,9 +27,17 @@ function bundle() {
   }, 'fixture', false);
 }
 
-afterEach(() => { vi.unstubAllEnvs(); dataByTable.delete('server_ips'); dataByTable.delete('delivery_provider_holds'); observations = []; });
+afterEach(() => { vi.unstubAllEnvs(); dataByTable.delete('server_ips'); dataByTable.delete('warmup_plans'); dataByTable.delete('delivery_provider_holds'); observations = []; });
 
 describe('Kumo SMTP transport policy', () => {
+  it('keeps each warming IP under its own hourly quota', async () => {
+    dataByTable.set('server_ips', [{ id: 'one', family: 4, address: '192.0.2.1' }, { id: 'two', family: 4, address: '192.0.2.2' }]);
+    dataByTable.set('warmup_plans', ['one', 'two'].map(ip_id => ({ ip_id, isp: 'Gmail', daily_limits: [240], current_day: 1, status: 'active', autonomous: true, created_at: new Date(0).toISOString() })));
+    const { lua } = await bundle();
+    expect(lua).toContain('["ip-192_0_2_1@gmail.com"] = { connection_limit = 3, max_message_rate = "10/h" }');
+    expect(lua).toContain('["ip-192_0_2_2@gmail.com"] = { connection_limit = 3, max_message_rate = "10/h" }');
+    expect(lua).toContain("SOURCE_ISP_CAPS[source .. '@' .. domain]");
+  });
   it('requires authenticated modern TLS only when the operator enables the strict profile', async () => {
     vi.stubEnv('KUMO_REQUIRE_MODERN_TLS', 'false');
     vi.stubEnv('KUMO_TLS13_ONLY', 'false');

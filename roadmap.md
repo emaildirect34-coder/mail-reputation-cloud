@@ -121,3 +121,14 @@
 - [ ] Vérifier les synchronisations TUNE/Affise réelles : attend les comptes, adresses réseau et clés de l’utilisateur.
 
 - [ ] Reporting quotidien Affise/Everflow : nécessite validation des montants affiliés et du contrat de réponse avec le compte réel ; journal financier et liens disponibles.
+
+# Pilote automatique sans IA
+- [x] Compléter les décisions protectrices événementielles et leurs observations persistantes.
+- [x] Relier le warm-up à des résultats SMTP mesurés et le freinage au générateur KumoMTA ; corriger l’état actif interdit et le quota cumulé attribué à chaque IP.
+- [x] Afficher une console de pilotage et un classement eCPM attribué, sans changer les offres approuvées.
+- [x] Vérifier règles, intégration SQL isolée et affichage connecté ordinateur/mobile ; documenter les limites et le déploiement VPS.
+
+- [ ] Déploiement et validation réelle : attend publication du site puis mise à jour de l’agent par Codex ; valider cx3, contrôles locaux 421/451 et quotas quotidiens partagés. Aucun email envoyé ici.
+- [ ] Notifications externes : contrôle horaire configuré ; attend identifiants Telegram/WhatsApp et premier passage publié.
+- [ ] Raccordements externes : Vault 149 Go, boîtes témoins, comptes TUNE/Affise, relais DMARC et watchdog local ; attend services/identifiants et déploiement VPS.
+- [ ] Allocation 90/10 automatique : recommandations disponibles ; attend résultats attribués suffisants et approbation explicite d’un protocole multi-offres avant tout changement d’audience/créatif.

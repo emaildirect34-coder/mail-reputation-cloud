@@ -72,6 +72,119 @@ export type Database = {
         }
         Relationships: []
       }
+      autopilot_observations: {
+        Row: {
+          bounced: boolean
+          campaign_id: string
+          complained: boolean
+          deferred: boolean
+          delivered: boolean
+          first_seen: string
+          last_seen: string
+          message_id: string
+          provider: string
+          server_id: string
+          source_ipv4: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          bounced?: boolean
+          campaign_id: string
+          complained?: boolean
+          deferred?: boolean
+          delivered?: boolean
+          first_seen: string
+          last_seen: string
+          message_id: string
+          provider: string
+          server_id: string
+          source_ipv4?: string | null
+        }
+        Update: {
+          bounced?: boolean
+          campaign_id?: string
+          complained?: boolean
+          deferred?: boolean
+          delivered?: boolean
+          first_seen?: string
+          last_seen?: string
+          message_id?: string
+          provider?: string
+          server_id?: string
+          source_ipv4?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "autopilot_observations_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "campaigns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "autopilot_observations_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: true
+            referencedRelation: "campaign_messages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "autopilot_observations_server_id_fkey"
+            columns: ["server_id"]
+            isOneToOne: false
+            referencedRelation: "managed_servers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      autopilot_states: {
+        Row: {
+          bounced: number
+          campaign_id: string
+          complained: number
+          decision: string
+          deferred: number
+          delivered: number
+          provider: string
+          reason: string
+          sample_size: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          bounced: number
+          campaign_id: string
+          complained: number
+          decision: string
+          deferred: number
+          delivered: number
+          provider: string
+          reason: string
+          sample_size: number
+          updated_at?: string
+        }
+        Update: {
+          bounced?: number
+          campaign_id?: string
+          complained?: number
+          decision?: string
+          deferred?: number
+          delivered?: number
+          provider?: string
+          reason?: string
+          sample_size?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "autopilot_states_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "campaigns"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       caddy_probe_state: {
         Row: {
           checked_at: string
@@ -3092,10 +3205,13 @@ export type Database = {
       }
       warmup_plans: {
         Row: {
+          autonomous: boolean
           created_at: string
           created_by: string | null
           current_day: number
           daily_limits: number[]
+          evaluated_at: string
+          health_reason: string
           id: string
           ip_id: string
           isp: string
@@ -3103,20 +3219,26 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          autonomous?: boolean
           created_at?: string
           created_by?: string | null
           current_day?: number
           daily_limits: number[]
+          evaluated_at?: string
+          health_reason?: string
           id?: string
           ip_id: string
           isp: string
           status?: string
         }
         Update: {
+          autonomous?: boolean
           created_at?: string
           created_by?: string | null
           current_day?: number
           daily_limits?: number[]
+          evaluated_at?: string
+          health_reason?: string
           id?: string
           ip_id?: string
           isp?: string
@@ -3400,6 +3522,16 @@ export type Database = {
           _source: string
         }
         Returns: undefined
+      }
+      autopilot_decision: {
+        Args: {
+          _bounce: number
+          _complaint: number
+          _deferred: number
+          _delivered: number
+          _sample: number
+        }
+        Returns: string
       }
       campaign_audience_page:
         | {
@@ -3927,6 +4059,7 @@ export type Database = {
         Returns: number
       }
       erase_contact_data: { Args: { _email_md5: string }; Returns: Json }
+      evaluate_autonomous_warmup: { Args: { _server: string }; Returns: number }
       expire_campaign_messages: {
         Args: { _campaign?: string; _limit?: number; _server?: string }
         Returns: number
@@ -4130,6 +4263,7 @@ export type Database = {
           message_id: string
         }[]
       }
+      read_autopilot_yield: { Args: Record<PropertyKey, never>; Returns: Json }
       read_campaign_deadline: {
         Args: { _campaign: string }
         Returns: {

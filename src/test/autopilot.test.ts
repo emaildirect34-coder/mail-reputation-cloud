@@ -1,0 +1,21 @@
+import { describe, expect, it } from 'vitest';
+import { agentReady, measuredWarmupDay, protectiveDecision, yieldAllocation, type YieldRow } from '@/lib/autopilot';
+const healthy = { sample: 1000, delivered: 1000, bounced: 0, complaints: 0, deferred: 0 };
+describe('deterministic autopilot', () => {
+  it('holds above 0.08% complaints', () => expect(protectiveDecision({ ...healthy, complaints: 1 })).toBe('hold'));
+  it('does not hold at exactly 3% hard bounces', () => expect(protectiveDecision({ ...healthy, bounced: 30 })).toBe('normal'));
+  it('holds above 3% hard bounces', () => expect(protectiveDecision({ ...healthy, bounced: 31 })).toBe('hold'));
+  it('slows on an unresolved temporary error even with little volume', () => expect(protectiveDecision({ ...healthy, sample: 10, deferred: 1 })).toBe('slow'));
+  it('does not accelerate an unobserved route', () => expect(protectiveDecision({ ...healthy, sample: 0 })).toBe('observe'));
+  it('keeps warmup with insufficient IP observations', () => expect(measuredWarmupDay(3, 10, { ...healthy, sample: 19 })).toBe(3));
+  it('advances at 98% measured delivery', () => expect(measuredWarmupDay(3, 10, { ...healthy, delivered: 980 })).toBe(4));
+  it('reduces warmup on more than 2% errors', () => expect(measuredWarmupDay(3, 10, { ...healthy, bounced: 21 })).toBe(2));
+  it('reduces warmup on a complaint', () => expect(measuredWarmupDay(3, 10, { ...healthy, complaints: 1 })).toBe(2));
+  it('never advances beyond the last warmup day', () => expect(measuredWarmupDay(10, 10, healthy)).toBe(10));
+  it('rejects an old agent even when its status says online', () => expect(agentReady('online', new Date(0).toISOString(), { preferencePermit: true, vmtaRouting: true }, 360000)).toBe(false));
+  it('rejects an agent that has not applied the expected configuration', () => expect(agentReady('online', new Date(1000).toISOString(), { preferencePermit: true, vmtaRouting: true }, 2000, { appliedHash: 'old', expectedHash: 'new', version: 'kumod 2026.09.29' })).toBe(false));
+  it('marks a recent compatible configured agent ready without issuing a permit', () => expect(agentReady('online', new Date(1000).toISOString(), { preferencePermit: true, vmtaRouting: true }, 2000, { appliedHash: 'current', expectedHash: 'current', version: 'kumod 2026.09.29' })).toBe(true));
+  const row = (id: string, ecpm: number, currency = 'USD'): YieldRow => ({ id, ecpm, currency, name: id, revenue_cents: 1000, delivered: 100, eligible: true });
+  it('recommends 90/10 only between eligible measured offers in one currency', () => expect(yieldAllocation([row('a', 20), row('b', 10), row('c', 100, 'EUR'), { ...row('d', 100), eligible: false }], 'USD')).toEqual([{ id: 'a', percent: 90 }, { id: 'b', percent: 10 }]));
+  it('does not invent yield on too few deliveries', () => expect(yieldAllocation([{ ...row('a', 20), delivered: 99 }], 'USD')).toEqual([]));
+});

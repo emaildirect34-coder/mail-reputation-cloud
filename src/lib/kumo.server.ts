@@ -28,11 +28,14 @@ export async function buildBundle(db: any, serverId: string, withKeys: boolean):
   if (doms.error) throw new Error(doms.error.message);
   const v4 = (ips.data ?? []).filter((i: any) => i.family === 4);
   const ipIds = v4.map((i: any) => i.id);
-  const warm = ipIds.length ? await db.from('warmup_plans').select('ip_id,isp,daily_limits,current_day,status,created_at').in('ip_id', ipIds).eq('status', 'active') : { data: [] };
+  const evaluation = await db.rpc('evaluate_autonomous_warmup', { _server: serverId });
+  if (evaluation.error) throw new Error('Évaluation du warm-up indisponible : configuration conservée.');
+  const warm = ipIds.length ? await db.from('warmup_plans').select('ip_id,isp,daily_limits,current_day,status,created_at,autonomous').in('ip_id', ipIds).eq('status', 'active') : { data: [] };
   if (warm.error) throw new Error(warm.error.message);
   const since = new Date(Date.now() - 3600_000).toISOString();
-  const ev = await db.from('delivery_events').select('recipient,event_type').eq('server_id', serverId).gte('occurred_at', since).limit(20000);
-  const health = ispHealth(ev.error ? [] : ev.data ?? []);
+  const ev = await db.from('delivery_events').select('message_id,recipient,event_type,smtp_code').eq('server_id', serverId).gte('occurred_at', since).order('occurred_at', { ascending: false }).limit(20000);
+  if (ev.error) throw new Error('Mesures SMTP indisponibles : aucune accélération de configuration.');
+  const health = ispHealth(ev.data ?? []);
   const googleHold = await db.from('delivery_provider_holds').select('until_at').eq('reason', 'gmail_rate')
     .gte('until_at', new Date(Date.now() - 20 * 60_000).toISOString()).limit(1);
   const googleRecovery = !googleHold.error && !!googleHold.data?.length;
@@ -124,6 +127,19 @@ export async function buildBundle(db: any, serverId: string, withKeys: boolean):
     for (const d of ds) L.push(`  [${q(d)}] = { connection_limit = ${conns}${rate} },`);
   }
   L.push(`}`);
+  // Every warming source keeps its own hourly ceiling; do not give each IP the sum of the pool's quotas.
+  L.push(`local SOURCE_ISP_CAPS = {`);
+  const sourcesById = new Map<string, string>(sources.map(ip => [ip.id, src(ip.address)]));
+  for (const w of warm.data ?? []) {
+    const source = sourcesById.get(w.ip_id);
+    if (!source) continue;
+    const f = health[w.isp]?.factor ?? 1;
+    const cap = plannedQuota(w.daily_limits, effectiveDay(w));
+    for (const domain of ISP_DOMAINS[w.isp] ?? []) {
+      L.push(`  [${q(source + '@' + domain)}] = { connection_limit = ${Math.max(1, Math.round(3 * f))}, max_message_rate = ${q(`${Math.max(1, Math.ceil(cap / 24 * f))}/h`)} },`);
+    }
+  }
+  L.push(`}`);
   const lockstepSites = [...new Set((process.env['KUMO_SMTP_LOCKSTEP_SITES'] ?? '').split(',').map(site => site.trim()).filter(Boolean))].sort();
   if (lockstepSites.some(site => /[^\x21-\x7e]/.test(site))) throw new Error('KUMO_SMTP_LOCKSTEP_SITES doit contenir des identifiants MX ASCII exacts.');
   L.push(`local SMTP_LOCKSTEP_SITES = { ${lockstepSites.map(site => `[${q(site)}] = true`).join(', ')} }`);
@@ -139,7 +155,7 @@ export async function buildBundle(db: any, serverId: string, withKeys: boolean):
   }
   L.push('}');
   L.push(`kumo.on('get_egress_path_config', function(domain, source, site)`);
-  L.push(`  local c = ISP_CAPS[domain] or { connection_limit = 10 }`);
+  L.push(`  local c = SOURCE_ISP_CAPS[source .. '@' .. domain] or ISP_CAPS[domain] or { connection_limit = 10 }`);
   L.push(`  local limits = {}`);
   L.push(`  local shared_connections = {}`);
   L.push(`  local connections = c.connection_limit`);

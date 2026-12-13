@@ -1,0 +1,2 @@
+ALTER TABLE public.warmup_plans DROP CONSTRAINT warmup_plans_status_check;
+ALTER TABLE public.warmup_plans ADD CONSTRAINT warmup_plans_status_check CHECK(status IN ('draft','active','paused','completed'));

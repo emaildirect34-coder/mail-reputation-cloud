@@ -86,7 +86,7 @@ const cockpit: Item[] = [
   { to: "/dashboard/incidents", icon: ShieldAlert, label: "Incidents" },
   { to: "/dashboard/operations", icon: Activity, label: "Opérations" },
   { to: "/dashboard/logs", icon: Activity, label: "Activité en direct" },
-  { to: "/dashboard/agent", icon: Bot, label: "Agent Hermes AI", badge: "NEW" },
+  { to: "/dashboard/agent", icon: Bot, label: "Pilotage & diagnostics" },
 ];
 
 const shortTitle = (t: string) => (t === "Domain Intelligence" ? "Domain & Auth" : t);

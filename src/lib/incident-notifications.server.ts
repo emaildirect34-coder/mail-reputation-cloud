@@ -67,7 +67,7 @@ export async function notifyIncidents(db: SupabaseClient<Database>) {
   const offline = new Date(now - 5 * 60_000).toISOString();
   const [ips, fbl, agents, caddy, sponsor, campaignIncidents] = await Promise.all([
     db.from('server_ips').select('id,address,quarantined_at').gte('quarantined_at', recent).order('quarantined_at', { ascending: false }).limit(100),
-    db.from('delivery_alerts').select('id,campaign_name,isp,rate').eq('rule', 'complaint').gt('rate', 0.003)
+    db.from('delivery_alerts').select('id,campaign_name,isp,rate').eq('rule', 'complaint').gt('rate', 0.0008)
       .gte('created_at', recent).order('created_at', { ascending: false }).limit(100),
     db.from('server_agents').select('server_id,last_seen,managed_servers!inner(label,status)')
       .neq('managed_servers.status', 'absent').lt('last_seen', offline).limit(100),

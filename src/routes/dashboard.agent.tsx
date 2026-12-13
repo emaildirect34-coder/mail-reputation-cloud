@@ -10,12 +10,13 @@ import { aiSkills } from '@/lib/ai.schemas';
 import { useQuery } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { getMyAccess } from '@/lib/team.functions';
+import { AutopilotConsole } from '@/components/dash/autopilot-console';
 
 export const Route = createFileRoute('/dashboard/agent')({
   head: () => ({ meta: [
-    { title: 'IA Gateway & diagnostics — Email Direct' },
+    { title: 'Pilotage automatique & diagnostics — Email Direct' },
     { name: 'description', content: 'Diagnostics spécialisés pour objets, contenu email, authentification DNS et événements SMTP, avec validation des corrections.' },
-    { property: 'og:title', content: 'IA Gateway — Email Direct' },
+    { property: 'og:title', content: 'Pilotage automatique — Email Direct' },
     { property: 'og:description', content: 'Analyse sur demande et corrections contrôlées de vos campagnes.' },
     { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' },
   ] }), component: Agent,
@@ -28,7 +29,8 @@ function Agent() {
   const fetchAccess = useServerFn(getMyAccess);
   const { data: access } = useQuery({ queryKey: ['my-access'], queryFn: () => fetchAccess() });
   return <>
-    <PageHeader title="IA Gateway" desc="Diagnostics & corrections contrôlées" action={<Pill>Sur demande</Pill>}/>
+    <PageHeader title="Pilotage & diagnostics" desc="Protections automatiques sans IA · rédaction et analyse IA facultatives" action={<Pill>Contrôlé</Pill>}/>
+    {access?.role === 'superadmin' && <AutopilotConsole />}
     <Panel title="Analyse de campagne">
       <div className="space-y-4">
         <label className="block space-y-2 text-sm font-semibold">Objet<Input aria-label="Objet à analyser" value={subject} onChange={e=>setSubject(e.target.value)} maxLength={500}/></label>

@@ -41,7 +41,7 @@ function Shaping() {
       <Panel title="Plans warmup appliqués">
         {d && d.plans.length === 0 ? <p className="text-sm text-muted-foreground">Aucun plan — créez-en depuis la page Warmup.</p> :
         <DataTable cols={["IP", "FAI", "Jour", "Quota du jour", "Statut"]}
-          rows={(d?.plans ?? []).map((p: any) => [p.address, p.isp, `${p.current_day + 1}/${p.daily_limits.length}`, (p.daily_limits[Math.min(p.current_day, p.daily_limits.length - 1)] ?? 0).toLocaleString("fr"), <Pill tone={p.status === "paused" ? "neutral" : "ok"}>{p.status}</Pill>])} />}
+          rows={(d?.plans ?? []).map(p => [p.address, p.isp, `${p.current_day}/${p.daily_limits.length}`, (p.daily_limits[Math.max(0, Math.min(p.current_day - 1, p.daily_limits.length - 1))] ?? 0).toLocaleString("fr"), <Pill tone={p.status === "paused" ? "neutral" : "ok"}>{p.status}</Pill>])} />}
       </Panel>
       <Panel title="Signaux FAI (différés & rebonds)">
         {d && d.signals.length === 0 ? <p className="text-sm text-muted-foreground">Aucun signal reçu des serveurs.</p> :

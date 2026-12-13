@@ -1,0 +1,1 @@
+CREATE TRIGGER delivery_autopilot_source AFTER UPDATE OF source_ipv4 ON public.delivery_events FOR EACH ROW WHEN (OLD.source_ipv4 IS DISTINCT FROM NEW.source_ipv4) EXECUTE FUNCTION public.observe_autopilot_event();
