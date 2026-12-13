@@ -38,3 +38,32 @@ export async function fotboSetPtr(a: Account, ip: string, hostname: string, regi
   const back = z.object({ record: z.string() }).safeParse(await fotboRequest(a, `/backend/api/openstack/dns/get_ptr_from_ip?ip=${encodeURIComponent(ip)}&region_name=${encodeURIComponent(region)}`));
   return back.success && back.data.record.replace(/\.$/, '').toLowerCase() === hostname.toLowerCase();
 }
+
+const instanceId = (id: string) => { if (!/^[A-Za-z0-9-]{1,64}$/.test(id)) throw new Error('Identifiant d’instance Fotbo invalide.'); return encodeURIComponent(id); };
+export type FotboPower = 'reboot' | 'start' | 'stop';
+/** Documented power actions; returns the provider's acknowledgement text only. */
+export async function fotboPower(a: Account, id: string, action: FotboPower) {
+  const r = z.object({ detail: z.string().max(500) }).safeParse(await fotboRequest(a, `/backend/api/openstack/instances/${instanceId(id)}/${action}`, {}));
+  return r.success ? r.data.detail : 'Demande acceptée par Fotbo';
+}
+/** Rebuild (OS reinstall) with a provider image; erases the disk, so the agent must be reinstalled afterwards. */
+export async function fotboRebuild(a: Account, id: string, image: string) {
+  if (!/^[A-Za-z0-9._:-]{1,128}$/.test(image)) throw new Error('Image OS invalide.');
+  const r = z.object({ detail: z.string().max(500) }).safeParse(await fotboRequest(a, `/backend/api/openstack/instances/${instanceId(id)}/rebuild`, { image, ssh_keys: '' }));
+  return r.success ? r.data.detail : 'Réinstallation acceptée par Fotbo';
+}
+export async function fotboInstanceStatus(a: Account, id: string) {
+  const r = z.object({ display_status: z.string().optional(), status: z.string().optional() }).safeParse(await fotboRequest(a, `/backend/api/openstack/instances/${instanceId(id)}`));
+  return r.success ? (r.data.display_status ?? r.data.status ?? 'inconnu') : 'inconnu';
+}
+export async function fotboConsole(a: Account, id: string) {
+  const raw = await fotboRequest(a, `/backend/api/openstack/instances/${instanceId(id)}/get_console_output`);
+  const r = z.object({ console_output: z.string() }).safeParse(raw);
+  const text = r.success ? r.data.console_output : typeof raw === 'string' ? raw : '';
+  return text.slice(-8000);
+}
+export async function fotboImages(a: Account) {
+  const r = z.object({ objects: z.array(z.object({ id: z.union([z.string(), z.number()]), name: z.string().optional(), display_name: z.string().optional() })).max(500) }).safeParse(await fotboRequest(a, '/backend/api/openstack/images?page_size=100'));
+  if (!r.success) throw new Error('Liste des images Fotbo non reconnue.');
+  return r.data.objects.map(i => ({ id: String(i.id), label: i.display_name ?? i.name ?? String(i.id) }));
+}

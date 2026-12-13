@@ -7,3 +7,4 @@
 
 - SSH bootstrap uses scoped sealed jobs, owned IPs and pinned keys; no arbitrary commands or inferred agent health, to protect root access.
 - Email API "Tester la connexion" uses read-only provider endpoints and only marks credentials verified; why: a passing check must never route campaigns.
+- Fotbo power/rebuild/console/PTR actions go through `fotbo.functions.ts` (superadmin, synced Fotbo servers only, explicit confirm); rebuild never claims the agent is reinstalled, because the disk is erased.
