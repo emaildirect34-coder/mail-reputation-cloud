@@ -1,3 +1,4 @@
+import { ProviderDirectory } from "@/components/dash/provider-directory";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -15,7 +16,7 @@ import { toast } from "sonner";
 import { PROVIDERS, listAccounts, addAccount, recheckAccount, deleteAccount, listZones, deployMailDns } from "@/lib/providers.functions";
 
 export const Route = createFileRoute("/dashboard/providers")({
-  head: () => ({ meta: [{ title: "Fournisseurs & comptes — Email Direct" }, { name: "description", content: "Comptes multiples Fotbo, Linode, Cloudflare et fournisseurs VPS." }, { property: "og:title", content: "Fournisseurs — Email Direct" }, { property: "og:description", content: "Connexions sécurisées multi-comptes VPS et DNS." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  head: () => ({ meta: [{ title: "Fournisseurs & comptes — Email Direct" }, { name: "description", content: "Comptes multiples et catalogue documenté VPS, DNS et IP avec conditions du port 25." }, { property: "og:title", content: "Fournisseurs — Email Direct" }, { property: "og:description", content: "Connexions sécurisées multi-comptes VPS et DNS." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Providers,
 });
 
@@ -96,7 +97,7 @@ function Providers() {
 
       <CloudflareDns accounts={cfAccounts} />
 
-      <Panel title="Fournisseurs disponibles">
+      <Panel title="Connecteurs disponibles dans l’application">
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {PROVIDERS.map((p) => (
             <button key={p.id} className="rounded-xl border border-border/60 p-3 text-left transition hover:bg-primary/5" onClick={() => { setForm({ ...form, provider: p.id, authType: "token" }); setOpen(true); }}>
@@ -106,6 +107,8 @@ function Providers() {
           ))}
         </div>
       </Panel>
+
+      <ProviderDirectory accounts={accounts} onConnect={id => { setForm({ ...form, provider: id, authType: "token" }); setOpen(true); }} />
 
       <StatusBar>{accounts.length} comptes · les clés ne sont jamais réaffichées après enregistrement</StatusBar>
 

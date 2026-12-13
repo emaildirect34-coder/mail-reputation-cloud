@@ -66,6 +66,10 @@ export function CloudInstaller() {
         <Stat label="Coût mensuel" value={`$${monthlyTotal.toFixed(2)}`} />
       </div>
 
+      <Panel title="Port 25 et choix du fournisseur">
+        <p className="text-sm text-muted-foreground">Un compte API vérifié et un VPS commandé ne prouvent pas l’accès SMTP sortant. Les fournisseurs appliquent leurs propres limites ; consultez le catalogue puis testez le port 25 depuis chaque serveur avant l’envoi.</p>
+        <div className="mt-3 flex flex-wrap gap-2"><Button asChild variant="outline"><Link to="/dashboard/providers">Comparer VPS, DNS & IP</Link></Button><Button asChild variant="outline"><Link to="/dashboard/servers/port25">Tester le port 25</Link></Button></div>
+      </Panel>
       <Panel title="1. Compte, région et budget">
         {sellers.length === 0 ? (
           <p className="text-sm text-muted-foreground">Aucun compte Fotbo, Linode, Vultr, Hetzner ou DigitalOcean. <Link to="/dashboard/providers" className="text-primary underline">Ajouter un compte</Link></p>

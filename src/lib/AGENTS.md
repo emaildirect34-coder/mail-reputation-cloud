@@ -10,3 +10,5 @@
 - Fotbo power/rebuild/console/PTR actions go through `fotbo.functions.ts` (superadmin, synced Fotbo servers only, explicit confirm); rebuild never claims the agent is reinstalled, because the disk is erased.
 
 - Operational preflight is shared by the checklist, draft audit and campaign launch; unknown PTR/HTTPS/provider state blocks launch, and probes use owned public source IPs without recipient tokens, to prevent stale approvals or synthetic clicks.
+
+- The reviewed provider directory is a finite capability matrix separate from enabled account adapters; documentary SMTP policies never authorize injection, and leased prefixes never imply routed VPS IPs, to avoid false integrations and network readiness.

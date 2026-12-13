@@ -177,4 +177,9 @@
 # Checklist pré-vol
 - [x] Ajouter PTR public, pool marketing, agent, statut Fotbo et HTTPS de suivi, réutilisés avant chaque lancement.
 - [x] Vérifier la checklist connectée et les tests ; affichage desktop et téléphone sans débordement.
-- [ ] Affecter le serveur demandé au pool Production marketing et terminer sa chauffe : aucun serveur Fotbo dans l’inventaire ; attend confirmation concernant Hostinger 187.7.66.53 ou synchronisation Fotbo.
+- [x] Ne pas affecter ni terminer la chauffe du serveur Hostinger : action refusée par l’utilisateur, priorité aux fournisseurs multiples.
+
+# Fournisseurs VPS, DNS & IP
+- [x] Ajouter 19 entrées documentées : 10 VPS, 7 DNS, 2 services IP ; distinguer intégration existante, candidat, conditions SMTP et IP routées.
+- [x] Vérifier catalogue connecté, formulaire Fotbo sans création de compte, navigation Achat et téléphone sans débordement ; tests réussis.
+- [ ] Raccorder le premier nouveau fournisseur : attend choix OVHcloud / Contabo / Bunny DNS / ClouDNS et compte autorisé.
