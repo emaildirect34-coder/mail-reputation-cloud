@@ -3,8 +3,9 @@ import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { AlertCircle, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Filter, Mail, Network, Settings, CheckSquare, Edit3, X, Zap } from "lucide-react";
+import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Filter, Mail, Network, Settings, CheckSquare, Edit3, X, Zap } from "lucide-react";
 import { readCampaignVmtaPools } from "@/lib/sending.functions";
+import { StudioQueueStatus } from './studio-queue-status';
 
 const inCls = "h-7 w-full min-w-0 rounded-md border border-border bg-card px-2 text-[11.5px] focus:outline-none focus:ring-1 focus:ring-ring";
 const lbl = "text-[11.5px] font-semibold";
@@ -72,10 +73,7 @@ export function BuilderDelivery({ servers, serverId, poolId, onServer, onPool, p
         <span className={lbl}>Batch :</span><div className="flex items-center gap-2"><input aria-label="Batch" value={pacing.batch} onChange={e => onPacing("pacingBatch", e.target.value)} className={inCls} /><span className="whitespace-nowrap text-[11px]">emails par livraison.</span></div>
         <span className={lbl}>Pause :</span><div className="flex items-center gap-2"><input aria-label="Pause" value={pacing.pause} onChange={e => onPacing("pacingPause", e.target.value)} className={inCls} /><select aria-label="Unité pause" value={pacing.pauseUnit} onChange={e => onPacing("pacingPauseUnit", e.target.value)} className={inCls}><option value="minute">Minute</option><option value="second">Seconde</option></select><span className="whitespace-nowrap text-[10.5px]">avant le prochain envoi.</span></div>
       </div>
-      <div className="rounded-lg border border-neon-amber/40 bg-neon-amber/10 p-2">
-        <p className="flex items-center gap-1.5 text-[12px] font-bold text-primary"><AlertCircle className="size-4 text-neon-amber" />Observateur de file (Queue Watcher)</p>
-        <p className="text-[10.5px] text-neon-red">Cette fonctionnalité fonctionne uniquement en mode serveur mono.</p>
-      </div>
+      <StudioQueueStatus serverId={serverId} />
       </div>
       <p className="text-[10.5px] text-muted-foreground">Le rythme réel est appliqué par le Traffic Shaping et le Warm-up de chaque IP.</p>
     </Box>

@@ -16,3 +16,4 @@
 - The hourly incident job also runs a PTR/FCrDNS watch and DNSBL sweep; only confirmed DNS answers quarantine or release, and a PTR release never lifts a blacklist quarantine, so DNS outages cannot reopen sending.
 - Contact country is set only from verified clicks; X-Forwarded-For is trusted only when the connecting IP is a managed server (Caddy relay), via `geo-targeting.server.ts`; why: opens come from image proxies and direct callers can spoof headers.
 - Studio pacing (rate, batch, pause) is compiled at launch into each message's available_at via `campaign-pacing.ts`, never into server config; why: campaign limits can only slow sending, never bypass warm-up/ISP caps.
+- Studio queue status uses scoped exact head counts and recent agent heartbeats behind the existing superadmin delivery gate; why: no sampled totals, recipient exposure or false local-spool health.
