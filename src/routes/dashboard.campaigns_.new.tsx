@@ -95,8 +95,6 @@ function Builder() {
   const readProfiles = useServerFn(readSenderProfiles);
   const profileQuery = useQuery({ queryKey: ['sender-profiles'], queryFn: () => readProfiles() });
   const [d, setD] = useState<Draft>(initial);
-  const [writingGoal, setWritingGoal] = useState('');
-  const [writingAudience, setWritingAudience] = useState('');
   const [testMode, setTestMode] = useState(true);
   const [live, setLive] = useState(true);
   const [preview, setPreview] = useState(initial.body);
@@ -252,22 +250,25 @@ function Builder() {
               <option value="recipient">Fuseau de chaque destinataire</option>
             </select>
           </Row>}
-          <Sub title="Sélectionner l'offre" icon={<Pointer />}>
-            <select aria-label="Offre sponsor" className={inCls} value={d.sponsorOfferId} onChange={e=>{const o=sponsorOffers.data?.find(o=>o.id===e.target.value);setD(p=>({...p,...offerDraft(o),body:completeImageAlt(o?.html??'',o?.name??'')}));}}><option value="">Sélectionner une offre...</option>{[['active','Offres actives'],['paused','Kits prêts · en pause']].map(([st,label])=>{const list=(sponsorOffers.data??[]).filter(o=>(o.status==='active')===(st==='active'));return list.length?<optgroup key={st} label={label}>{list.map(o=><option key={o.id} value={o.id}>{o.name} · {o.payout} {o.currency}{o.status!=='active'?' · en pause':''}</option>)}</optgroup>:null;})}</select>
+        </div></Col>
+        <Col title="Offre sponsor & images" icon={<Image />}>
+          <div className="space-y-4">
+            <label className="block text-sm font-semibold text-primary" htmlFor="studio-sponsor-offer">Sélectionner l’offre</label>
+            <select id="studio-sponsor-offer" aria-label="Offre sponsor" className={inCls} value={d.sponsorOfferId} onChange={e=>{const o=sponsorOffers.data?.find(o=>o.id===e.target.value);setD(p=>({...p,...offerDraft(o),body:completeImageAlt(o?.html??'',o?.name??'')}));}}><option value="">Sélectionner une offre...</option>{[['active','Offres actives'],['paused','Kits prêts · en pause']].map(([st,label])=>{const list=(sponsorOffers.data??[]).filter(o=>(o.status==='active')===(st==='active'));return list.length?<optgroup key={st} label={label}>{list.map(o=><option key={o.id} value={o.id}>{o.name} · {o.payout} {o.currency}{o.status!=='active'?' · en pause':''}</option>)}</optgroup>:null;})}</select>
             {sponsorOffers.data&&!sponsorOffers.data.length&&<p className="text-xs text-muted-foreground">Aucune offre prête. Importez un kit dans <Link to="/dashboard/templates" className="underline">Offres Sponsors</Link>.</p>}
             {(()=>{const sel=sponsorOffers.data?.find(o=>o.id===d.sponsorOfferId);return sel&&sel.status!=='active'?<div className="flex items-center justify-between gap-2 rounded-md border border-amber-500/40 bg-amber-500/10 p-2 text-xs"><span className="min-w-0">Cette offre est en pause : activez-la pour pouvoir l'envoyer.</span><Button type="button" size="sm" className="shrink-0" disabled={activate.isPending} onClick={()=>activate.mutate(sel.id)}>Activer</Button></div>:null;})()}
             {sponsorOffers.error&&<p role="alert" className="text-xs text-destructive">{sponsorOffers.error.message}</p>}
-            {(() => { const offer = sponsorOffers.data?.find(o => o.id === d.sponsorOfferId); return offer ? <div className="space-y-2 rounded-lg border border-border bg-card p-3">
+            {(() => { const offer = sponsorOffers.data?.find(o => o.id === d.sponsorOfferId); return offer ? <div className="space-y-4 rounded-2xl border border-border bg-linear-to-br from-primary/5 via-card to-card p-4 sm:p-5">
+              <div className="flex items-start gap-3"><span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><Tag className="size-5" /></span><div className="min-w-0"><h3 className="break-words font-display text-base font-bold">{offer.name}</h3><p className="text-sm text-muted-foreground">Créatif, images et conditions du sponsor</p></div></div>
               <p className="text-xs text-muted-foreground">Pays autorisés : {offer.geo.map(countryName).join(' · ') || 'Non renseignés : vérifier les conditions du sponsor.'}</p>
               {!offer.html && <p role="status" className="text-xs text-warning">Aucun créatif disponible pour cette offre : importez le kit dans Offres Sponsors.</p>}
-              <Button type="button" size="sm" variant="outline" disabled={!offer.html || imagePreparation.isPending} onClick={() => imagePreparation.mutate(offer.id)}><Image className="size-4" />{imagePreparation.isPending ? 'Préparation des images…' : 'Récupérer les images'}</Button>
+              <Button type="button" size="sm" variant="default" disabled={!offer.html || imagePreparation.isPending} onClick={() => imagePreparation.mutate(offer.id)}><Image className="size-4" />{imagePreparation.isPending ? 'Préparation des images…' : 'Récupérer les images'}</Button>
               <p className="text-xs text-muted-foreground">Les images du kit sont conservées. Les textes alt manquants sont complétés sans remplacer ceux du sponsor. Les images distantes ne sont copiées que depuis des hôtes approuvés ; les autres gardent leur lien.</p>
-              {offer.rules && <div className="max-h-40 overflow-y-auto whitespace-pre-wrap text-xs text-muted-foreground"><strong>Conditions du sponsor</strong><p>{offer.rules.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()}</p></div>}
+              {offer.rules && <div className="space-y-2 rounded-xl border border-border bg-card p-4 text-sm leading-relaxed text-muted-foreground [overflow-wrap:anywhere]"><strong>Conditions du sponsor</strong><p>{offer.rules.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()}</p></div>}
             </div> : null; })()}
             <p className="text-xs text-muted-foreground">Sélectionner une offre charge son objet et son créatif disponibles dans le brouillon. Le lien affilié reste la destination finale ; les liens HTTP(S) compatibles et le suivi d’ouverture utilisent le sous-domaine de suivi de l’expéditeur s’il est configuré. <Link to="/dashboard/domains" className="underline">Vérifier DNS & suivi</Link>. Les désabonnements restent sur l’adresse du site.</p>
-          </Sub>
-
-        </div></Col>
+          </div>
+        </Col>
     <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(320px,1fr)]">
       <div className="min-w-0">
       {/* Structure */}
@@ -319,14 +320,6 @@ function Builder() {
           </div>}
           <div hidden={digestMode} className={digestMode ? 'hidden' : 'space-y-2'}>
           <VisualEmailEditor onApply={html => { u('body', html); setPreview(html); }} />
-          <div className="rounded-md border border-border p-2 text-sm">
-            <h3 className="font-semibold">Rédiger avec l’IA</h3>
-            <div className="mt-2 space-y-2">
-              <label className="block">Objectif<input className={inCls} value={writingGoal} onChange={e => setWritingGoal(e.target.value)} maxLength={500} /></label>
-              <label className="block">Audience<textarea className={inCls} value={writingAudience} onChange={e => setWritingAudience(e.target.value)} maxLength={2000} /></label>
-              <AiDiagnostic input={{ skill: 'draft', subject: writingGoal, body: writingAudience }} before={d.body} onApply={v => u('body', v)} />
-            </div>
-          </div>
           <div className="flex justify-center gap-1">
             <label className="grid size-7 cursor-pointer place-items-center rounded-md border border-border bg-card" title="Importer"><Upload className="size-3.5" /><input type="file" accept=".html,.htm" className="sr-only" onChange={async e => { const f = e.target.files?.[0]; if (f) { u("body", await f.text()); toast.success("HTML importé."); } }} /></label>
             <IconBtn label="Nouveau" tone="primary" onClick={() => u("body", initial.body)}><span className="text-sm font-bold">+</span></IconBtn>
