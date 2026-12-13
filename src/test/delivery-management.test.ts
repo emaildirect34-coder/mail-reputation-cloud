@@ -11,4 +11,6 @@ describe('Gestion industrielle protégée',()=>{
   it('refuse une commande arbitraire',()=>expect(operationInput.safeParse({serverId:'00000000-0000-4000-8000-000000000001',kind:'shell',confirm:true}).success).toBe(false));
   it('exige une confirmation d’opération',()=>expect(operationInput.safeParse({serverId:'00000000-0000-4000-8000-000000000001',kind:'reload'}).success).toBe(false));
   it('ne permet pas un relais sans TLS',()=>expect(connectionInput.safeParse({name:'SMTP',provider:'smtp',groupId:'00000000-0000-4000-8000-000000000001',host:'smtp.example.com',port:587,username:'owner',secret:'password-test',fromEmail:'owner@example.com',tlsMode:'none'}).success).toBe(false));
+});describe('serveurs déjà chauffés',()=>{
+  it('accepte un plafond élevé pour une IP établie',()=>expect(mtaLimits.safeParse({connections:20,messagesPerHour:100000,deliveriesPerConnection:100,tls:'opportunistic'}).success).toBe(true));
 });

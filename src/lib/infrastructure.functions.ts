@@ -103,6 +103,9 @@ export const saveWarmup = createServerFn({method:'POST'}).middleware([requireSup
   .handler(async ({data,context}) => {const db=await admin(context); const ip=await db.from('server_ips').select('id').eq('id',data.ipId).eq('active',true).eq('family',4).single(); check(ip.error); check((await db.from('warmup_plans').upsert({ip_id:data.ipId,isp:data.isp,daily_limits:data.dailyLimits,status:'draft',current_day:1,created_by:context.userId},{onConflict:'ip_id,isp'})).error); return {ok:true};});
 export const pauseWarmup = createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(i=>uuidInput.parse(i))
   .handler(async ({data,context}) => {const db=await admin(context); const w=await db.from('warmup_plans').select('*').eq('id',data.id).single(); check(w.error); check((await db.from('warmup_plans').update({status:'paused',current_day:effectiveDay(w.data!)}).eq('id',data.id).select('id').single()).error); return {ok:true};});
+/** Already-warmed IP: mark its plans completed so KumoMTA applies no warm-up cap (ISP protections and circuit breakers stay). */
+export const markIpWarmed = createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(i=>z.object({ipId:z.string().uuid()}).parse(i))
+  .handler(async ({data,context}) => {const db=await admin(context); const ip=await db.from('server_ips').select('id').eq('id',data.ipId).eq('active',true).single(); check(ip.error); const r=await db.from('warmup_plans').update({status:'completed',health_reason:'IP déjà chauffée · plein régime'}).eq('ip_id',data.ipId).neq('status','completed').select('id'); check(r.error); return {plans:r.data?.length??0};});
 /** Activate or resume: wait a full measurement period before validating the next autonomous day. */
 export const activateWarmup = createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(i=>uuidInput.parse(i))
   .handler(async ({data,context}) => {const db=await admin(context); check((await db.from('warmup_plans').update({status:'active',created_at:new Date().toISOString(),evaluated_at:new Date().toISOString(),health_reason:'En attente d’une journée de mesures SMTP'}).eq('id',data.id).select('id').single()).error); return {ok:true};});
@@ -140,7 +143,7 @@ export const configureRdns = createServerFn({method:'POST'}).middleware([require
     const { cfEnsureDirectIpv4, setRdns } = await import('./providers.server');
     const { healDomain } = await import('./domains.server');
     const { forwardConfirmedIpv4 } = await import('./sender-dns.server');
-    const srv = await db.from('managed_servers').select('id,provider,account_id,external_id,label').eq('id',data.id).single(); check(srv.error); if (!srv.data) throw new Error('Serveur introuvable'); const S = srv.data;
+    const srv = await db.from('managed_servers').select('id,provider,account_id,external_id,label,region').eq('id',data.id).single(); check(srv.error); if (!srv.data) throw new Error('Serveur introuvable'); const S = srv.data;
     const ips = await db.from('server_ips').select('id,address').eq('server_id',data.id).eq('active',true).eq('family',4); check(ips.error);
     const b = await db.from('server_domain_bindings').select('domain_id').eq('server_id',data.id).order('domain_id').limit(1); check(b.error);
     if (!b.data?.[0]) throw new Error('Associez d’abord un domaine publié sur Cloudflare à ce serveur.');
@@ -174,7 +177,7 @@ export const configureRdns = createServerFn({method:'POST'}).middleware([require
       if (dns && repairable) ptr = 'ok';
       if (dns && host && !repairable) {
         for (let t = 0; t < 3; t++) {
-          try { ptr = (await setRdns(host as any, S.external_id, ip.address, hostname)) ? 'ok' : 'manual'; error = undefined; break; }
+          try { ptr = (await setRdns(host as any, S.external_id, ip.address, hostname, S.region)) ? 'ok' : 'manual'; error = undefined; break; }
           catch (e) { ptr = 'error'; error = (e as Error).message; await new Promise(res => setTimeout(res, 4000)); }
         }
       }

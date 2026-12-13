@@ -1,7 +1,7 @@
 import { z } from 'zod';
 export const mtaLimits = z.object({
-  connections: z.number().int().min(1).max(10),
-  messagesPerHour: z.number().int().min(1).max(10000),
+  connections: z.number().int().min(1).max(20),
+  messagesPerHour: z.number().int().min(1).max(100000),
   deliveriesPerConnection: z.number().int().min(1).max(100),
   tls: z.enum(['opportunistic','required']),
 }).strict();
