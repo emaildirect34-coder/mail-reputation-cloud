@@ -1,9 +1,9 @@
 import { allCountries, countryName } from '@/lib/geo-targeting';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
-import { Rocket, Pause, Play, X } from 'lucide-react';
+import { Rocket, Pause, Play, X, Users, Globe2, ShieldCheck, Clock3, Layers, Library } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { campaignSendDeadline, campaignTimeZone, scheduledInstant } from '@/lib/campaign-schedule';
@@ -22,10 +22,17 @@ import { readContactSegments } from '@/lib/contact-insights.functions';
 import { EmailTemplateLibrary } from './email-template-library';
 import type { CampaignConflictsInput, CampaignLaunchInput } from '@/lib/sending.schemas';
 
-const cls = 'h-9 w-full rounded-md border border-border bg-card px-2 text-[12px]';
+const cls = 'h-10 w-full min-w-0 rounded-xl border border-border bg-card px-2 text-[12px]';
 type Fields = { name: string; fromName: string; fromEmail: string; replyTo: string; senderProfileId: string; subject: string; body: string; ampHtml?: string; digestText?: string; schedule?: string; sendDeadline: string; scheduleMode?: string; sponsorOfferId?: string; serverId: string; vmtaPoolId: string; topic: string; sendWindowStart: string; sendWindowEnd: string; sendPriority: string; listId: string; segmentId: string; pacingScript?: string; pacingRotate?: string; pacingRate?: string; pacingUnit?: string; pacingBatch?: string; pacingPause?: string; pacingPauseUnit?: string };
 type DuplicateReview = Extract<Awaited<ReturnType<typeof launchCampaign>>, { kind: 'duplicate' }>['review'];
 const campaignStatuses: Record<string, string> = { queued: 'En file', paused: 'En pause', done: 'Terminée', cancelled: 'Annulée' };
+
+function SendCard({ title, icon, children }: { title: string; icon: ReactNode; children: ReactNode }) {
+  return <section className="studio-send-card min-w-0 space-y-4 rounded-2xl border border-border bg-card p-4 sm:p-5">
+    <header className="flex items-center gap-3"><span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">{icon}</span><h3 className="font-display text-base font-bold text-primary">{title}</h3></header>
+    <div className="space-y-4">{children}</div>
+  </section>;
+}
 
 export function LaunchPanel({ d, testMode, sponsorCountries = [], onPoolChange, onTopicChange, onServerChange, onSendWindowChange, onPriorityChange, onDeadlineChange, onAudienceChange, onDraftContentChange }: {
   d: Fields; testMode: boolean; onPoolChange: (id: string) => void; onTopicChange: (topic: string) => void;
@@ -164,11 +171,11 @@ export function LaunchPanel({ d, testMode, sponsorCountries = [], onPoolChange, 
     });
   });
   return (
-    <section id="envoi" className="card-lux mb-3 scroll-mt-24 p-3.5">
-      <h2 className="mb-2 flex items-center gap-2 font-display text-[16px] font-bold text-primary"><Rocket className="size-5" />Audience & options d’envoi<span data-testid="engine-badge" title="Les campagnes partent uniquement par vos serveurs KumoMTA, dans les plafonds warm-up et FAI." className="ml-auto rounded-full bg-emerald-600/15 px-2 py-0.5 text-[10.5px] font-semibold text-emerald-700">Moteur : KumoMTA dédié</span></h2>
+    <section id="envoi" className="mb-3 scroll-mt-24 space-y-5">
+      <h2 className="flex flex-wrap items-center gap-3 font-display text-lg font-bold text-primary"><Rocket className="size-5" />Audience & options d’envoi<span data-testid="engine-badge" title="Les campagnes partent uniquement par vos serveurs KumoMTA, dans les plafonds warm-up et FAI." className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">Moteur : KumoMTA dédié</span></h2>
       {q.error && <p role="alert" className="text-sm text-destructive">{q.error.message}</p>}
-      <div className="mb-4 border-b border-border pb-3"><h3 className="text-sm font-semibold text-primary">Bibliothèque de contenus</h3><div className="mt-3"><EmailTemplateLibrary subject={d.subject} html={d.body} onApply={onDraftContentChange} /></div></div>
-      <div className="grid gap-3 md:grid-cols-[1fr_2fr_auto] md:items-end">
+      <SendCard title="Bibliothèque de contenus" icon={<Library className="size-5" />}><div><EmailTemplateLibrary subject={d.subject} html={d.body} onApply={onDraftContentChange} /></div></SendCard>
+      <SendCard title="Audience & serveur" icon={<Users className="size-5" />}><div className="grid gap-4 sm:grid-cols-2">
         <div><span className="mb-1 block text-[11.5px] font-semibold text-muted-foreground">Liste de contacts</span>
           <select aria-label="Liste de contacts" className={cls} value={listId} onChange={e => onAudienceChange(e.target.value, '')}><option value="">Choisir une liste</option>{(q.data?.lists ?? []).map(l => <option key={l.id} value={l.id} disabled={!!l.quarantined_at}>{l.name} · {l.quarantined_at ? 'En quarantaine' : `${l.active} actifs`}</option>)}</select></div>
         {(!!segments.data?.length || !!segmentId) && <label className="grid gap-1 text-xs font-semibold">Segment de la liste
@@ -185,7 +192,7 @@ export function LaunchPanel({ d, testMode, sponsorCountries = [], onPoolChange, 
             {(q.data?.servers ?? []).map(server => <option key={server.id} value={server.id}>{server.label}</option>)}
           </select>
         </label>
-        <Button disabled={busy || testMode || !list || !!list.quarantined_at || !serversReady || !senderReady || invalidWindow || deadlineInvalid || d.body.trim().length < 20 || poolUnavailable || segmentUnavailable || (!!d.schedule && (!q.data?.supportsScheduling || !scheduleLabel))} onClick={() => void submit()}><Rocket className="h-4 w-4" /> {d.schedule ? 'Valider et programmer' : 'Lancer l’envoi'}</Button>
+
       </div>
       {q.data?.servers.length === 0 && <p className="mt-2 text-xs text-muted-foreground">Aucun serveur avec agent. <Link to="/dashboard/servers" className="text-primary underline">Ajouter un serveur</Link></p>}
       {!!q.data?.lists.length && <div className="mt-4 overflow-x-auto">
@@ -194,27 +201,15 @@ export function LaunchPanel({ d, testMode, sponsorCountries = [], onPoolChange, 
           <Button size="sm" variant={listId === source.id ? 'default' : 'outline'} disabled={!!source.quarantined_at || busy} onClick={() => onAudienceChange(source.id, '')}>{listId === source.id ? 'Sélectionnée' : 'Sélectionner'}</Button>,
         ])} />
       </div>}
-      <div className="campaign-send-options mt-5 grid gap-x-6 gap-y-1 border-y border-border pb-4 lg:grid-cols-2">
-      <label className="mt-3 grid max-w-xs gap-1 text-sm">
+      </SendCard>
+      <SendCard title="Distribution & priorité" icon={<Layers className="size-5" />}>
+      <label className="grid gap-1 text-sm">
         Priorité dans la file d’envoi
         <select className={cls} value={d.sendPriority} onChange={event => onPriorityChange(event.target.value)}>
           <option value="1">Haute</option><option value="0">Normale</option><option value="-1">Basse</option>
         </select>
       </label>
-      {list?.quarantined_at && <p role="alert" className="mt-2 text-xs text-destructive">Liste en quarantaine. {list.quarantine_reason}</p>}
-      <div className="mt-3 space-y-2">
-        <Button size="sm" variant="outline" disabled={auditing || !d.fromEmail.trim() || !servers.length} onClick={() => void auditDraft()}>
-          {auditing ? 'Audit en cours…' : 'Vérifier la configuration Gmail'}
-        </Button>
-        {audit?.fingerprint === fingerprint && <DataTable cols={['Contrôle Gmail', 'Résultat', 'Détail']} rows={audit.checks.map(check => [
-          check.name, <Pill tone={check.tone}>{check.tone === 'ok' ? 'Vérifié' : check.tone === 'bad' ? 'À corriger' : 'À confirmer'}</Pill>, check.detail,
-        ])} />}
-      </div>
-      <label className="mt-3 flex items-start gap-2 text-sm">
-        <input type="checkbox" checked={monitorPlacement} onChange={event => setMonitorPlacement(event.target.checked)} />
-        <span>Tester avant d’envoyer. Chaque fournisseur reste en attente jusqu’à validation de ses boîtes témoins.</span>
-      </label>
-      <label className="mt-3 grid max-w-sm gap-1 text-sm">
+      <label className="grid gap-1 text-sm">
         Pool VMTA marketing
         <select className={cls} value={d.vmtaPoolId} onChange={event => onPoolChange(event.target.value)}>
           <option value="">Pool par défaut</option>
@@ -225,7 +220,7 @@ export function LaunchPanel({ d, testMode, sponsorCountries = [], onPoolChange, 
         {poolUnavailable && <span className="text-xs text-destructive">Ce pool est indisponible pour ce serveur.</span>}
         {poolQuery.error && <span role="alert" className="text-xs text-destructive">Impossible de charger les pools.</span>}
       </label>
-      <label className="mt-3 grid max-w-sm gap-1 text-sm">
+      <label className="grid gap-1 text-sm">
         Thème de la campagne
         <select className={cls} value={d.topic} onChange={event => onTopicChange(event.target.value)}>
           <option value="">Sans thème</option>
@@ -233,7 +228,9 @@ export function LaunchPanel({ d, testMode, sponsorCountries = [], onPoolChange, 
         </select>
         <span className="text-xs text-muted-foreground">Un thème applique les centres d’intérêt choisis par les destinataires.</span>
       </label>
-      <section className="card-lux mt-3 grid gap-2 p-3.5 text-sm">
+      </SendCard>
+      <SendCard title="Ciblage géographique" icon={<Globe2 className="size-5" />}>
+      <div className="grid gap-3 text-sm">
         <label htmlFor="target-country" className="font-display text-[15px] font-bold text-primary">Région ciblée</label>
         <select id="target-country" className={cls} value="" onChange={e => {
           const code = e.target.value;
@@ -251,8 +248,23 @@ export function LaunchPanel({ d, testMode, sponsorCountries = [], onPoolChange, 
         </div>
         <span className="text-xs text-muted-foreground">Le pays d’un contact est détecté lors d’un clic vérifié sur un lien de suivi. Avec un pays choisi, les contacts dont le pays est inconnu ou différent sont écartés.</span>
         {sponsorCountryKey && <span className="text-xs text-muted-foreground">Pays du sponsor préremplis. Toute modification reste soumise à ses conditions.</span>}
-      </section>
-      <label className="mt-3 grid max-w-sm gap-1 text-sm">
+      </div>
+      </SendCard>
+      <SendCard title="Protections & contrôle Gmail" icon={<ShieldCheck className="size-5" />}>
+      {list?.quarantined_at && <p role="alert" className="mt-2 text-xs text-destructive">Liste en quarantaine. {list.quarantine_reason}</p>}
+      <div className="space-y-3">
+        <Button size="sm" variant="outline" disabled={auditing || !d.fromEmail.trim() || !servers.length} onClick={() => void auditDraft()}>
+          {auditing ? 'Audit en cours…' : 'Vérifier la configuration Gmail'}
+        </Button>
+        {audit?.fingerprint === fingerprint && <DataTable cols={['Contrôle Gmail', 'Résultat', 'Détail']} rows={audit.checks.map(check => [
+          check.name, <Pill tone={check.tone}>{check.tone === 'ok' ? 'Vérifié' : check.tone === 'bad' ? 'À corriger' : 'À confirmer'}</Pill>, check.detail,
+        ])} />}
+      </div>
+      <label className="flex items-start gap-3 rounded-xl border border-border bg-muted/30 p-4 text-sm">
+        <input type="checkbox" checked={monitorPlacement} onChange={event => setMonitorPlacement(event.target.checked)} />
+        <span>Tester avant d’envoyer. Chaque fournisseur reste en attente jusqu’à validation de ses boîtes témoins.</span>
+      </label>
+      <label className="grid gap-1 text-sm">
         Filtrage des contacts sans engagement
         <select className={cls} value={sunsetDays} onChange={e => {
           const value = e.target.value;
@@ -267,16 +279,18 @@ export function LaunchPanel({ d, testMode, sponsorCountries = [], onPoolChange, 
         </select>
         <span className="text-xs text-muted-foreground">En mode automatique, Gmail et Yahoo suivent un délai de 30 jours, Orange, SFR et Free de 60 jours, et les autres fournisseurs de 90 jours. Les contacts sans ancienne livraison restent éligibles.</span>
       </label>
-      <label className="mt-3 flex items-start gap-2 text-sm">
+      <label className="flex items-start gap-3 rounded-xl border border-border bg-muted/30 p-4 text-sm">
         <input type="checkbox" checked={!!listId && typoApproval === listId} disabled={!listId} onChange={event => setTypoApproval(event.target.checked ? listId : '')} />
         Confirmer l’exclusion des domaines avec une faute probable si leur proportion est élevée.
       </label>
       <p className="mt-2 text-xs text-muted-foreground">Les adresses mal formées et les domaines dont l’absence de route mail est confirmée sont écartés de la campagne. Le contrôle DNS est limité aux domaines les plus fréquents.</p>
-      {!d.digestText && <label className="mt-3 flex items-start gap-2 text-sm">
+      {!d.digestText && <label className="flex items-start gap-3 rounded-xl border border-border bg-muted/30 p-4 text-sm">
         <input type="checkbox" checked={fatigueProtection} onChange={event => setFatigueProtection(event.target.checked)} />
         <span>Espacer les envois aux destinataires très sollicités. Sans clic récent enregistré, les envois de cette campagne sont écartés pendant 14 ou 30 jours selon la fréquence passée.</span>
       </label>}
-      {d.schedule && <label className="mt-3 grid max-w-sm gap-1 text-sm">
+      </SendCard>
+      <SendCard title="Horaires & date limite" icon={<Clock3 className="size-5" />}>
+      {d.schedule && <label className="grid gap-1 text-sm">
         Étaler l’envoi après le départ programmé
         <select className={cls} value={sendWindowHours ?? ''} onChange={e => {
           const hours = Number(e.target.value);
@@ -288,7 +302,7 @@ export function LaunchPanel({ d, testMode, sponsorCountries = [], onPoolChange, 
           <option value="8">Répartir sur 8 heures</option>
         </select>
       </label>}
-      <fieldset className="mt-3 max-w-sm space-y-2 text-sm">
+      <fieldset className=" space-y-2 text-sm">
         <legend className="font-medium">Plage horaire autorisée</legend>
         <div className="grid grid-cols-2 gap-2">
           <label>Début<input className={cls} type="time" value={d.sendWindowStart} onChange={event => onSendWindowChange(event.target.value, d.sendWindowEnd)} /></label>
@@ -304,7 +318,7 @@ export function LaunchPanel({ d, testMode, sponsorCountries = [], onPoolChange, 
             : `Envoi prévu le ${scheduleLabel} (${profile.data}).`
           : profile.error?.message || 'Chargement du fuseau horaire…')}
       </p>}
-      <label className="mt-3 grid max-w-sm gap-1 text-sm">
+      <label className="grid gap-1 text-sm">
         Date limite d’envoi
         <Input className={cls} type="datetime-local" value={d.sendDeadline} onChange={event => onDeadlineChange(event.target.value)} />
         <span className="text-xs text-muted-foreground">Facultative{profile.data ? ' · ' + profile.data : ''}. À cette heure, les messages encore en attente d’une autorisation d’envoi expirent.</span>
@@ -315,9 +329,12 @@ export function LaunchPanel({ d, testMode, sponsorCountries = [], onPoolChange, 
         <CampaignConflicts disabled={forecastDisabled} input={forecastInput} />
         <SenderQuotaForecast disabled={forecastDisabled || !recipientDomain(d.fromEmail.trim())} input={{ ...forecastInput, fromEmail: d.fromEmail }} />
       </>}
+      </SendCard>
+      <SendCard title="Validation de l’envoi" icon={<Rocket className="size-5" />}>
       <p className="mt-2 text-[12px] text-muted-foreground">{testMode ? 'Désactivez le Mode Test pour lancer un envoi réel. ' : ''}Les adresses désinscrites ou en liste de suppression sont retirées automatiquement. Un lien de désinscription en un clic est ajouté à chaque email.{list ? ` Liste choisie : ${list.active} contact(s) actif(s).` : ''} <Link to="/dashboard/suppression" className="text-primary underline">Gérer les listes</Link></p>
-      </div>
-      {!!q.data?.campaigns.length && <div className="mt-3"><DataTable cols={['Campagne', 'Objet', 'Programmation', 'Envoyés', 'En file', 'Échecs', 'Exclus', 'État', '']} rows={q.data.campaigns.map(c => [c.name, c.subject, c.scheduled_at ? new Intl.DateTimeFormat('fr-FR', { dateStyle: 'short', timeStyle: 'short', timeZone: profile.data ?? 'UTC' }).format(new Date(c.scheduled_at)) + ' (' + (profile.data ?? 'UTC') + ')' : '—', String(c.sent), String(c.queued), String(c.failed), String(c.suppressed),
+<div className="flex flex-wrap justify-end gap-3 border-t border-border pt-4">        <Button disabled={busy || testMode || !list || !!list.quarantined_at || !serversReady || !senderReady || invalidWindow || deadlineInvalid || d.body.trim().length < 20 || poolUnavailable || segmentUnavailable || (!!d.schedule && (!q.data?.supportsScheduling || !scheduleLabel))} onClick={() => void submit()}><Rocket className="h-4 w-4" /> {d.schedule ? 'Valider et programmer' : 'Lancer l’envoi'}</Button></div>
+      </SendCard>
+      {!!q.data?.campaigns.length && <SendCard title="Campagnes & suivi" icon={<Layers className="size-5" />}><div className="overflow-x-auto"><DataTable cols={['Campagne', 'Objet', 'Programmation', 'Envoyés', 'En file', 'Échecs', 'Exclus', 'État', '']} rows={q.data.campaigns.map(c => [c.name, c.subject, c.scheduled_at ? new Intl.DateTimeFormat('fr-FR', { dateStyle: 'short', timeStyle: 'short', timeZone: profile.data ?? 'UTC' }).format(new Date(c.scheduled_at)) + ' (' + (profile.data ?? 'UTC') + ')' : '—', String(c.sent), String(c.queued), String(c.failed), String(c.suppressed),
         <Pill tone={c.status === 'done' ? 'ok' : c.status === 'queued' ? 'warn' : 'neutral'}>{c.status === 'queued' && c.scheduled_at && Date.parse(c.scheduled_at) > Date.now() ? 'Planifiée' : ({ queued: 'En cours', paused: 'En pause', done: 'Terminée', cancelled: 'Annulée' } as Record<string, string>)[c.status] ?? c.status}</Pill>,
         <div className="flex gap-1">
           <Button size="sm" variant="outline" onClick={() => setMonitoredCampaign(c.id)} aria-label={`Suivi de ${c.name}`}>Suivi</Button>
@@ -325,7 +342,7 @@ export function LaunchPanel({ d, testMode, sponsorCountries = [], onPoolChange, 
             {c.status === 'queued' ? <Button size="sm" variant="outline" disabled={busy} onClick={() => run(() => status({ data: { id: c.id, status: 'paused' } }))}><Pause className="h-3 w-3" /></Button> : <Button size="sm" variant="outline" disabled={busy} onClick={() => run(() => status({ data: { id: c.id, status: 'queued' } }))}><Play className="h-3 w-3" /></Button>}
             <Button size="sm" variant="outline" disabled={busy} onClick={() => run(() => status({ data: { id: c.id, status: 'cancelled' } }))}><X className="h-3 w-3" /></Button>
           </>}
-        </div>])} /></div>}
+        </div>])} /></div></SendCard>}
       <CampaignDeliveryMonitor id={monitoredCampaign} close={() => setMonitoredCampaign(null)} />
       <Dialog open={!!review} onOpenChange={open => { if (!open && !busy) setDuplicateReview(null); }}>
         <DialogContent className="max-h-[85dvh] max-w-4xl overflow-auto">

@@ -324,7 +324,9 @@ h1,h2,h3,h4 { letter-spacing: 0; }
 /* Campaign studio: preserve dashboard tokens while keeping dense forms readable. */
 .campaign-studio .card-lux { border-radius: 8px; box-shadow: none; }
 .campaign-studio section { min-width: 0; }
-.campaign-studio #envoi { background: transparent; border-inline: 0; border-radius: 0; padding-inline: 0; }
+.campaign-studio .studio-send-card { box-shadow: 0 8px 28px -20px color-mix(in oklab, var(--primary) 30%, transparent); }
+.campaign-studio .studio-send-card input[type="checkbox"] { flex-shrink: 0; margin-top: 0.2rem; accent-color: var(--primary); }
+.campaign-studio .studio-send-card label { min-width: 0; }
 .campaign-studio #envoi > label,
 .campaign-studio #envoi > fieldset { max-width: none; }
 .campaign-studio #envoi > label,

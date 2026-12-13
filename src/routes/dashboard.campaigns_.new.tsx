@@ -387,20 +387,20 @@ function Builder() {
       onDraftContentChange={(subject, body) => setD(previous => ({ ...previous, subject, body }))} />
 
     {/* Préflight */}
-    <section id="preflight" className="card-lux mb-3 break-inside-avoid scroll-mt-24 p-3.5">
+    <section id="preflight" className="studio-preflight mb-3 space-y-5 rounded-2xl border border-border bg-card p-4 sm:p-5 scroll-mt-24">
       <h2 className="mb-2 flex items-center gap-2 font-display text-[16px] font-bold text-primary"><FlaskConical className="size-5" />Résultats des tests & Préflight</h2>
-      <div className="mb-3 rounded-lg border p-2 text-sm">
+      <div className="rounded-xl border border-border bg-muted/30 p-4 text-sm">
         <h3 className="font-medium">Checklist {digestMode ? 'du récapitulatif' : d.sponsorOfferId ? 'de l’offre sponsor' : 'de l’envoi standard'}</h3>
         <ul className="mt-2 list-disc space-y-1 pl-5">{checklist.map(item => <li key={item}>{item}</li>)}</ul>
       </div>
-      <div className="grid items-center gap-3 lg:grid-cols-[1fr_1.4fr_1fr_auto]">
+      <div className="grid items-stretch gap-4 lg:grid-cols-3">
         <div className="flex items-center gap-3 rounded-xl border border-border/60 p-2.5"><span className={`grid size-9 place-items-center rounded-full ${ready ? "bg-neon-green text-primary-foreground" : "bg-neon-amber/20 text-neon-amber"}`}><Check className="size-5" /></span><div><p className="text-[13px] font-bold">{lastTest ? (ready ? "Contrôles du brouillon réussis" : "Corrections nécessaires") : "Tests en attente..."}</p><p className="text-[11.5px] text-muted-foreground">Préflight : validation des paramètres, serveurs et contenu.</p></div></div>
         <div className="rounded-xl border border-border/60 p-2.5">
           <div className="flex flex-wrap justify-between gap-2">{checks.map(c => <span key={c.l} className="flex items-center gap-1 text-[12px] font-semibold"><span className={`grid size-4 place-items-center rounded-full ${c.ok ? "bg-neon-green" : "bg-neon-red"} text-primary-foreground`}>{c.ok ? <Check className="size-3" /> : <X className="size-3" />}</span>{c.l}</span>)}</div>
           <div className="mt-2 h-1.5 rounded-full bg-muted"><div className="h-1.5 rounded-full bg-neon-green transition-all" style={{ width: `${(passed / checks.length) * 100}%` }} /></div>
         </div>
         <div className="flex items-center gap-2 rounded-xl border border-border/60 p-2.5 text-[12.5px]"><BadgeCheck className="size-5 text-neon-green" />Dernier test : <b>{lastTest ? `Aujourd'hui à ${lastTest}` : "—"}</b>{lastTest && <span className={`ml-auto rounded-full px-2 py-0.5 text-[11px] font-bold ${ready ? "bg-neon-green/15 text-neon-green" : "bg-neon-red/15 text-neon-red"}`}>{ready ? "Réussi" : "Échec"}</span>}</div>
-        <Button variant="outline" onClick={runTests}><Play className="size-4" />Contrôler le brouillon</Button>
+        <div className="flex justify-end border-t border-border pt-4 lg:col-span-3"><Button variant="outline" onClick={runTests}><Play className="size-4" />Contrôler le brouillon</Button></div>
       </div>
     </section>
     <div className={`lux-banner flex items-center justify-center gap-3 rounded-2xl px-4 py-2.5 text-[13px] font-semibold`}>

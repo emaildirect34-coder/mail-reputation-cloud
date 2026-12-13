@@ -200,3 +200,7 @@
 - [x] Vérifier tests et studio connecté, ordinateur et largeur 679 px sans débordement.
 
 - [ ] Images sur le domaine en production : attend publication de la route images et relais VPS `/api/public/creative/*` confirmé ; pas de migration R2 ni modification DNS effectuée. Images distantes hors kits : attend des hôtes sponsors approuvés pour la liste serveur.
+
+# Présentation du bas du studio
+- [x] Regrouper audience, distribution, pays, protections, horaires et validation dans des cartes pleine largeur ; conserver les handlers et protections.
+- [x] Moderniser le préflight ; vérifier les réglages et le contrôle du brouillon dans la session, ordinateur et téléphone sans débordement.
