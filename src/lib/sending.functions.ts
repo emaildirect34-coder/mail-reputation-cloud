@@ -273,7 +273,7 @@ async function checkCampaignList(db: Awaited<ReturnType<typeof admin>>, listId: 
 }
 
 type CampaignAudienceInput = Pick<z.infer<typeof launchInput>,
-  'listId' | 'segmentId' | 'recipientLocalTime' | 'sendWindow' | 'acceptTypoExclusions' | 'sunsetDays' | 'sponsorOfferId'> & { weeklyDigest: boolean };
+  'listId' | 'segmentId' | 'recipientLocalTime' | 'sendWindow' | 'acceptTypoExclusions' | 'sunsetDays' | 'sponsorOfferId' | 'targetCountries'> & { weeklyDigest: boolean };
 
 async function campaignAudience(db: Awaited<ReturnType<typeof admin>>, data: CampaignAudienceInput, sponsorBrandId: string | null) {
   const eligible: { id: string; email: string; first_name: string | null; time_zone: string | null }[] = [];
@@ -332,6 +332,26 @@ async function campaignAudience(db: Awaited<ReturnType<typeof admin>>, data: Cam
   if (typoCount >= 3 && typoRatio >= 0.02 && !data.acceptTypoExclusions) {
     throw new Error(`${typoCount} adresses ont un domaine avec une faute probable (${(100 * typoRatio).toFixed(1)} %). Confirmez leur exclusion avant de lancer.`);
   }
+  const targets = [...new Set(data.targetCountries ?? [])];
+  let countryExcluded = 0;
+  if (targets.length) {
+    const { countryAllowed } = await import('./geo-targeting');
+    const countries = new Map<string, string | null>();
+    for (let offset = 0; offset < candidates.length; offset += 500) {
+      const ids = candidates.slice(offset, offset + 500).map(({ contact }) => contact.id);
+      const result = await db.from('contacts').select('id,country_code').in('id', ids);
+      check(result.error);
+      for (const row of result.data ?? []) countries.set(row.id, row.country_code);
+    }
+    for (let index = candidates.length - 1; index >= 0; index--) {
+      const contact = candidates[index]!.contact;
+      if (countryAllowed(targets, countries.get(contact.id))) continue;
+      countryExcluded++;
+      exclude(contact, 'country');
+      candidates.splice(index, 1);
+    }
+    if (!candidates.length) throw new Error(`Aucun contact confirmé dans ${targets.join(', ')}. Le pays est connu seulement après un clic vérifié sur un lien de suivi.`);
+  }
   const inactive = new Set<string>();
   if (data.sunsetDays !== 'off') {
     for (let offset = 0; offset < candidates.length; offset += 500) {
@@ -372,11 +392,11 @@ async function campaignAudience(db: Awaited<ReturnType<typeof admin>>, data: Cam
   const dns = await campaignMailRoutes(audience.map(({ domain }) => domain));
   for (const item of audience) if (dns.get(item.domain) === 'no-route') exclude(item.contact, 'dns_unavailable');
   const keep = audience.filter(({ domain }) => dns.get(domain) !== 'no-route').map(({ contact }) => contact);
-  const invalid = eligible.length - candidates.length + audience.length - keep.length;
+  const invalid = eligible.length - candidates.length - countryExcluded + audience.length - keep.length;
   const dnsUnverified = audience.filter(({ domain }) => !dns.has(domain) || dns.get(domain) === 'unknown').length;
   const buyerExcluded = buyers.size;
   if (!keep.length) throw new Error(`Aucun destinataire envoyable. ${suppressedCount} en suppression, ${formatExcluded} hors format choisi, ${inactive.size} sans engagement récent, ${buyerExcluded} ayant déjà acheté cette offre, ${blockedBrands.size} ayant arrêté les offres de cette marque et ${invalid} adresses écartées.`);
-  return { keep, exclusions: [...excluded.values()], contactCount, suppressedCount, formatExcluded, inactive, invalid, dnsUnverified, typoCount, roleExcluded, buyerExcluded, blockedBrands };
+  return { keep, exclusions: [...excluded.values()], contactCount, suppressedCount, formatExcluded, inactive, invalid, dnsUnverified, typoCount, roleExcluded, buyerExcluded, blockedBrands, countryExcluded };
 }
 
 function planCampaignAudience(
@@ -617,6 +637,7 @@ export const launchCampaign = createServerFn({ method: 'POST' }).middleware([req
         ...(data.digestText ? { weekly_digest: true } : {}),
         ...(data.fatigueProtection && !data.digestText ? { fatigue_protection: true } : {}),
         ...(data.topic ? { topic: data.topic } : {}),
+        ...(data.targetCountries?.length ? { target_countries: [...new Set(data.targetCountries)] } : {}),
         ...(data.vmtaPoolId ? { vmta_pool_id: data.vmtaPoolId } : {}),
         ...(campaignStart ? { scheduled_at: campaignStart, approval_required: true } : {}),
         ...(sendExpiresAt ? { send_expires_at: sendExpiresAt } : {}),

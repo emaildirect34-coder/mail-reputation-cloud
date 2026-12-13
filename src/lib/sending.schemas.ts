@@ -41,6 +41,7 @@ export const launchInput = z.object({
   scheduleTimeZone: z.string().max(80).optional(),
   sunsetDays: z.union([z.literal('isp'), z.literal('off'), z.literal(30), z.literal(60), z.literal(90), z.literal(365)]).default('isp'),
   acceptTypoExclusions: z.boolean().optional(),
+  targetCountries: z.array(z.string().regex(/^[A-Z]{2}$/)).max(30).optional(),
   sendWindowHours: z.union([z.literal(2), z.literal(4), z.literal(8)]).optional(),
   recipientLocalTime: z.boolean().optional(),
   sendPriority: z.union([z.literal(-1), z.literal(0), z.literal(1)]).optional(),
@@ -55,7 +56,7 @@ export const campaignStatusInput = z.object({ id: z.string().uuid(), status: z.e
 
 export const campaignConflictsInput = launchInput.pick({
   listId: true, segmentId: true, serverIds: true, sponsorOfferId: true, schedule: true, sendDeadline: true, scheduleTimeZone: true,
-  sunsetDays: true, acceptTypoExclusions: true, sendWindowHours: true, recipientLocalTime: true,
+  sunsetDays: true, acceptTypoExclusions: true, targetCountries: true, sendWindowHours: true, recipientLocalTime: true,
   sendPriority: true, sendWindow: true,
 }).required({ schedule: true, scheduleTimeZone: true }).extend({ weeklyDigest: z.boolean() });
 export type CampaignConflictsInput = z.input<typeof campaignConflictsInput>;

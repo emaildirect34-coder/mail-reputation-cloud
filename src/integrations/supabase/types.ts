@@ -834,6 +834,7 @@ export type Database = {
           status: string
           subject: string
           suppressed: number
+          target_countries: string[]
           topic: string | null
           total: number
           vmta_pool_id: string | null
@@ -888,6 +889,7 @@ export type Database = {
           status?: string
           subject: string
           suppressed?: number
+          target_countries?: string[]
           topic?: string | null
           total?: number
           vmta_pool_id?: string | null
@@ -935,6 +937,7 @@ export type Database = {
           status?: string
           subject?: string
           suppressed?: number
+          target_countries?: string[]
           topic?: string | null
           total?: number
           vmta_pool_id?: string | null
@@ -1051,6 +1054,8 @@ export type Database = {
       }
       contacts: {
         Row: {
+          country_code: string | null
+          country_seen_at: string | null
           created_at: string
           email: string
           email_md5: string | null
@@ -1062,6 +1067,8 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          country_code?: string | null
+          country_seen_at?: string | null
           created_at?: string
           email: string
           email_md5?: never
@@ -1072,6 +1079,8 @@ export type Database = {
           time_zone?: string | null
         }
         Update: {
+          country_code?: string | null
+          country_seen_at?: string | null
           created_at?: string
           email?: string
           email_md5?: never

@@ -27,7 +27,7 @@ async function follow(request: Request, token: string) {
   if (confirm && !qualified) return new Response('Confirmation requise', { status: 400, headers: { 'Cache-Control': 'no-store' } });
 
   const { supabaseAdmin: db } = await import('@/integrations/supabase/client.server');
-  const message = await db.from('campaign_messages').select('id,campaign_id,email,first_name,variant,server_id').eq('unsub_token', token).maybeSingle();
+  const message = await db.from('campaign_messages').select('id,campaign_id,contact_id,email,first_name,variant,server_id').eq('unsub_token', token).maybeSingle();
   if (message.error) return unavailable();
   if (!message.data) return invalid();
   const campaign = await db.from('campaigns').select('html,subject,from_name,from_email,sponsor_offer_id,ab_variants,ab_winner,list_id,vmta_pool_id').eq('id', message.data.campaign_id).maybeSingle();
@@ -45,6 +45,12 @@ async function follow(request: Request, token: string) {
     const click = await db.rpc('register_verified_campaign_click', { _id: message.data.id });
     if (sponsored && (click.error || !click.data)) return unavailable();
     if (sponsored) clickId = click.data ?? '';
+    const { verifiedClickCountry } = await import('@/lib/geo-targeting.server');
+    const country = message.data.contact_id ? await verifiedClickCountry(db, request.headers) : null;
+    // Only a verified human click locates a contact; opens can come from mailbox image proxies.
+    if (country && message.data.contact_id) {
+      await db.from('contacts').update({ country_code: country, country_seen_at: new Date().toISOString() }).eq('id', message.data.contact_id);
+    }
   }
 
   let target=fillClickId(destination, clickId);

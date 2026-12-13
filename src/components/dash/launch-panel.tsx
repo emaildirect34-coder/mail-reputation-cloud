@@ -1,3 +1,4 @@
+import { targetCountryOptions } from '@/lib/geo-targeting';
 import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -73,6 +74,7 @@ export function LaunchPanel({ d, testMode, onPoolChange, onTopicChange, onServer
   const deadlineInvalid = !!d.sendDeadline && (!profile.data || !!deadlineError);
   const [sendWindowHours, setSendWindowHours] = useState<2 | 4 | 8 | undefined>();
   const [sunsetDays, setSunsetDays] = useState<'isp' | 'off' | 30 | 60 | 90 | 365>('isp');
+  const [targetCountries, setTargetCountries] = useState<string[]>([]);
   const [typoApproval, setTypoApproval] = useState('');
   const [fatigueProtection, setFatigueProtection] = useState(false);
   const [monitorPlacement, setMonitorPlacement] = useState(true);
@@ -105,7 +107,7 @@ export function LaunchPanel({ d, testMode, onPoolChange, onTopicChange, onServer
   const forecastInput: CampaignConflictsInput | null = d.schedule ? {
     listId, segmentId: segmentId || undefined, serverIds: servers, sponsorOfferId: d.sponsorOfferId || undefined,
     schedule: d.schedule, sendDeadline: d.sendDeadline || undefined, scheduleTimeZone: profile.data ?? '', sunsetDays,
-    acceptTypoExclusions: typoApproval === listId, sendWindowHours, recipientLocalTime,
+    acceptTypoExclusions: typoApproval === listId, targetCountries, sendWindowHours, recipientLocalTime,
     sendPriority: d.sendPriority === '1' ? 1 : d.sendPriority === '-1' ? -1 : 0,
     sendWindow: windowEnabled ? { start: d.sendWindowStart, end: d.sendWindowEnd } : undefined,
     weeklyDigest: !!d.digestText,
@@ -117,7 +119,7 @@ export function LaunchPanel({ d, testMode, onPoolChange, onTopicChange, onServer
       senderProfileId: d.senderProfileId || undefined,
       segmentId: segmentId || undefined,
       sendDeadline: d.sendDeadline || undefined, scheduleTimeZone: d.schedule || d.sendDeadline ? profile.data : undefined,
-      sunsetDays, acceptTypoExclusions: typoApproval === listId,
+      sunsetDays, acceptTypoExclusions: typoApproval === listId, targetCountries,
       topic: isCampaignTopic(d.topic) ? d.topic : undefined,
       fatigueProtection: fatigueProtection && !d.digestText,
       sendWindowHours: d.schedule ? sendWindowHours : undefined, recipientLocalTime,
@@ -222,6 +224,20 @@ export function LaunchPanel({ d, testMode, onPoolChange, onTopicChange, onServer
         </select>
         <span className="text-xs text-muted-foreground">Un thème applique les centres d’intérêt choisis par les destinataires.</span>
       </label>
+      <fieldset className="mt-3 grid gap-2 text-sm">
+        <legend>Région ciblée</legend>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" aria-pressed={!targetCountries.length} onClick={() => setTargetCountries([])}
+            className={`rounded-md border px-3 py-1.5 text-xs ${!targetCountries.length ? 'border-primary bg-primary text-primary-foreground' : 'border-border'}`}>Tous les pays</button>
+          {targetCountryOptions.map(([code, label]) => {
+            const on = targetCountries.includes(code);
+            return <button key={code} type="button" aria-pressed={on}
+              onClick={() => setTargetCountries(on ? targetCountries.filter(item => item !== code) : [...targetCountries, code])}
+              className={`rounded-md border px-3 py-1.5 text-xs ${on ? 'border-primary bg-primary text-primary-foreground' : 'border-border'}`}>{label}</button>;
+          })}
+        </div>
+        <span className="text-xs text-muted-foreground">Le pays d’un contact est détecté lors d’un clic vérifié sur un lien de suivi. Avec un pays choisi, les contacts dont le pays est inconnu ou différent sont écartés.</span>
+      </fieldset>
       <label className="mt-3 grid max-w-sm gap-1 text-sm">
         Filtrage des contacts sans engagement
         <select className={cls} value={sunsetDays} onChange={e => {
