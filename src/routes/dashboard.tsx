@@ -81,7 +81,7 @@ const sections: Section[] = [
     { to: "/dashboard/postmaster", icon: MailX, label: "Bounces & Plaintes" },
   ]},
   { title: "Security Center", items: [
-    { to: "/dashboard/preflight", icon: ScanLine, label: "Scanner de liens sponsors" },
+    { to: "/dashboard/preflight", icon: ScanLine, label: "Checklist pré-vol" },
     { to: "/dashboard/shield", icon: ShieldAlert, label: "Protection & Urgence" },
     { to: "/dashboard/suppression", icon: Ban, label: "Suppressions" },
     { to: "/dashboard/vault", icon: Database, label: "Base clients" },

@@ -578,6 +578,10 @@ export const launchCampaign = createServerFn({ method: 'POST' }).middleware([req
         if (broken) throw new Error(broken.detail);
       }
     }
+    const { operationalPreflight } = await import('./flight-checks.server');
+    const flight = await operationalPreflight(data.serverIds, recipientDomain(data.fromEmail) ?? '', data.vmtaPoolId ?? null);
+    const blockers = flight.filter(check => check.tone === 'bad');
+    if (blockers.length) throw new Error(`Checklist pré-vol : ${blockers.map(check => check.name + ' — ' + check.detail).join(' ; ')}`);
     const serverId = data.serverIds[0]!;
     const srv = await campaignServer(db, serverId);
     if (data.senderProfileId) await (await import('./sender-profiles.server')).assertSenderProfile(db, data, serverId);

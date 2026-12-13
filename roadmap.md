@@ -173,3 +173,8 @@
 
 - [x] Tester en lecture seule les clés SendGrid/Mailgun/Postmark/SparkPost (aucun email envoyé, aucun raccordement automatique aux campagnes).
 - [ ] Choix du moteur (KumoMTA / Email API) dans le studio et audience du Coffre 149 Go : attend un connecteur d’envoi validé et le serveur Coffre de Codex.
+
+# Checklist pré-vol
+- [x] Ajouter PTR public, pool marketing, agent, statut Fotbo et HTTPS de suivi, réutilisés avant chaque lancement.
+- [x] Vérifier la checklist connectée et les tests ; affichage desktop et téléphone sans débordement.
+- [ ] Affecter le serveur demandé au pool Production marketing et terminer sa chauffe : aucun serveur Fotbo dans l’inventaire ; attend confirmation concernant Hostinger 187.7.66.53 ou synchronisation Fotbo.

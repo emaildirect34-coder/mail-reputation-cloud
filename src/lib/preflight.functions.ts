@@ -31,10 +31,12 @@ export const runDraftPreflight = createServerFn({ method: 'POST' }).middleware([
     const role = await context.supabase.rpc('has_role', { _user_id: context.userId, _role: 'superadmin' });
     if (role.error || !role.data) throw new Error('Accès réservé au Superadmin.');
     const { gmailPreflight } = await import('./gmail-preflight.server');
+    const { operationalPreflight } = await import('./flight-checks.server');
     const checks = await gmailPreflight({
       id: '00000000-0000-4000-8000-000000000001', from_email: data.fromEmail, server_ids: data.serverIds,
       list_id: data.listId, vmta_pool_id: data.poolId,
     }, new URL(getRequest().url).origin);
+    checks.push(...await operationalPreflight(data.serverIds, data.fromEmail.split('@')[1]!, data.poolId));
     const http = (data.html.match(/\bhref\s*=\s*(?:["']\s*)?http:\/\//gi) ?? []).length;
     const { plainEmailText } = await import('./amp-email');
     const text = plainEmailText(data.html);
@@ -55,6 +57,8 @@ export const runPreflight = createServerFn({ method: 'POST' }).middleware([requi
     const subject: string = camp.subject ?? '';
     const { gmailPreflight } = await import('./gmail-preflight.server');
     const out = await gmailPreflight(camp, new URL(getRequest().url).origin);
+    const { operationalPreflight } = await import('./flight-checks.server');
+    out.push(...await operationalPreflight(camp.server_ids, camp.from_email.split('@')[1]!, camp.vmta_pool_id));
 
     // Content
     const kb = Math.round(new TextEncoder().encode(html).length / 1024);
@@ -91,4 +95,22 @@ export const runPreflight = createServerFn({ method: 'POST' }).middleware([requi
     const blockers = out.filter(c => c.tone === 'bad').length, warns = out.filter(c => c.tone === 'warn').length;
     const score = Math.max(0, 100 - blockers * 20 - warns * 7);
     return { campaign: { id: camp.id, name: camp.name, status: camp.status }, checks: out, score, blockers, warns };
+  });
+
+export const listFlightInfrastructure = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
+  await gate(context);
+  const { supabaseAdmin: db } = await import('@/integrations/supabase/client.server');
+  const [servers, domains] = await Promise.all([
+    db.from('managed_servers').select('id,label,provider').order('label'),
+    db.from('sending_domains').select('domain').order('domain'),
+  ]);
+  if (servers.error || domains.error) throw new Error('Inventaire indisponible.');
+  return { servers: servers.data, domains: domains.data };
+});
+export const runInfrastructureFlight = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
+  .inputValidator(input => z.object({ serverId: z.string().uuid(), domain: z.string().trim().toLowerCase().max(253).regex(/^(?:[a-z0-9-]+\.)+[a-z]{2,63}$/) }).parse(input))
+  .handler(async ({ data, context }) => {
+    await gate(context);
+    const { operationalPreflight } = await import('./flight-checks.server');
+    return { checkedAt: new Date().toISOString(), checks: await operationalPreflight([data.serverId], data.domain, null) };
   });
