@@ -39,6 +39,7 @@ export function EmailPreview({ html, subject, fromName }: { html: string; subjec
   const preflight = useServerFn(preflightCampaignLinks);
   const [linkCheck, setLinkCheck] = useState<LinkCheck | null>(null);
   const [checking, setChecking] = useState(false), [linkError, setLinkError] = useState('');
+  const [samples, setSamples] = useState<{ subject: string; text: string }[] | null>(null);
   const [audit, setAudit] = useState<{ html: string; issues: string[]; compatibility: string[] }>();
   const sample = fillSample(html, `p${seed}`);
   const frameHtml = hideImages
@@ -98,6 +99,8 @@ export function EmailPreview({ html, subject, fromName }: { html: string; subjec
         {!!audit.compatibility.length && <><p className="mt-2 font-semibold">Compatibilité e-mail à vérifier</p><ul className="list-disc pl-4">{audit.compatibility.map(issue => <li key={issue}>{issue}</li>)}</ul></>}
       </div>}
       <p className="text-[10px] text-muted-foreground">Aperçu simulé : ces vues ajustent largeur et styles généraux. Le rendu réel par Gmail, Outlook ou Apple Mail nécessite un service de prévisualisation connecté.</p>
+      <button type="button" className="text-xs font-semibold text-primary underline" onClick={() => setSamples(v => v ? null : Array.from({ length: 5 }, (_, i) => ({ subject: fillSample(subject, `t${seed}-${i}`), text: fillSample(html, `t${seed}-${i}`).replace(/<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 220) })))}>{samples ? "Masquer les variantes d’essai" : "Générer 5 variantes d’essai"}</button>
+      {samples && <ol aria-label="Variantes d’essai" className="grid gap-1.5 text-[11px] sm:grid-cols-2">{samples.map((v, i) => <li key={i} className="min-w-0 rounded-md border border-border bg-card p-2"><p className="truncate font-semibold text-foreground">{i + 1}. {v.subject || "(sans objet)"}</p><p className="line-clamp-3 text-muted-foreground">{v.text || "(corps vide)"}</p></li>)}</ol>}
       {frame("h-56")}
       <div className="flex flex-wrap gap-1.5 text-[11px]">
         <span className={`rounded px-1.5 py-0.5 ${s.kb > 102 ? "bg-destructive/15 text-destructive" : "bg-muted"}`}>{s.kb.toFixed(1)} Ko{s.kb > 102 ? " — coupé par Gmail" : ""}</span>

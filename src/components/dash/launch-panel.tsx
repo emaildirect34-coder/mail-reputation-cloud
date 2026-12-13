@@ -154,7 +154,7 @@ export function LaunchPanel({ d, testMode, onPoolChange, onTopicChange, onServer
   });
   return (
     <section id="envoi" className="card-lux mb-3 scroll-mt-24 p-3.5">
-      <h2 className="mb-2 flex items-center gap-2 font-display text-[16px] font-bold text-primary"><Rocket className="size-5" />Audience & options d’envoi</h2>
+      <h2 className="mb-2 flex items-center gap-2 font-display text-[16px] font-bold text-primary"><Rocket className="size-5" />Audience & options d’envoi<span data-testid="engine-badge" title="Les campagnes partent uniquement par vos serveurs KumoMTA, dans les plafonds warm-up et FAI." className="ml-auto rounded-full bg-emerald-600/15 px-2 py-0.5 text-[10.5px] font-semibold text-emerald-700">Moteur : KumoMTA dédié</span></h2>
       {q.error && <p role="alert" className="text-sm text-destructive">{q.error.message}</p>}
       <details className="mb-4 border-b border-border pb-3"><summary className="cursor-pointer text-sm font-semibold text-primary">Bibliothèque de contenus</summary><div className="mt-3"><EmailTemplateLibrary subject={d.subject} html={d.body} onApply={onDraftContentChange} /></div></details>
       <div className="grid gap-3 md:grid-cols-[1fr_2fr_auto] md:items-end">
