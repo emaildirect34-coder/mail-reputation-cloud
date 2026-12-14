@@ -19,3 +19,6 @@
 - Studio queue status uses scoped exact head counts and recent agent heartbeats behind the existing superadmin delivery gate; why: no sampled totals, recipient exposure or false local-spool health.
 - Sponsor menus use approved_subjects/approved_from_lines; AI reviews load account-scoped sponsor rules server-side and require explicit sponsor confirmation for new variants, because an attractive suggestion is not network approval or a Gmail placement prediction.
 - Creative image recovery uses bounded raster downloads from configured reviewed hosts and private Cloud storage; rebranding requires an owned tracking host returning exact stored bytes, because DNS configuration alone cannot prove image hosting.
+
+- Self-hosted Supabase migration clients use only the owner's endpoint and SELF_HOSTED_SUPABASE_SERVICE_ROLE_KEY; never fall back to Cloud credentials. Wire all auth/browser/admin paths together only after data/storage import and credential validation, to avoid split databases and lost access.
+- AI diagnosis and subject generation are disabled at their server helpers until the owner chooses an independent AI provider; never substitute a fabricated analysis or call Lovable AI.

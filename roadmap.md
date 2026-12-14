@@ -204,3 +204,10 @@
 # Présentation du bas du studio
 - [x] Regrouper audience, distribution, pays, protections, horaires et validation dans des cartes pleine largeur ; conserver les handlers et protections.
 - [x] Moderniser le préflight ; vérifier les réglages et le contrôle du brouillon dans la session, ordinateur et téléphone sans débordement.
+
+# Supabase auto-hébergé — 14 décembre
+- [x] Vérifier le serveur cible et préparer des clients isolés sans repli Cloud.
+- [x] Désactiver les diagnostics et variantes IA Lovable, conformément au choix sans IA.
+- [ ] Exporter puis importer la base complète et transférer les fichiers : attend l'export officiel et l'import par le propriétaire.
+- [ ] Raccorder tous les accès navigateur/serveur et les sessions : attend schéma importé et clé serveur auto-hébergée (formulaire refusé).
+- [ ] Vérifier permissions, images, agents, tâches et connexion sur la cible puis publier : attend import et clé privée ; Cloud conservé pour éviter la perte de données.
