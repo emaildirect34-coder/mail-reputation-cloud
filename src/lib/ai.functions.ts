@@ -1,5 +1,5 @@
 import { createServerFn } from '@tanstack/react-start';
-import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
+import { requireSupabaseAuth } from '@/lib/self-hosted-auth';
 import { aiInput, canUseAi } from './ai.schemas';
 
 export const diagnoseEmail = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])

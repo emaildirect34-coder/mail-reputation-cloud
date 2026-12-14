@@ -22,7 +22,7 @@ async function unsubscribe(request: Request, token: string) {
       const values = body?.getAll('reason') ?? [];
       const reason = values[0];
       if (values.length !== 1 || typeof reason !== 'string' || !Object.hasOwn(unsubscribeReasons, reason)) return page('Motif invalide', 'Sélectionnez un motif proposé.', '', 400);
-      const { supabaseAdmin: db } = await import('@/integrations/supabase/client.server');
+      const { supabaseAdmin: db } = await import('@/lib/self-hosted-supabase.server');
       const result = await db.rpc('record_campaign_unsubscribe_reason', { _token: token, _reason: reason });
       if (result.error) return page('Motif indisponible', 'Votre désinscription reste enregistrée.', '', 503);
       if (!result.data) return invalid();
@@ -32,7 +32,7 @@ async function unsubscribe(request: Request, token: string) {
     manual = confirmed && !oneClick;
   }
 
-  const { supabaseAdmin: db } = await import('@/integrations/supabase/client.server');
+  const { supabaseAdmin: db } = await import('@/lib/self-hosted-supabase.server');
   const result = await db.rpc('unsubscribe_campaign_message', serverId
     ? { _token: token, _server: serverId }
     : { _token: token });

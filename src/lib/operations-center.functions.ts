@@ -1,5 +1,5 @@
 import { createServerFn } from '@tanstack/react-start';
-import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
+import { requireSupabaseAuth } from '@/lib/self-hosted-auth';
 import type { Database } from '@/integrations/supabase/types';
 import { canOpen } from './access';
 import type { SupabaseClient } from '@supabase/supabase-js';
@@ -21,7 +21,7 @@ async function authorize(supabase: SupabaseClient<Database>, userId: string) {
 export const readOperationsCenter = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const isAdmin = await authorize(context.supabase, context.userId);
-    const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+    const { supabaseAdmin } = await import('@/lib/self-hosted-supabase.server');
     const [reportResult, serverResult, jobsResult, accountsResult, mailTester] = await Promise.all([
       supabaseAdmin.rpc('read_weekly_operations_report', { _now: new Date().toISOString() }),
       supabaseAdmin.from('managed_servers').select('id,label,provider,status,monthly_price,maintenance_since,server_agents(status,last_seen,last_error,agent_version)').neq('status', 'absent').order('label'),
@@ -79,7 +79,7 @@ export const readOperationsCenter = createServerFn({ method: 'POST' }).middlewar
 export const exportAuditLog=createServerFn({method:'POST'}).middleware([requireSupabaseAuth])
  .handler(async ({context})=>{
   if(!(await authorize(context.supabase,context.userId)))throw new Error('Export réservé au Superadmin.');
-  const {supabaseAdmin}=await import('@/integrations/supabase/client.server');
+  const {supabaseAdmin}=await import('@/lib/self-hosted-supabase.server');
   const {recordAuditEvent}=await import('./audit-log.server');
   await recordAuditEvent(supabaseAdmin,{actorId:context.userId,action:'audit.exported',entityType:'audit_log',summary:{limit:5000}});
   const result=await supabaseAdmin.from('audit_log').select('id,actor_id,action,entity_type,entity_id,summary,created_at').order('created_at',{ascending:false}).limit(5000);

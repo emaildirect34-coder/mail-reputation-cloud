@@ -11,7 +11,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { listAccounts } from "@/lib/providers.functions";
 import { listPlacementSeeds, removePlacementSeed, savePlacementSeed } from "@/lib/ops.functions";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/self-hosted-supabase";
 import { campaignTimeZone } from "@/lib/campaign-schedule";
 import { readTelegramStatus, sendTelegramTest } from "@/lib/telegram.functions";
 import { readCampaignFrequencyPolicy, setCampaignFrequencyPolicy } from "@/lib/sending.functions";

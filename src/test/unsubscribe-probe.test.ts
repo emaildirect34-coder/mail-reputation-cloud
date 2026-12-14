@@ -2,7 +2,7 @@ import { expect, it, vi } from 'vitest';
 import { Route } from '@/routes/api/public/unsub/$token';
 
 const { rpc, fireWebhooks } = vi.hoisted(() => ({ rpc: vi.fn(), fireWebhooks: vi.fn() }));
-vi.mock('@/integrations/supabase/client.server', () => ({ supabaseAdmin: { rpc } }));
+vi.mock('@/lib/self-hosted-supabase.server', () => ({ supabaseAdmin: { rpc } }));
 vi.mock('@/lib/webhooks.server', () => ({ fireWebhooks }));
 
 it('processes a synthetic one-click request through the normal unsubscribe path without a sponsor webhook', async () => {

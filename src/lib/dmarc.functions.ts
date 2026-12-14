@@ -1,6 +1,6 @@
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
-import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
+import { requireSupabaseAuth } from '@/lib/self-hosted-auth';
 import { parseDmarcXml, passes } from './dmarc';
 
 export const listDmarc = createServerFn({ method: 'POST' })

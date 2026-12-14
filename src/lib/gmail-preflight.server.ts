@@ -9,7 +9,7 @@ type Sender = { id: string; from_email: string; server_ids: string[]; vmta_pool_
 export async function gmailPreflight(sender: Sender, origin: string): Promise<Check[]> {
   const domain = recipientDomain(sender.from_email);
   if (!domain) throw new Error('Adresse expéditeur invalide.');
-  const { supabaseAdmin: db } = await import('@/integrations/supabase/client.server');
+  const { supabaseAdmin: db } = await import('@/lib/self-hosted-supabase.server');
   const signal = AbortSignal.timeout(7500);
   const [spf, dm, sd, ips, pools] = await Promise.all([
     spfLookupBudget(domain, name => senderRecords(name, 'TXT', signal)),

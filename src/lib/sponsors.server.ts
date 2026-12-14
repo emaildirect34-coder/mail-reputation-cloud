@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { supabaseAdmin } from "@/lib/self-hosted-supabase.server";
 const responseSchema = z.object({
   offers: z.array(
     z.object({

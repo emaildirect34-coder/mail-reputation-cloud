@@ -24,7 +24,7 @@ export const Route = createFileRoute('/api/public/sender-replies')({
       if (!parsed.success) return new Response('Bad request', { status: 400, headers: noStore });
       const id = parsed.data.inReplyTo.match(/^<([a-f0-9-]{36})@([a-z0-9.-]+)>$/i);
       if (!id || !z.string().uuid().safeParse(id[1]).success) return new Response('Invalid In-Reply-To', { status: 400, headers: noStore });
-      const { supabaseAdmin: db } = await import('@/integrations/supabase/client.server');
+      const { supabaseAdmin: db } = await import('@/lib/self-hosted-supabase.server');
       const result = await db.rpc('record_sender_profile_reply', {
         _token_hash: await sha256Hex(token), _message: id[1]!, _domain: id[2]!.toLowerCase(),
         _source_hash: await sha256Hex(parsed.data.sourceId), _received_at: parsed.data.receivedAt,

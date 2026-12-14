@@ -4,10 +4,14 @@
 
 - Cible : https://supabase.priviway.com ; clé publique fournie par le propriétaire.
 - `/auth/v1/health` répond HTTP 200 (GoTrue v2.199.0).
-- `/rest/v1/sponsor_offers?select=id&limit=0` répond PGRST205 : table absente du cache du schéma. Cela ne prouve pas que toutes les autres tables sont absentes.
+- L'API privée répond : 350 offres, 3 contacts, 0 campagnes, 1 serveur, 1 compte fournisseur et 1 rôle superadmin. Au moins un utilisateur est présent dans Auth. Ces vérifications ne prouvent pas l'exhaustivité de l'import.
 - Les deux fonctions d'IA du site sont désactivées : aucun appel ni analyse inventée.
-- Les clients auto-hébergés sont préparés dans `src/lib/self-hosted-supabase*`, sans repli Cloud. Ils ne remplacent PAS encore les clients actifs.
-- La clé serveur privée auto-hébergée est requise. La demande sécurisée a été refusée ; aucune clé privée fournie.
+- Les imports actifs navigateur, serveur et authentification utilisent `src/lib/self-hosted-supabase*` et `self-hosted-auth*`, sans repli Cloud. Les fichiers générés Cloud et leurs types restent intacts, mais leurs clients ne sont plus importés par l'application.
+- La clé serveur privée a été enregistrée dans le formulaire sécurisé et validée sur l'instance cible. Le fichier reçu n'est pas copié dans le projet et aucun secret n'est conservé dans le code.
+- Les sessions utilisent une clé de stockage distincte : une nouvelle connexion est nécessaire. Les jetons sont vérifiés via Auth auto-hébergé, puis les lectures ordinaires restent soumises aux permissions de cet utilisateur.
+- Le bucket privé `creative-images` existe et n'est pas vide ; deux images référencées répondent HTTP 200 (JPEG/PNG) via la route publique du site dans l'aperçu.
+- Le navigateur vérifie le refus des identifiants invalides auprès du serveur cible et la protection du dashboard sans session, sans appel Cloud. Aucune connexion valide au compte du propriétaire n'a été testée.
+- Google appelle désormais directement Auth auto-hébergé, sans broker Lovable ; son activation et les URL de retour restent à vérifier sur le serveur.
 
 ## Export complet obligatoire
 
@@ -34,4 +38,4 @@ L'archive de migrations est seulement une référence de structure pour un Supab
 
 ## En attente
 
-Export complet, import sur la cible, fichiers, clé privée, reconfiguration des connexions et tâches, puis raccordement et validation. L'IA reste désactivée jusqu'à un nouveau choix explicite du propriétaire. Supabase seul n'héberge pas un modèle d'IA.
+Connexion du propriétaire, comparaison complète avec sa sauvegarde, validation des rôles utilisateur, configuration Google/URL de retour et tâches planifiées sur son serveur, puis publication et vérification des agents VPS. Les appels planifiés existants conservent leur vérification de signature ; aucun envoi ni déploiement VPS n'a été déclenché. L'IA reste désactivée jusqu'à un nouveau choix explicite du propriétaire. Supabase seul n'héberge pas un modèle d'IA.

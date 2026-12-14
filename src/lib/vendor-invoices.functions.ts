@@ -1,12 +1,12 @@
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
-import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
+import { requireSupabaseAuth } from '@/lib/self-hosted-auth';
 
 const invoice = z.object({ vendor: z.string().trim().min(1).max(120), invoiceNumber: z.string().trim().min(1).max(160), amount: z.string().regex(/^\d{1,12}(?:[.,]\d{1,2})?$/), currency: z.enum(['EUR','USD','GBP']), issuedOn: z.string().date(), dueOn: z.string().date().optional().or(z.literal('')), status: z.enum(['unpaid','paid','overdue','void']), description: z.string().max(1000).default('') });
 async function admin(context: any) {
  const role = await context.supabase.rpc('has_role', { _user_id: context.userId, _role: 'superadmin' });
  if (role.error || !role.data) throw new Error('Accès réservé au Superadmin');
- return (await import('@/integrations/supabase/client.server')).supabaseAdmin;
+ return (await import('@/lib/self-hosted-supabase.server')).supabaseAdmin;
 }
 export const readVendorInvoices = createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).handler(async ({context}) => {
  const db = await admin(context);

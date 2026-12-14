@@ -26,7 +26,7 @@ const unavailable = () => page('<p>Ce lien est indisponible ou a expiré.</p>', 
 async function handle(request: Request, token: string) {
   if (!/^[a-f0-9]{48}$/.test(token)) return unavailable();
   const hash = await sha256Hex(token);
-  const { supabaseAdmin: db } = await import('@/integrations/supabase/client.server');
+  const { supabaseAdmin: db } = await import('@/lib/self-hosted-supabase.server');
   const back = () => new Response(null, { status: 303, headers: { Location: '/apres-achat/' + token, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' } });
   if (request.method === 'POST') {
     if (!localForm(request.headers)) return page('<p>Requête refusée.</p>', 403);

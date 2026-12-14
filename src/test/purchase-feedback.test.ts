@@ -3,7 +3,7 @@ import { Route } from '@/routes/apres-achat/$token';
 import { purchaseConsentText } from '@/lib/sponsor-buyers';
 
 const { rpc } = vi.hoisted(() => ({ rpc: vi.fn() }));
-vi.mock('@/integrations/supabase/client.server', () => ({ supabaseAdmin: { rpc } }));
+vi.mock('@/lib/self-hosted-supabase.server', () => ({ supabaseAdmin: { rpc } }));
 
 it('allows a buyer to open the review page without opting in and requires explicit choices to subscribe', async () => {
   const token = 'a'.repeat(48);

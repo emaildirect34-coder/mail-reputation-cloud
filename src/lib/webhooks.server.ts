@@ -29,7 +29,7 @@ export async function deliver(db: any, ep: { id: string; url: string; secret: st
 // Fire-and-forget to every active endpoint subscribed to the event. Never throws.
 export async function fireWebhooks(event: WebhookEvent, data: unknown) {
   try {
-    const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+    const { supabaseAdmin } = await import('@/lib/self-hosted-supabase.server');
     const db = supabaseAdmin;
     const r = await db.from('webhook_endpoints').select('id,url,secret,fail_count,sent_count').eq('active', true).contains('events', [event]);
     await Promise.all((r.data ?? []).map(async ep => {

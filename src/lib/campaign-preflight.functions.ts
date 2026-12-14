@@ -1,6 +1,6 @@
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
-import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
+import { requireSupabaseAuth } from '@/lib/self-hosted-auth';
 
 type Found = { type: 'link' | 'image'; url: string };
 type Result = Found & { status: 'ok' | 'issue' | 'manual'; detail: string; code?: number };

@@ -1,6 +1,6 @@
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
-import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
+import { requireSupabaseAuth } from '@/lib/self-hosted-auth';
 
 const EVENTS = ['delivered', 'bounce', 'deferred', 'complaint', 'unsubscribe', 'daily_report', 'tls_expiration'] as const;
 
@@ -13,7 +13,7 @@ export const listWebhooks = createServerFn({ method: 'POST' }).middleware([requi
   await admin(context);
   const r = await context.supabase.from('webhook_endpoints').select('*').order('created_at');
   if (r.error) throw new Error('Lecture impossible');
-  const {supabaseAdmin}=await import('@/integrations/supabase/client.server');const serviceDb=supabaseAdmin;
+  const {supabaseAdmin}=await import('@/lib/self-hosted-supabase.server');const serviceDb=supabaseAdmin;
   const q = await serviceDb.from('webhook_retry_deliveries').select('id,endpoint_id,event,attempt_count,status,next_attempt_at,last_status,last_error,created_at,sent_at').order('created_at', { ascending: false }).limit(100);
   if (q.error && q.error.code !== 'PGRST205') throw new Error('Lecture de la file de relance impossible');
   const metricRows=await serviceDb.from('webhook_delivery_attempts').select('ok,duration_ms,created_at').gte('created_at',new Date(Date.now()-24*60*60_000).toISOString()).order('created_at',{ascending:false}).limit(500);
@@ -27,7 +27,7 @@ export const retryWebhookNow = createServerFn({ method: 'POST' }).middleware([re
   .inputValidator(i => z.object({ id: z.string().uuid() }).parse(i))
   .handler(async ({ data, context }) => {
     await admin(context);
-    const {supabaseAdmin}=await import('@/integrations/supabase/client.server');
+    const {supabaseAdmin}=await import('@/lib/self-hosted-supabase.server');
     const r = await (supabaseAdmin as any).from('webhook_retry_deliveries').update({ status: 'queued', attempt_count: 1, next_attempt_at: new Date().toISOString(), lease_until: null }).eq('id', data.id).eq('status', 'dead').select('id').maybeSingle();
     if (r.error || !r.data) throw new Error('Cette relance n’est plus disponible.');
     return { ok: true };
@@ -66,7 +66,7 @@ export const testWebhook = createServerFn({ method: 'POST' }).middleware([requir
 export const sendReportNow = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   const role = await context.supabase.rpc('has_role', { _user_id: context.userId, _role: 'superadmin' });
   if (!role.data) throw new Error('Réservé aux Superadmins');
-  const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+  const { supabaseAdmin } = await import('@/lib/self-hosted-supabase.server');
   const { sendDailyReport } = await import('./daily-report.server');
   const { reportText } = await import('./daily-report');
   return { text: reportText(await sendDailyReport(supabaseAdmin)) };

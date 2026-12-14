@@ -9,7 +9,7 @@ export const Route = createFileRoute('/api/public/t/$token')({
     handlers: {
       GET: async ({ params, request }) => {
         if (request.method === 'GET' && messageToken.test(params.token) && !isSpeculativeRequest(request.headers)) {
-          const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+          const { supabaseAdmin } = await import('@/lib/self-hosted-supabase.server');
           await supabaseAdmin.from('campaign_messages').update({ opened_at: new Date().toISOString() }).eq('unsub_token', params.token).is('opened_at', null);
         }
         return new Response(gif, { headers: { 'Content-Type': 'image/gif', 'Cache-Control': 'no-store' } });

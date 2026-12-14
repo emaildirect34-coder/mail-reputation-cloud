@@ -208,6 +208,7 @@
 # Supabase auto-hébergé — 14 décembre
 - [x] Vérifier le serveur cible et préparer des clients isolés sans repli Cloud.
 - [x] Désactiver les diagnostics et variantes IA Lovable, conformément au choix sans IA.
-- [ ] Exporter puis importer la base complète et transférer les fichiers : attend l'export officiel et l'import par le propriétaire.
-- [ ] Raccorder tous les accès navigateur/serveur et les sessions : attend schéma importé et clé serveur auto-hébergée (formulaire refusé).
-- [ ] Vérifier permissions, images, agents, tâches et connexion sur la cible puis publier : attend import et clé privée ; Cloud conservé pour éviter la perte de données.
+- [x] Import annoncé terminé par le propriétaire ; API privée vérifiée : 350 offres, 3 contacts, 1 serveur, 1 compte fournisseur et 1 superadmin ; espace creative-images non vide.
+- [x] Enregistrer la clé dans le formulaire sécurisé et raccorder tous les imports navigateur/serveur, sessions et Google sans repli Cloud.
+- [x] Vérifier 305 tests, le refus des mauvais identifiants auprès du serveur cible, le dashboard protégé sans session et deux images publiques HTTP 200 ; compilation sans erreur.
+- [ ] Validation utilisateur et publication : nouvelle connexion nécessaire ; agents et tâches planifiées à vérifier après publication sur les données auto-hébergées.

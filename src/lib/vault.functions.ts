@@ -1,6 +1,6 @@
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
-import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
+import { requireSupabaseAuth } from '@/lib/self-hosted-auth';
 
 // Contacts Vault VPS connector (built by Codex). Contract: docs/CODEX.md §3.
 async function admin(context: any) {

@@ -12,7 +12,7 @@ export const Route = createFileRoute("/api/public/creative/$offer/$file")({
           })
           .safeParse(params);
         if (!parsed.success) return new Response("Image introuvable", { status: 404 });
-        const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
+        const { supabaseAdmin: db } = await import("@/lib/self-hosted-supabase.server");
         const path = `/api/public/creative/${params.offer}/${params.file}`;
         const offer = await db
           .from("sponsor_offers")

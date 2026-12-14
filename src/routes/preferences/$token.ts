@@ -57,7 +57,7 @@ export const Route = createFileRoute('/preferences/$token')({
       GET: async ({ request, params }) => {
         const { token } = params;
         if (!tokenPattern.test(token)) return invalid();
-        const { supabaseAdmin: db } = await import('@/integrations/supabase/client.server');
+        const { supabaseAdmin: db } = await import('@/lib/self-hosted-supabase.server');
         const { data, error } = await db.rpc('read_recipient_preferences', { _token: token });
         if (error) return unavailable();
         if (!data || typeof data !== 'object' || Array.isArray(data)) return invalid();
@@ -134,7 +134,7 @@ export const Route = createFileRoute('/preferences/$token')({
         if (action === 'cadence' && (form.getAll('cadence').length !== 1 || (cadence !== 'weekly' && cadence !== 'standard' && cadence !== 'digest'))) return expired();
         const topics = action === 'topics' ? parseTopicPreferences(form) : null;
         if (topics === undefined) return page('Sélection invalide', `<p>Pour limiter les thèmes, cochez au moins un centre d’intérêt.</p><p><a href="${path}">Revenir à mes préférences</a></p>`, 400);
-        const { supabaseAdmin: db } = await import('@/integrations/supabase/client.server');
+        const { supabaseAdmin: db } = await import('@/lib/self-hosted-supabase.server');
         const sponsor = action === 'sponsor' ? parseSponsorPreference(form) : null;
         if (action === 'sponsor' && !sponsor) return expired();
         const { data, error } = sponsor

@@ -1,11 +1,11 @@
 import { createServerFn } from '@tanstack/react-start';
-import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
+import { requireSupabaseAuth } from '@/lib/self-hosted-auth';
 import { z } from 'zod';
 
 async function fotboServer(ctx: { supabase: any; userId: string }, serverId: string) {
   const { data: ok, error } = await ctx.supabase.rpc('has_role', { _user_id: ctx.userId, _role: 'superadmin' });
   if (error || !ok) throw new Error('Accès réservé au Superadmin');
-  const { supabaseAdmin: db } = await import('@/integrations/supabase/client.server');
+  const { supabaseAdmin: db } = await import('@/lib/self-hosted-supabase.server');
   const s = await db.from('managed_servers').select('id,provider,account_id,external_id,region,label').eq('id', serverId).single();
   if (s.error || !s.data) throw new Error('Serveur introuvable');
   if (s.data.provider !== 'fotbo' || !s.data.account_id || !s.data.external_id) throw new Error('Ce serveur n’est pas une instance Fotbo synchronisée.');

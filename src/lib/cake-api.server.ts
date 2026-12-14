@@ -1,4 +1,4 @@
-import { supabaseAdmin as db } from "@/integrations/supabase/client.server";
+import { supabaseAdmin as db } from "@/lib/self-hosted-supabase.server";
 import {
   cakeMethod,
   parseCakeSummary,

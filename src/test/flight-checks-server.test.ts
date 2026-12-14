@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 const fixtures = vi.hoisted(() => ({ rows: {} as Record<string, unknown>, status: 'ACTIVE', ptr: 'ok', records: ['187.7.66.53'] as string[] }));
-vi.mock('@/integrations/supabase/client.server', () => ({ supabaseAdmin: { from: (table: string) => {
+vi.mock('@/lib/self-hosted-supabase.server', () => ({ supabaseAdmin: { from: (table: string) => {
   const query: any = { then: (resolve: any) => Promise.resolve({ data: fixtures.rows[table], error: null }).then(resolve) };
   for (const method of ['select','in','eq','maybeSingle','single']) query[method] = () => query;
   return query;

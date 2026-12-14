@@ -243,7 +243,7 @@ export async function agentFromRequest(request: Request) {
   const auth = request.headers.get('authorization') ?? '';
   const token = auth.startsWith('Bearer ') ? auth.slice(7).trim() : '';
   if (!/^kag_[0-9a-f]{64}$/.test(token)) return null;
-  const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+  const { supabaseAdmin } = await import('@/lib/self-hosted-supabase.server');
   const r = await supabaseAdmin.from('server_agents').select('server_id').eq('token_hash', await sha256(token)).maybeSingle();
   return r.data ? { db: supabaseAdmin, serverId: r.data.server_id } : null;
 }

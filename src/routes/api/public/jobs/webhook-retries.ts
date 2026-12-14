@@ -5,7 +5,7 @@ export const Route = createFileRoute('/api/public/jobs/webhook-retries')({
   server: { handlers: { POST: async ({ request }) => {
     const authFailure = await authenticateCronRequest(request);
     if (authFailure) return authFailure;
-    const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+    const { supabaseAdmin } = await import('@/lib/self-hosted-supabase.server');
     const { withOperationalJob } = await import('@/lib/operational-jobs.server');
     return withOperationalJob(supabaseAdmin, 'webhook-retries', async () => {
       const { retryDueWebhooks } = await import('@/lib/webhooks.server');

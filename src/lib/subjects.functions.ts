@@ -1,6 +1,6 @@
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
-import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
+import { requireSupabaseAuth } from '@/lib/self-hosted-auth';
 import { canUseAi } from './ai.schemas';
 
 const input = z.object({ subject: z.string().max(500), body: z.string().max(200_000), offer: z.string().max(200).optional(), offerId: z.string().uuid().optional() });

@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireSupabaseAuth } from "@/lib/self-hosted-auth";
 import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
@@ -70,7 +70,7 @@ export const prepareSponsorImages = createServerFn({ method: 'POST' })
   .inputValidator(input => z.object({ id: z.string().uuid(), fromEmail: z.string().max(254) }).parse(input))
   .handler(async ({ data, context }) => {
     await authorize(context, '/dashboard/campaigns', true);
-    const { supabaseAdmin: db } = await import('@/integrations/supabase/client.server');
+    const { supabaseAdmin: db } = await import('@/lib/self-hosted-supabase.server');
     const offer = await db.from('sponsor_offers').select('id,name,html').eq('id', data.id).single();
     if (offer.error || !offer.data) throw new Error('Offre introuvable.');
     const { prepareOfferImages } = await import('./creative-images.server');
@@ -88,7 +88,7 @@ export const saveSponsorAccount = createServerFn({ method: "POST" })
       const { cakeEndpoint } = await import("./sponsor-cake");
       cakeEndpoint(data.campaignApiUrl);
     }
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { supabaseAdmin } = await import("@/lib/self-hosted-supabase.server");
     if (data.provider === "tune") {
       const { tuneEndpoint } = await import("./sponsor-drivers");
       tuneEndpoint(data.networkId);
@@ -353,7 +353,7 @@ export const createPostback = createServerFn({ method: "POST" })
     const { sha256Hex } = await import("./postback");
     const bytes = crypto.getRandomValues(new Uint8Array(24));
     const token = "pb_" + [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { supabaseAdmin } = await import("@/lib/self-hosted-supabase.server");
     const r = await supabaseAdmin
       .from("sponsor_postbacks")
       .upsert(
@@ -367,7 +367,7 @@ export const postbackStats = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     if (!(await authorize(context, "/dashboard/templates"))) return [];
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { supabaseAdmin } = await import("@/lib/self-hosted-supabase.server");
     const r = await supabaseAdmin
       .from("sponsor_postbacks")
       .select("account_id,hits,last_at,created_at");
@@ -382,7 +382,7 @@ export const readSponsorBuyers = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     await authorize(context, "/dashboard/templates", true);
-    const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
+    const { supabaseAdmin: db } = await import("@/lib/self-hosted-supabase.server");
     const [settings, buyers, lists, quality, offer, brand, brands] = await Promise.all([
       db.from("sponsor_purchase_settings").select("*").eq("offer_id", data.offerId).maybeSingle(),
       db.rpc("read_sponsor_buyers", { _offer: data.offerId, _offset: data.page * 50 }),
@@ -415,7 +415,7 @@ export const assignSponsorBrand = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     await authorize(context, "/dashboard/templates", true);
-    const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
+    const { supabaseAdmin: db } = await import("@/lib/self-hosted-supabase.server");
     const result = await db.rpc("set_sponsor_offer_brand", {
       _offer: data.offerId,
       _name: data.name,
@@ -430,7 +430,7 @@ export const auditSponsorOffer = createServerFn({ method: "POST" })
   .inputValidator((data) => z.object({ id: z.string().uuid() }).parse(data))
   .handler(async ({ data, context }) => {
     await authorize(context, "/dashboard/templates", true);
-    const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
+    const { supabaseAdmin: db } = await import("@/lib/self-hosted-supabase.server");
     const offer = await db.from("sponsor_offers").select("tracking_url").eq("id", data.id).single();
     check(offer.error);
     const { checkSponsorDestination } = await import("./sponsor-destination.server");
@@ -476,7 +476,7 @@ export const saveSponsorPurchaseSettings = createServerFn({ method: "POST" })
       throw new Error("Utilisez une adresse HTTPS pour la page d’avis.");
     if (data.enabled && !data.consentListId)
       throw new Error("Sélectionnez la liste des abonnés qui donnent leur accord.");
-    const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
+    const { supabaseAdmin: db } = await import("@/lib/self-hosted-supabase.server");
     if (data.consentListId) {
       const list = await db
         .from("contact_lists")
@@ -505,7 +505,7 @@ export const readSponsorLinkMonitoring = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     await authorize(context, "/dashboard/templates", true);
-    const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
+    const { supabaseAdmin: db } = await import("@/lib/self-hosted-supabase.server");
     const result = await db
       .from("sponsor_link_monitor")
       .select(
@@ -625,7 +625,7 @@ export const sponsorConversionCampaigns = createServerFn({ method: "POST" })
   .inputValidator((input) => z.object({ offerId: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     await authorize(context, "/dashboard/finance");
-    const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
+    const { supabaseAdmin: db } = await import("@/lib/self-hosted-supabase.server");
     const result = await db
       .from("campaigns")
       .select("id,name,created_at")
@@ -659,7 +659,7 @@ export const importSponsorConversionReport = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await authorize(context, "/dashboard/finance", true);
     verifyReportPeriod(data);
-    const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
+    const { supabaseAdmin: db } = await import("@/lib/self-hosted-supabase.server");
     const campaign = await db
       .from("campaigns")
       .select("id")
@@ -695,7 +695,7 @@ export const readSponsorConversionReport = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await authorize(context, "/dashboard/finance");
     verifyReportPeriod(data);
-    const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
+    const { supabaseAdmin: db } = await import("@/lib/self-hosted-supabase.server");
     const result = await db.rpc("read_sponsor_conversion_reconciliation", {
       _campaign: data.campaignId,
       _from: data.from,
@@ -716,7 +716,7 @@ export const exportSponsorDiscrepancies = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await authorize(context, "/dashboard/finance");
     verifyReportPeriod(data);
-    const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
+    const { supabaseAdmin: db } = await import("@/lib/self-hosted-supabase.server");
     async function read(offset: number) {
       const result = await db.rpc("read_sponsor_conversion_reconciliation", {
         _campaign: data.campaignId,
@@ -785,7 +785,7 @@ export const readSponsorPostbackDiagnostics = createServerFn({ method: "POST" })
   )
   .handler(async ({ context, data }) => {
     await authorize(context, "/dashboard/templates", true);
-    const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
+    const { supabaseAdmin: db } = await import("@/lib/self-hosted-supabase.server");
     const since = new Date(Date.now() - 30 * 86_400_000).toISOString();
     let rejectionQuery = db
       .from("sponsor_postback_rejections")
@@ -831,7 +831,7 @@ export const createSponsorPostbackDiagnostic = createServerFn({ method: "POST" }
   )
   .handler(async ({ context, data }) => {
     await authorize(context, "/dashboard/templates", true);
-    const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
+    const { supabaseAdmin: db } = await import("@/lib/self-hosted-supabase.server");
     const { sha256Hex } = await import("./postback");
     const secret = Array.from(crypto.getRandomValues(new Uint8Array(24)), (byte) =>
       byte.toString(16).padStart(2, "0"),
@@ -858,7 +858,7 @@ export const readSponsorWidgets = createServerFn({ method: "POST" })
   .inputValidator((input) => z.object({ offerId: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     await authorize(context, "/dashboard/templates", true);
-    const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
+    const { supabaseAdmin: db } = await import("@/lib/self-hosted-supabase.server");
     const [result, cohorts, reviews] = await Promise.all([
       db.rpc("read_sponsor_offer_widgets", { _offer: data.offerId }),
       db.rpc("read_offer_contact_cohorts", { _offer: data.offerId }),
@@ -887,7 +887,7 @@ export const saveSponsorDailyTarget = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     await authorize(context, "/dashboard/templates", true);
-    const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
+    const { supabaseAdmin: db } = await import("@/lib/self-hosted-supabase.server");
     const result =
       data.limit === null
         ? await db.from("sponsor_offer_daily_targets").delete().eq("offer_id", data.offerId)

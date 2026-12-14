@@ -1,11 +1,11 @@
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
-import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
+import { requireSupabaseAuth } from '@/lib/self-hosted-auth';
 
 async function admin(ctx: { supabase: any; userId: string }) {
   const { data, error } = await ctx.supabase.rpc('has_role', { _user_id: ctx.userId, _role: 'superadmin' });
   if (error || !data) throw new Error('Accès réservé au Superadmin');
-  const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+  const { supabaseAdmin } = await import('@/lib/self-hosted-supabase.server');
   return supabaseAdmin as any; // A/B columns are newer than the generated types
 }
 const check = (e: { message: string } | null) => { if (e) throw new Error(e.message); };

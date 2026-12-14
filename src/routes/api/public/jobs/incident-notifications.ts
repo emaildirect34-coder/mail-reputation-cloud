@@ -7,7 +7,7 @@ export const Route = createFileRoute('/api/public/jobs/incident-notifications')(
       POST: async ({ request }) => {
         const failure = await authenticateCronRequest(request);
         if (failure) return failure;
-        const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+        const { supabaseAdmin } = await import('@/lib/self-hosted-supabase.server');
         const { withOperationalJob } = await import('@/lib/operational-jobs.server');
         return withOperationalJob(supabaseAdmin, 'incident-notifications', async () => {
         const stalled = await (supabaseAdmin as any).rpc('sync_stalled_campaign_incidents');

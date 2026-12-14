@@ -24,7 +24,7 @@ export const Route = createFileRoute('/api/public/dmarc-inbound')({
         } catch {
           return new Response('Invalid DMARC report', { status: 422 });
         }
-        const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+        const { supabaseAdmin } = await import('@/lib/self-hosted-supabase.server');
         const domains = [...new Set(reports.map(report => report.domain))];
         const known = await supabaseAdmin.from('sending_domains').select('domain').in('domain', domains);
         if (known.error) return new Response('Unavailable', { status: 503 });

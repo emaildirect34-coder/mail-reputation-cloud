@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { Activity, CheckCircle2, CircleAlert, Clock3, Database, Mail, Printer, Server } from 'lucide-react';
 import { PageHeader, Panel, Pill } from '@/components/dash/kit';
 import { Button } from '@/components/ui/button';
-import { supabase } from '@/integrations/supabase/client';
+import { supabase } from '@/lib/self-hosted-supabase';
 import { readOperationsCenter } from '@/lib/operations-center.functions';
 import { BackupRestoreExercise } from '@/components/dash/backup-restore-exercise';
 import { exportAuditLog } from '@/lib/operations-center.functions';

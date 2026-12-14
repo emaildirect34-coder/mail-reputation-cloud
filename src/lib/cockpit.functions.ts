@@ -1,6 +1,6 @@
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
-import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
+import { requireSupabaseAuth } from '@/lib/self-hosted-auth';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/integrations/supabase/types';
 import { operationsWidgetSchema } from './operations-widgets';
@@ -16,7 +16,7 @@ const iso = (time: number) => new Date(time).toISOString();
 export const readOperationsWidgets = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     await requireAdmin(context);
-    const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+    const { supabaseAdmin } = await import('@/lib/self-hosted-supabase.server');
     const result = await supabaseAdmin.rpc('read_operations_widgets');
     if (result.error?.code === 'PGRST202') return null;
     if (result.error) throw new Error('Les widgets d’exploitation sont indisponibles.');
@@ -75,7 +75,7 @@ export const readCockpitInventory = createServerFn({ method: 'POST' }).middlewar
     const dates = Array.from({ length: 7 }, (_, index) => iso(Date.now() - (6 - index) * 24 * hour).slice(0, 10));
     async function privateInventory() {
       try {
-        const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+        const { supabaseAdmin } = await import('@/lib/self-hosted-supabase.server');
         const [placement, domains] = await Promise.all([
           supabaseAdmin.from('campaign_placement_monitors').select('seeds,observed_at')
             .not('observed_at', 'is', null).order('observed_at', { ascending: false }).limit(30),

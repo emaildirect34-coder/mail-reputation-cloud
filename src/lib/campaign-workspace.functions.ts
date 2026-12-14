@@ -2,14 +2,14 @@ import { nullableRpc } from '@/lib/database-rpc';
 import { createServerFn } from '@tanstack/react-start';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { z } from 'zod';
-import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
+import { requireSupabaseAuth } from '@/lib/self-hosted-auth';
 import type { Database } from '@/integrations/supabase/types';
 import { day } from './finance.schemas';
 
 async function requireCampaignAdmin(context: { supabase: SupabaseClient<Database>; userId: string }) {
   const role = await context.supabase.rpc('has_role', { _user_id: context.userId, _role: 'superadmin' });
   if (role.error || !role.data) throw new Error('Cette action est réservée au superadmin.');
-  return (await import('@/integrations/supabase/client.server')).supabaseAdmin;
+  return (await import('@/lib/self-hosted-supabase.server')).supabaseAdmin;
 }
 
 const campaign = z.object({ campaignId: z.string().uuid() });

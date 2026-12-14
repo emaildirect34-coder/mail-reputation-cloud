@@ -16,7 +16,7 @@ export const Route = createFileRoute('/api/public/agent/suppression-snapshot')({
     PUT: async ({ request }) => {
       const token = /^Bearer ([^\s,]+)$/.exec(request.headers.get('authorization') ?? '')?.[1];
       if (!token) return new Response('Non autorisé', { status: 401, headers: noStore });
-      const { supabaseAdmin: db } = await import('@/integrations/supabase/client.server');
+      const { supabaseAdmin: db } = await import('@/lib/self-hosted-supabase.server');
       const { data: { user }, error: authError } = await db.auth.getUser(token);
       if (authError || !user) return new Response('Non autorisé', { status: 401, headers: noStore });
       const { data: role } = await db.rpc('has_role', { _user_id: user.id, _role: 'superadmin' });

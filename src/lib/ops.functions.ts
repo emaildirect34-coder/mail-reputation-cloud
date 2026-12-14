@@ -1,7 +1,7 @@
 import { nullableRpc } from '@/lib/database-rpc';
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
-import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
+import { requireSupabaseAuth } from '@/lib/self-hosted-auth';
 import { dmarcDomain } from './dmarc-policy';
 import { recipientDomain } from './email-address';
 
@@ -17,7 +17,7 @@ async function gate(context: any, path: string) {
 
 export const readProtection = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   const isAdmin = await gate(context, '/dashboard/shield');
-  const db = isAdmin ? context.supabase : (await import('@/integrations/supabase/client.server')).supabaseAdmin;
+  const db = isAdmin ? context.supabase : (await import('@/lib/self-hosted-supabase.server')).supabaseAdmin;
   const [alerts, campaigns, ips] = await Promise.all([
     db.from('delivery_alerts').select('id,campaign_name,rule,isp,rate,sample_size,created_at').order('created_at', { ascending: false }).limit(25),
     db.from('campaigns').select('id,name,status,auto_pause_reason').in('status', ['queued','paused']).order('created_at', { ascending: false }).limit(50),
@@ -88,7 +88,7 @@ export const readQueues = createServerFn({ method: 'POST' }).middleware([require
   const db = context.supabase;
   const readUncertain = async () => {
     if (!superadmin) return null;
-    const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+    const { supabaseAdmin } = await import('@/lib/self-hosted-supabase.server');
     const expired = new Date(Date.now() - 15 * 60_000).toISOString();
     const result = await supabaseAdmin.from('campaign_messages')
       .select('id,email,campaign_id,server_id,claimed_at,injection_uncertain_at', { count: 'exact' })
@@ -164,7 +164,7 @@ export const readShaping = createServerFn({ method: 'POST' }).middleware([requir
     return { isp, domains, ips: c?.ips ?? 0, daily: c?.daily ?? 0, hourly: c ? Math.max(1, Math.ceil((c.daily / 24) * f)) : null, connections: Math.max(1, Math.round((c ? 3 : 10) * f)), factor: f, reason: h?.reason ?? 'Normal', sample: h?.total ?? 0 };
   });
   const plansOut = (plans.data ?? []).map(p => ({ ...p, current_day: effectiveDay(p), address: addr.get(p.ip_id) ?? '—' }));
-  const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+  const { supabaseAdmin } = await import('@/lib/self-hosted-supabase.server');
   const { routingDomains, sourceReputation } = await import('./isp-source-routing');
   const history = await nullableRpc(supabaseAdmin, 'source_isp_history', { _server: null, _domains: routingDomains });
   return { rules, plans: plansOut, signals: events.data ?? [],
@@ -227,7 +227,7 @@ export const placementNew = createServerFn({ method: 'POST' }).middleware([requi
   const r = await mt('/api/v1/placement', { method: 'POST', body: '{}' });
   if (!r.configured) return { configured: false, test: null };
   const test = r.body as { id: string; token: string; seeds: PlacementSeed[]; expires_at: string };
-  const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+  const { supabaseAdmin } = await import('@/lib/self-hosted-supabase.server');
   const saved = await supabaseAdmin.from('seed_placement_runs').insert({
     placement_id: test.id, token: test.token, status: 'waiting', seeds: test.seeds, started_by: context.userId,
     expires_at: test.expires_at ?? new Date(Date.now() + 48 * 3600_000).toISOString(),
@@ -243,7 +243,7 @@ export const placementResult = createServerFn({ method: 'POST' }).middleware([re
       const r = await mt('/api/v1/placement/' + data.id);
       if (!r.configured) return { configured: false, result: null, error: null };
       const result = r.body as { id: string; token: string; status: 'waiting' | 'done'; seeds: PlacementSeed[] };
-      const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+      const { supabaseAdmin } = await import('@/lib/self-hosted-supabase.server');
       const completedAt = result.status === 'done' ? new Date().toISOString() : null;
       const saved = await supabaseAdmin.from('seed_placement_runs').update({ seeds: result.seeds, status: result.status, checked_at: new Date().toISOString(), completed_at: completedAt }).eq('placement_id', data.id);
       if (saved.error) throw new Error('Le résultat est disponible, mais son historique n’a pas pu être actualisé. Appliquez la migration 0086.');
@@ -256,7 +256,7 @@ export const placementResult = createServerFn({ method: 'POST' }).middleware([re
 
 export const placementHistory = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   await gate(context, '/dashboard/inbox-tester');
-  const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+  const { supabaseAdmin } = await import('@/lib/self-hosted-supabase.server');
   const result = await supabaseAdmin.from('seed_placement_runs').select('placement_id,status,seeds,started_at,completed_at').order('started_at', { ascending: false }).limit(100);
   if (result.error) {
     if (['PGRST205','42P01'].includes(result.error.code)) return null;

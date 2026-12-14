@@ -1,5 +1,5 @@
 import { createServerFn } from '@tanstack/react-start';
-import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
+import { requireSupabaseAuth } from '@/lib/self-hosted-auth';
 import { logFilters, canReadLogs, parseMessageReference } from './delivery.schemas';
 import { z } from 'zod';
 import type { SupabaseClient } from '@supabase/supabase-js';
@@ -28,7 +28,7 @@ export const readMessageTrace = createServerFn({ method: 'POST' }).middleware([r
     if (events.error) throw new Error('Lecture des événements du message impossible.');
     if (!superadmin && !events.data.length) return null;
 
-    const { supabaseAdmin: db } = await import('@/integrations/supabase/client.server');
+    const { supabaseAdmin: db } = await import('@/lib/self-hosted-supabase.server');
     const basic = 'id,email,campaign_id,server_id,status,delivery_state,error,created_at,claimed_at,sent_at';
     const queueFields = `${basic},available_at,permit_granted_at,variant` as const;
     const current = await db.from('campaign_messages').select(`${queueFields},expired_at`).eq('id', reference.id).maybeSingle();
@@ -101,7 +101,7 @@ export const readDeliveryDashboard = createServerFn({ method: 'POST' }).middlewa
       if (!role.data) {
         const tasks = await db.from('worker_tasks').select('allowed_paths').eq('user_id', context.userId).eq('status', 'active');
         if (tasks.error || !canOpen({ role: 'worker', paths: tasks.data.flatMap(task => task.allowed_paths) }, data.area)) throw new Error('Accès non autorisé.');
-        db = (await import('@/integrations/supabase/client.server')).supabaseAdmin;
+        db = (await import('@/lib/self-hosted-supabase.server')).supabaseAdmin;
       }
     }
     const hours = { '24h': 24, '7j': 168, '30j': 720 }[data.period];

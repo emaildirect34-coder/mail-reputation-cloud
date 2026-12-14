@@ -1,11 +1,11 @@
 import { createServerFn } from '@tanstack/react-start';
-import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
+import { requireSupabaseAuth } from '@/lib/self-hosted-auth';
 import { yieldRows, yieldAllocation, agentReady, warmupYieldBudget } from './autopilot';
 
 export const readAutopilot = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   const role = await context.supabase.rpc('has_role', { _user_id: context.userId, _role: 'superadmin' });
   if (role.error || !role.data) throw new Error('Le pilotage automatique est réservé aux administrateurs.');
-  const { supabaseAdmin: db } = await import('@/integrations/supabase/client.server');
+  const { supabaseAdmin: db } = await import('@/lib/self-hosted-supabase.server');
   const [states, agents, warmup, ips, campaigns, yieldResult] = await Promise.all([
     db.from('autopilot_states').select('*').order('updated_at', { ascending: false }).limit(50),
     db.from('server_agents').select('server_id,status,last_seen,metrics,applied_hash,vmta_config_hash,kumo_version').limit(100),

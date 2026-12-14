@@ -4,7 +4,7 @@ import { verifySubscriptionProof } from '@/lib/subscription-proof.server';
 import { Route } from '@/routes/confirm-subscription/$token';
 
 const { rpc } = vi.hoisted(() => ({ rpc: vi.fn() }));
-vi.mock('@/integrations/supabase/client.server', () => ({ supabaseAdmin: { rpc } }));
+vi.mock('@/lib/self-hosted-supabase.server', () => ({ supabaseAdmin: { rpc } }));
 
 afterEach(() => { vi.unstubAllEnvs(); rpc.mockReset(); });
 

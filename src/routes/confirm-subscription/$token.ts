@@ -25,7 +25,7 @@ export const Route = createFileRoute('/confirm-subscription/$token')({
       const { readSubscriptionToken } = await import('@/lib/subscription-confirmation.server');
       const token = await readSubscriptionToken(params.token);
       if (!token) return invalid();
-      const { supabaseAdmin: db } = await import('@/integrations/supabase/client.server');
+      const { supabaseAdmin: db } = await import('@/lib/self-hosted-supabase.server');
       const { sha256 } = await import('@/lib/kumo.server');
       const { sealSubscriptionProof } = await import('@/lib/subscription-proof.server');
       const tokenHash = await sha256(params.token);

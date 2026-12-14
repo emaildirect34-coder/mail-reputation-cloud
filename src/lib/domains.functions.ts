@@ -1,6 +1,6 @@
 import { nullableRpc } from '@/lib/database-rpc';
 import { createServerFn } from "@tanstack/react-start";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireSupabaseAuth } from "@/lib/self-hosted-auth";
 import { z } from "zod";
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/integrations/supabase/types';
@@ -10,7 +10,7 @@ import { recipientDomain } from './email-address';
 async function admin(ctx: { supabase: any; userId: string }) {
   const { data } = await ctx.supabase.rpc("has_role", { _user_id: ctx.userId, _role: "superadmin" });
   if (!data) throw new Error("Accès réservé au Superadmin");
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { supabaseAdmin } = await import("@/lib/self-hosted-supabase.server");
   return supabaseAdmin as any;
 }
 const PUBLIC = "id, domain, account_id, zone_id, ip, selector_a, selector_b, dkim_pub_a, dkim_pub_b, checks, checked_at, synced_at, created_at";

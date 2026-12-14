@@ -1,7 +1,7 @@
 import { nullableRpc } from '@/lib/database-rpc';
 import { createServerFn } from '@tanstack/react-start';
 import { getRequest } from '@tanstack/react-start/server';
-import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
+import { requireSupabaseAuth } from '@/lib/self-hosted-auth';
 import type { Database, TablesInsert } from '@/integrations/supabase/types';
 import { listInput, importInput, suppressionInput, launchInput, campaignStatusInput, campaignConflictsInput, senderQuotaForecastInput, concentratedImport, parseContacts, assignServers } from './sending.schemas';
 import { campaignSendDeadline, campaignTimeZone, planRecipientSchedule, scheduledInstant } from './campaign-schedule';
@@ -16,7 +16,7 @@ import { canOpen } from './access';
 async function admin(ctx: { supabase: any; userId: string }) {
   const { data, error } = await ctx.supabase.rpc('has_role', { _user_id: ctx.userId, _role: 'superadmin' });
   if (error || !data) throw new Error('Accès réservé au Superadmin');
-  const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+  const { supabaseAdmin } = await import('@/lib/self-hosted-supabase.server');
   return supabaseAdmin;
 }
 const check = (e: { message: string } | null) => { if (e) throw new Error(e.message); };
@@ -43,7 +43,7 @@ export const readCampaignList = createServerFn({ method: 'POST' }).middleware([r
       if (!canOpen({ role: 'worker', paths: (tasks.data ?? []).flatMap(task => task.allowed_paths) }, '/dashboard/campaigns/list')) {
         throw new Error('Accès aux campagnes non autorisé.');
       }
-      db = (await import('@/integrations/supabase/client.server')).supabaseAdmin;
+      db = (await import('@/lib/self-hosted-supabase.server')).supabaseAdmin;
     }
     const fields = 'id,name,subject,status,total,suppressed,created_at,auto_pause_reason,server_ids';
     const campaigns = await db.from('campaigns').select(fields).order('created_at', { ascending: false }).limit(50);

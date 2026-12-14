@@ -1,5 +1,5 @@
 import { createServerFn } from '@tanstack/react-start';
-import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
+import { requireSupabaseAuth } from '@/lib/self-hosted-auth';
 import { z } from 'zod';
 import { poolInput, assignmentInput, bindingInput, warmupInput, uuidInput, effectiveDay, infrastructurePaths, productionCandidates } from './infrastructure.schemas';
 import type { Tables } from '@/integrations/supabase/types';
@@ -7,7 +7,7 @@ import type { Tables } from '@/integrations/supabase/types';
 async function admin(ctx: { supabase: any; userId: string }) {
   const {data,error} = await ctx.supabase.rpc('has_role',{_user_id:ctx.userId,_role:'superadmin'});
   if (error || !data) throw new Error('Accès réservé au Superadmin');
-  const {supabaseAdmin} = await import('@/integrations/supabase/client.server');
+  const {supabaseAdmin} = await import('@/lib/self-hosted-supabase.server');
   return supabaseAdmin;
 }
 const check = (error: {message:string} | null) => { if (error) throw new Error(error.message); };
@@ -40,7 +40,7 @@ export const readServerMaintenance = createServerFn({ method: 'POST' }).middlewa
   .inputValidator(input => uuidInput.parse(input))
   .handler(async ({ data, context }) => {
     await canReadInfrastructure(context, '/dashboard/servers');
-    const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+    const { supabaseAdmin } = await import('@/lib/self-hosted-supabase.server');
     const result = await supabaseAdmin.rpc('read_server_maintenance', { _server: data.id }).maybeSingle();
     if (result.error?.code === 'PGRST202') return null;
     check(result.error);
@@ -52,7 +52,7 @@ export const readServerConfigHistory = createServerFn({ method: 'POST' }).middle
   .inputValidator(input => uuidInput.parse(input))
   .handler(async ({ data, context }) => {
     await canReadInfrastructure(context, '/dashboard/servers');
-    const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+    const { supabaseAdmin } = await import('@/lib/self-hosted-supabase.server');
     const result = await supabaseAdmin.from('server_config_revisions').select('config_hash,first_seen_at')
       .eq('server_id', data.id).order('first_seen_at', { ascending: false }).limit(25);
     if (result.error?.code === 'PGRST205' || result.error?.code === '42P01') return null;

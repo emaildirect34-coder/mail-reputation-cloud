@@ -1,7 +1,7 @@
 import { relayInput, sshJobInput, sshTarget } from './ssh-installer';
 import type { z } from 'zod';
 import { sha256, newToken } from './kumo.server';
-import type { supabaseAdmin } from '@/integrations/supabase/client.server';
+import type { supabaseAdmin } from '@/lib/self-hosted-supabase.server';
 type Db = typeof supabaseAdmin;
 function b64(bytes: Uint8Array) { return btoa(String.fromCharCode(...bytes)); }
 export async function relayPublicKey(pem: string) {
@@ -54,7 +54,7 @@ export async function enqueueSsh(db:Db,input:z.infer<typeof sshJobInput>,actor:s
 export async function relayFromRequest(request:Request) {
   const token=request.headers.get('authorization')?.match(/^Bearer (kag_[a-f0-9]{64})$/)?.[1];
   if(!token)return null;
-  const {supabaseAdmin:db}=await import('@/integrations/supabase/client.server');
+  const {supabaseAdmin:db}=await import('@/lib/self-hosted-supabase.server');
   const r=await db.from('ssh_relays').select('id').eq('token_hash',await sha256(token)).eq('enabled',true).maybeSingle();
   return r.data?{db,id:r.data.id}:null;
 }

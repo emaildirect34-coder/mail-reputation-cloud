@@ -4,7 +4,7 @@ import { forwardConfirmedIpv4, senderRecords } from './sender-dns.server';
 
 /** Caller must pass the preflight task or superadmin gate before using this aggregate. */
 export async function operationalPreflight(serverIds: string[], domain: string, poolId: string | null): Promise<Check[]> {
-  const { supabaseAdmin: db } = await import('@/integrations/supabase/client.server');
+  const { supabaseAdmin: db } = await import('@/lib/self-hosted-supabase.server');
   const [servers, ips, agents, sd] = await Promise.all([
     db.from('managed_servers').select('id,label,provider,status,account_id,external_id').in('id', serverIds),
     db.from('server_ips').select('id,address,server_id,pool_id,active,quarantined_at,family').in('server_id', serverIds),

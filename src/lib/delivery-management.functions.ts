@@ -1,11 +1,11 @@
 import { createServerFn } from '@tanstack/react-start';
-import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
+import { requireSupabaseAuth } from '@/lib/self-hosted-auth';
 import { z } from 'zod';
 import { mtaLimits, operationInput, connectionInput, parseBulk, operationResult } from './delivery-management';
 async function admin(context:{supabase:any;userId:string}) {
   const r=await context.supabase.rpc('has_role',{_user_id:context.userId,_role:'superadmin'});
   if(r.error||!r.data)throw new Error('Accès réservé au superadmin.');
-  return (await import('@/integrations/supabase/client.server')).supabaseAdmin;
+  return (await import('@/lib/self-hosted-supabase.server')).supabaseAdmin;
 }
 function check(error:{message:string}|null) { if(error)throw new Error('Opération indisponible. Vérifiez votre sélection puis réessayez.'); }
 export const readDeliveryManagement=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).handler(async({context})=>{

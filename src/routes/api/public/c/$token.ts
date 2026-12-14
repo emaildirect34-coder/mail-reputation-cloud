@@ -26,7 +26,7 @@ async function follow(request: Request, token: string) {
     : request.method === 'GET' && activatedNavigation(request.headers);
   if (confirm && !qualified) return new Response('Confirmation requise', { status: 400, headers: { 'Cache-Control': 'no-store' } });
 
-  const { supabaseAdmin: db } = await import('@/integrations/supabase/client.server');
+  const { supabaseAdmin: db } = await import('@/lib/self-hosted-supabase.server');
   const message = await db.from('campaign_messages').select('id,campaign_id,contact_id,email,first_name,variant,server_id').eq('unsub_token', token).maybeSingle();
   if (message.error) return unavailable();
   if (!message.data) return invalid();

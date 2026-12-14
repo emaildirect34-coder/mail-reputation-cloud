@@ -1,6 +1,6 @@
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
-import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
+import { requireSupabaseAuth } from '@/lib/self-hosted-auth';
 
 async function gate(context: any) {
   const role = await context.supabase.rpc('has_role', { _user_id: context.userId, _role: 'superadmin' });

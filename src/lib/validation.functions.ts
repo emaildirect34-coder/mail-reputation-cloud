@@ -1,6 +1,6 @@
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
-import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
+import { requireSupabaseAuth } from '@/lib/self-hosted-auth';
 import { probableMailDomainTypo } from './email-address';
 
 const DISPOSABLE = new Set(['yopmail.com','yopmail.fr','mailinator.com','tempmail.com','temp-mail.org','10minutemail.com','guerrillamail.com','sharklasers.com','trashmail.com','getnada.com','dispostable.com','maildrop.cc','throwawaymail.com','fakeinbox.com','mohmal.com','emailondeck.com','mintemail.com','spamgourmet.com','jetable.org','mailnesia.com','tempail.com','moakt.com','burnermail.io','33mail.com','mailcatch.com','trbvm.com','emltmp.com','tmpmail.org','minuteinbox.com','inboxkitten.com']);
@@ -101,7 +101,7 @@ export const cleanList = createServerFn({ method: 'POST' }).middleware([requireS
   .inputValidator((d: unknown) => z.object({ listId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     if (!(await gate(context))) throw new Error('Réservé au superadmin');
-    const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+    const { supabaseAdmin } = await import('@/lib/self-hosted-supabase.server');
     const rows: { id: string; email: string }[] = [];
     for (let from = 0; ; from += 1000) {
       const r = await supabaseAdmin.from('contacts').select('id,email').eq('list_id', data.listId).eq('status', 'active').range(from, from + 999);

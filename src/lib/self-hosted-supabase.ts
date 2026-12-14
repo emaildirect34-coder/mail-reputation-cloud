@@ -17,10 +17,25 @@ export function selfHostedFetch(key: string): typeof fetch {
   };
 }
 
-/** Migration staging only: wire after the owner has imported data and provided the server credential. */
-export function createSelfHostedPublicClient() {
+/** Non-persistent public client for server-side reads and token verification. */
+export function createSelfHostedPublicClient(token?: string) {
   return createClient<Database>(selfHostedSupabaseUrl, selfHostedPublishableKey, {
-    global: { fetch: selfHostedFetch(selfHostedPublishableKey) },
+    global: { fetch: selfHostedFetch(selfHostedPublishableKey), ...(token ? { headers: { Authorization: `Bearer ${token}` } } : {}) },
     auth: { persistSession: false, autoRefreshToken: false },
   });
 }
+
+export function createSelfHostedBrowserClient() {
+  return createClient<Database>(selfHostedSupabaseUrl, selfHostedPublishableKey, {
+    global: { fetch: selfHostedFetch(selfHostedPublishableKey) },
+    auth: { storageKey: 'email-direct-self-hosted-auth', persistSession: true, autoRefreshToken: true },
+  });
+}
+
+let browserClient: ReturnType<typeof createSelfHostedBrowserClient> | undefined;
+export const supabase = new Proxy({} as ReturnType<typeof createSelfHostedBrowserClient>, {
+  get(_, property, receiver) {
+    browserClient ??= createSelfHostedBrowserClient();
+    return Reflect.get(browserClient, property, receiver);
+  },
+});

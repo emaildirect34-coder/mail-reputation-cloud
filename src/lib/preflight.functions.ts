@@ -1,7 +1,7 @@
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { getRequest } from '@tanstack/react-start/server';
-import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
+import { requireSupabaseAuth } from '@/lib/self-hosted-auth';
 
 export type Check = { group: string; name: string; tone: 'ok' | 'warn' | 'bad'; detail: string; fix?: string };
 
@@ -99,7 +99,7 @@ export const runPreflight = createServerFn({ method: 'POST' }).middleware([requi
 
 export const listFlightInfrastructure = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   await gate(context);
-  const { supabaseAdmin: db } = await import('@/integrations/supabase/client.server');
+  const { supabaseAdmin: db } = await import('@/lib/self-hosted-supabase.server');
   const [servers, domains] = await Promise.all([
     db.from('managed_servers').select('id,label,provider').order('label'),
     db.from('sending_domains').select('domain').order('domain'),

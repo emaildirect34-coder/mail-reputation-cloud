@@ -7,7 +7,7 @@ export const Route = createFileRoute('/api/public/jobs/daily-report')({
       POST: async ({ request }) => {
         const authFailure = await authenticateCronRequest(request);
         if (authFailure) return authFailure;
-        const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+        const { supabaseAdmin } = await import('@/lib/self-hosted-supabase.server');
         const { withOperationalJob } = await import('@/lib/operational-jobs.server');
         return withOperationalJob(supabaseAdmin, 'daily-report', async () => {
           const { generateScheduledReport } = await import('@/lib/daily-report.server');

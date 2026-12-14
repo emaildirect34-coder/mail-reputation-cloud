@@ -9,7 +9,7 @@ const answer = (body: string, status = 200) => new Response(body, { status, head
 // correlate to an independent click ID issued by the campaign redirect.
 async function handle(request: Request, token: string) {
   if (!/^p[bt]_[0-9a-f]{48}$/.test(token)) return answer('unauthorized', 401);
-  const { supabaseAdmin: db } = await import('@/integrations/supabase/client.server');
+  const { supabaseAdmin: db } = await import('@/lib/self-hosted-supabase.server');
   const tokenHash = await sha256Hex(token);
   const diagnostic = token.startsWith('pt_');
   const key = diagnostic

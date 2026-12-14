@@ -1,5 +1,5 @@
 import { createServerFn } from '@tanstack/react-start';
-import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
+import { requireSupabaseAuth } from '@/lib/self-hosted-auth';
 import { z } from 'zod';
 import { studioAgentState } from './studio-queue';
 
@@ -9,7 +9,7 @@ export const readStudioQueue = createServerFn({ method: 'POST' })
   .handler(async ({ context, data }) => {
     const role = await context.supabase.rpc('has_role', { _user_id: context.userId, _role: 'superadmin' });
     if (role.error || role.data !== true) throw new Error('Accès réservé au Superadmin');
-    const { supabaseAdmin: db } = await import('@/integrations/supabase/client.server');
+    const { supabaseAdmin: db } = await import('@/lib/self-hosted-supabase.server');
     const expired = new Date(Date.now() - 15 * 60_000).toISOString();
     const [server, agent, queued, claimed, deferred, uncertain] = await Promise.all([
       db.from('managed_servers').select('label,status').eq('id', data.serverId).maybeSingle(),

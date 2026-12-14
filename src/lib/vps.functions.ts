@@ -1,10 +1,10 @@
 import { createServerFn } from '@tanstack/react-start';
-import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
+import { requireSupabaseAuth } from '@/lib/self-hosted-auth';
 import { z } from 'zod';
 async function authorized(context: { supabase: any; userId: string }) {
   const role = await context.supabase.rpc('has_role', { _user_id: context.userId, _role: 'superadmin' });
   if (role.error || !role.data) throw new Error('Réservé au superadmin.');
-  return (await import('@/integrations/supabase/client.server')).supabaseAdmin;
+  return (await import('@/lib/self-hosted-supabase.server')).supabaseAdmin;
 }
 export const readVpsEvents = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
 .inputValidator(i => z.object({ id: z.string().uuid() }).parse(i)).handler(async ({ data, context }) => {

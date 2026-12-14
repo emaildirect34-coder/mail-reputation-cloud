@@ -2,7 +2,7 @@ import { nullableRpc } from '@/lib/database-rpc';
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
+import { requireSupabaseAuth } from '@/lib/self-hosted-auth';
 import type { Database } from '@/integrations/supabase/types';
 import { canOpen } from './access';
 
@@ -17,7 +17,7 @@ async function incidentAccess({ supabase, userId }: { supabase: SupabaseClient<D
       throw new Error('Accès aux incidents non autorisé.');
     }
   }
-  const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+  const { supabaseAdmin } = await import('@/lib/self-hosted-supabase.server');
   return { db: supabaseAdmin, isAdmin };
 }
 

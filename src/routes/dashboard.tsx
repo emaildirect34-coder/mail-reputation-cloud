@@ -1,7 +1,7 @@
 import { createFileRoute, Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import type { User } from "@supabase/supabase-js";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/self-hosted-supabase";
 import { useServerFn } from "@tanstack/react-start";
 import { canOpen, type Access } from "@/lib/access";
 import { getMyAccess } from "@/lib/team.functions";

@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireSupabaseAuth } from "@/lib/self-hosted-auth";
 import { ACCESS_AREAS, type Access } from "./access";
 
 async function assertSuper(ctx: { supabase: any; userId: string }) {
@@ -30,7 +30,7 @@ export const listTeam = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     await assertSuper(context);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { supabaseAdmin } = await import("@/lib/self-hosted-supabase.server");
     const { data: users } = await supabaseAdmin.auth.admin.listUsers({ perPage: 1000 });
     const { data: roles } = await supabaseAdmin.from("user_roles").select("user_id, role");
     const { data: tasks } = await supabaseAdmin.from("worker_tasks").select("*").order("created_at", { ascending: false });
@@ -55,7 +55,7 @@ export const inviteMember = createServerFn({ method: "POST" })
   })
   .handler(async ({ data, context }) => {
     await assertSuper(context);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { supabaseAdmin } = await import("@/lib/self-hosted-supabase.server");
     const { data: inv, error } = await supabaseAdmin.auth.admin.inviteUserByEmail(data.email, { redirectTo: data.redirectTo });
     if (error) throw new Error(error.message);
     await supabaseAdmin.from("user_roles").upsert({ user_id: inv.user.id, role: data.role }, { onConflict: "user_id,role" });
@@ -99,7 +99,7 @@ export const removeMember = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await assertSuper(context);
     if (data.userId === context.userId) throw new Error("Vous ne pouvez pas vous retirer vous-même");
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { supabaseAdmin } = await import("@/lib/self-hosted-supabase.server");
     await supabaseAdmin.from("worker_tasks").delete().eq("user_id", data.userId);
     const { error } = await supabaseAdmin.auth.admin.deleteUser(data.userId);
     if (error) throw new Error(error.message);

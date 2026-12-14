@@ -13,3 +13,11 @@ export function createSelfHostedAdminClient() {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 }
+
+let adminClient: ReturnType<typeof createSelfHostedAdminClient> | undefined;
+export const supabaseAdmin = new Proxy({} as ReturnType<typeof createSelfHostedAdminClient>, {
+  get(_, property, receiver) {
+    adminClient ??= createSelfHostedAdminClient();
+    return Reflect.get(adminClient, property, receiver);
+  },
+});

@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { PageHeader, Panel, Pill } from '@/components/dash/kit';
-import { supabase } from '@/integrations/supabase/client';
+import { supabase } from '@/lib/self-hosted-supabase';
 import { manageOperationsIncident, readIncidentSmtpTimeline, readOperationalJobHealth, readOperationsIncidents } from '@/lib/operations-incidents.functions';
 
 export const Route = createFileRoute('/dashboard/incidents')({

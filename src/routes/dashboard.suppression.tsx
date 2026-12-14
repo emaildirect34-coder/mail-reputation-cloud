@@ -13,7 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { StatusBar } from "@/components/dash/campaign-tabs";
 import { ContactInsights, ContactListInsights } from "@/components/dash/contact-insights";
 import { readSending, createList, importContacts, importSuppressions, createSubscriptionConfirmation, exportSubscriptionProofs } from "@/lib/sending.functions";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/self-hosted-supabase";
 
 export const Route = createFileRoute("/dashboard/suppression")({
   head: () => ({ meta: [
