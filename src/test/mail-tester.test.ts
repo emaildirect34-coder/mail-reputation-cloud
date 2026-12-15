@@ -21,7 +21,19 @@ describe('HappyDeliver privé', () => {
     expect(url).toBe('https://mailtest.priviway.com/api/test');
     expect(init.method).toBe('POST');
     expect(init.headers.Authorization).toBe('Basic ' + btoa('api:test-only-key'));
-    expect(init.redirect).toBe('error');
+    expect(init.redirect).toBe('manual');
+  });
+  it.each([301, 302, 303, 307, 308])('refuse HTTP %s sans suivre la redirection ni transmettre la clé', async (status) => {
+    const fetch = setup([new Response(null, { status, headers: { Location: 'https://elsewhere.example/private' } })]);
+    await expect(createHappyTest()).rejects.toThrow('Redirection HappyDeliver refusée');
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(fetch.mock.calls[0]?.[0]).toBe('https://mailtest.priviway.com/api/test');
+    expect(fetch.mock.calls[0]?.[1].redirect).toBe('manual');
+  });
+  it('remplace les erreurs réseau internes par un message utilisable sans détail fournisseur', async () => {
+    const fetch = setup([]);
+    fetch.mockRejectedValueOnce(new Error('private-runtime-detail'));
+    await expect(createHappyTest()).rejects.toThrow('Connexion à HappyDeliver impossible. Réessayez dans quelques instants.');
   });
   it('ne récupère aucun rapport avant réception', async () => {
     const fetch = setup([json({ id: 'abcd', status: 'pending' })]);

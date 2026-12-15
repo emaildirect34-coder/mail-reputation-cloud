@@ -12,13 +12,21 @@ export async function mailTesterRequest(path: string, init?: RequestInit) {
   if (!/^\/api\/(?:status|test(?:\/[A-Za-z0-9_-]{4,160})?|report\/[A-Za-z0-9_-]{4,160})$/.test(path)) {
     throw new Error('Action HappyDeliver non prise en charge.');
   }
-  const r = await fetch(origin.origin + path, {
-    ...init, redirect: 'error', cache: 'no-store',
-    signal: init?.signal ?? AbortSignal.timeout(20000),
-    headers: { Authorization: `Basic ${btoa('api:' + key)}`, Accept: 'application/json' },
-  });
+  let r: Response;
+  try {
+    // Workers support manual redirects without an extra compatibility flag.
+    // Never follow a redirect: the Basic credential must stay on the fixed host.
+    r = await fetch(origin.origin + path, {
+      ...init, redirect: 'manual', cache: 'no-store',
+      signal: init?.signal ?? AbortSignal.timeout(20000),
+      headers: { Authorization: `Basic ${btoa('api:' + key)}`, Accept: 'application/json' },
+    });
+  } catch {
+    throw new Error('Connexion à HappyDeliver impossible. Réessayez dans quelques instants.');
+  }
   if (!r.ok) {
     await r.body?.cancel();
+    if (r.status >= 300 && r.status < 400) throw new Error('Redirection HappyDeliver refusée pour protéger la clé serveur.');
     throw new Error(r.status === 404 || r.status === 410 ? 'Test introuvable ou expiré (24 h).' :
       r.status === 401 || r.status === 403 ? 'Accès HappyDeliver refusé : vérifiez la clé serveur.' :
       `HappyDeliver indisponible (HTTP ${r.status}).`);

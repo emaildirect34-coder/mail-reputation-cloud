@@ -23,4 +23,4 @@
 - Self-hosted Supabase migration clients use only the owner's endpoint and SELF_HOSTED_SUPABASE_SERVICE_ROLE_KEY; never fall back to Cloud credentials. Active application imports use the self-hosted clients and session middleware together; generated Cloud modules stay untouched, to avoid split databases and lost access.
 - AI diagnosis and subject generation are disabled at their server helpers until the owner chooses an independent AI provider; never substitute a fabricated analysis or call Lovable AI.
 
-- HappyDeliver uses fixed-host Basic API calls with bounded responses and native 0–100 scores; legacy IMAP placement stays unconfigured, because a technical spam report never measures inbox placement. No Supabase schema or report persistence is added.
+- HappyDeliver uses fixed-host Basic API calls with bounded responses and native 0–100 scores; use manual redirects and reject every 3xx without following, to protect credentials and support Workers without extra flags. Legacy IMAP placement stays unconfigured because a technical report never measures inbox placement. No Supabase schema or report persistence is added.
