@@ -10,6 +10,7 @@ import { dmarcPolicies, dmarcRecord } from "@/lib/dmarc-policy";
 import { autoFixDomain, publishExternalDmarcAuthorization, recheckDomainDns } from "@/lib/domains.functions";
 import { PageHeader, Panel, Pill, DataTable, Stat, Bar } from "@/components/dash/kit";
 import { DanePanel } from "@/components/dash/dane-panel";
+import { happyReportSections, reportScoreOnTen } from "@/lib/mail-tester";
 import { prepareBimiSvg } from "@/lib/bimi-svg";
 
 export const Route = createFileRoute("/dashboard/lab")({
@@ -33,7 +34,7 @@ function Lab() {
   const [tab, setTab] = useState<Tab>("Testeur 10/10");
   return (
     <>
-      <PageHeader title="Mail-Tester & DNS Lab" desc="Votre clone interne de mail-tester : score en direct, générateurs et vérificateurs DNS." />
+      <PageHeader title="Mail-Tester & DNS Lab" desc="HappyDeliver sur votre VPS : tests techniques privés, rapports et vérificateurs DNS." />
       <div className="-mx-1 flex gap-1 overflow-x-auto border-b border-border pb-px">
         {tabs.map((t) => (
           <button
@@ -609,36 +610,60 @@ function VpsTester() {
   const create = useServerFn(mailTesterNew);
   const fetchResult = useServerFn(mailTesterResult);
   const [test, setTest] = useState<{ test_id: string; email: string } | null>(null);
-  const [res, setRes] = useState<any>(null);
+  const [res, setRes] = useState<Awaited<ReturnType<typeof mailTesterResult>>["result"]>(null);
   const [state, setState] = useState<"idle" | "busy" | "off" | "error">("idle");
   const [err, setErr] = useState("");
   const start = async () => {
-    setState("busy"); setRes(null);
+    setState("busy"); setErr(""); setTest(null); setRes(null);
     try { const r = await create(); if (!r.configured) { setState("off"); return; } setTest(r.test); setState("idle"); }
     catch (e) { setErr((e as Error).message); setState("error"); }
   };
   const check = async () => {
-    if (!test) return; setState("busy");
+    if (!test) return; setState("busy"); setErr("");
     try { const r = await fetchResult({ data: { id: test.test_id } }); setRes(r.result); setState("idle"); }
     catch (e) { setErr((e as Error).message); setState("error"); }
   };
-  const checks: [string, any][] = Array.isArray(res?.checks)
-    ? res.checks.map((check: { id: string; status: string }) => [check.id, { ...check, pass: check.status === 'pass' }])
-    : Object.entries(res?.checks ?? {});
   return (
-    <Panel title="Testeur 10/10 — serveur Mail-Tester" action={<Pill tone={state === "off" ? "warn" : "neutral"}>{state === "off" ? "Serveur non connecté" : "VPS"}</Pill>}>
+    <Panel title="Mail-Tester privé — HappyDeliver" action={<Pill tone={state === "off" ? "warn" : "neutral"}>{state === "off" ? "Serveur non connecté" : "VPS"}</Pill>}>
       {state === "off" && <p className="mb-3 text-sm text-muted-foreground">Le serveur Mail-Tester n'est pas encore relié. Dès que son adresse et sa clé seront enregistrées, les tests fonctionneront ici.</p>}
-      {state === "error" && <p className="mb-3 text-sm text-destructive">{err}</p>}
+      {state === "error" && <p role="alert" className="mb-3 text-sm text-destructive">{err}</p>}
       <div className="flex flex-wrap items-center gap-2">
         <Button size="sm" onClick={start} disabled={state === "busy"}><Mail className="mr-1 h-3.5 w-3.5" />Nouvelle adresse de test</Button>
-        {test && <><Input readOnly value={test.email} className="max-w-xs" /><Button size="sm" variant="outline" onClick={() => navigator.clipboard?.writeText(test.email)}><Copy className="h-3.5 w-3.5" /></Button>
+        {test && <><Input aria-label="Adresse de test HappyDeliver" readOnly value={test.email} className="min-w-0 flex-1 sm:min-w-80" /><Button aria-label="Copier l’adresse de test" size="sm" variant="outline" onClick={() => navigator.clipboard?.writeText(test.email)}><Copy className="h-3.5 w-3.5" /></Button>
           <Button size="sm" variant="outline" onClick={check} disabled={state === "busy"}><RefreshCw className="mr-1 h-3.5 w-3.5" />Voir le résultat</Button></>}
       </div>
-      {test && !res && <p className="mt-3 text-sm text-muted-foreground">Envoyez votre email à cette adresse, puis cliquez sur « Voir le résultat ».</p>}
-      {res && res.status !== "done" && <p className="mt-3 text-sm text-muted-foreground">En attente de réception de l'email…</p>}
-      {res?.status === "done" && (
-        <Report res={res} checks={checks} />
-      )}
+      {test && <p className="mt-3 text-sm text-muted-foreground">Envoyez votre email à cette adresse, puis cliquez sur « Voir le résultat ». Adresse et rapport valables 24 h ; aucun email n’est envoyé automatiquement.</p>}
+      {res?.status === "pending" && <p role="status" className="mt-3 text-sm text-muted-foreground">En attente de réception de l'email…</p>}
+      {res?.status === "done" && res.report && <HappyReport report={res.report} />}
+      <p className="mt-4 text-xs text-muted-foreground">Ce rapport technique ne prouve pas le placement en boîte principale Gmail ou Outlook et ne reproduit pas la note de mail-tester.com. Les contrôles absents restent non mesurés.</p>
     </Panel>
   );
+}
+
+
+function HappyValue({ value, depth = 0 }: { value: unknown; depth?: number }) {
+  if (value === null || value === undefined) return <span className="text-muted-foreground">Non mesuré</span>;
+  if (depth > 7) return <span className="text-muted-foreground">Détail imbriqué non affiché</span>;
+  if (typeof value === 'boolean') return <span>{value ? 'Oui' : 'Non'}</span>;
+  if (typeof value !== 'object') return <span className="whitespace-pre-wrap wrap-anywhere">{String(value)}</span>;
+  const items = Array.isArray(value) ? value.map((item, index) => [String(index + 1), item] as const) : Object.entries(value);
+  if (!items.length) return <span className="text-muted-foreground">Aucun élément rapporté</span>;
+  return <dl className="space-y-2">{items.map(([key, item]) => <div key={key} className="rounded-lg border border-border/60 bg-muted/20 p-3">
+    <dt className="mb-1 text-xs font-medium text-muted-foreground wrap-anywhere">{key.replaceAll('_', ' ')}</dt>
+    <dd className="text-sm"><HappyValue value={item} depth={depth + 1} /></dd>
+  </div>)}</dl>;
+}
+
+function HappyReport({ report }: { report: NonNullable<NonNullable<Awaited<ReturnType<typeof mailTesterResult>>['result']>['report']> }) {
+  return <div className="mt-5 space-y-4" aria-live="polite">
+    <div className="rounded-2xl border border-primary/20 bg-primary/5 p-6">
+      <p className="text-sm text-muted-foreground">Score technique HappyDeliver</p>
+      <p className="mt-2 text-4xl font-bold text-primary">{reportScoreOnTen(report.score).toFixed(1)} <span className="text-base text-muted-foreground">/ 10</span></p>
+      <p className="mt-2 text-sm">Note native : {report.score} / 100 · Classe {report.grade}</p>
+    </div>
+    {happyReportSections.map(([key, label]) => <section key={key} className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+      <h3 className="mb-3 font-display text-lg font-semibold">{label}</h3>
+      <HappyValue value={report.sections[key] ? JSON.parse(report.sections[key]) : null} />
+    </section>)}
+  </div>;
 }

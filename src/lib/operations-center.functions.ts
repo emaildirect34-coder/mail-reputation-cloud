@@ -94,7 +94,8 @@ async function probeMailTester() {
   const started = Date.now();
   try {
     const { mailTesterRequest } = await import('./mail-tester.server');
-    await mailTesterRequest('/openapi.json', { method: 'GET', signal: AbortSignal.timeout(5000) });
+    const response = await mailTesterRequest('/api/status', { method: 'GET', signal: AbortSignal.timeout(5000) });
+    if (!response.configured || (response.body as { status?: string })?.status !== 'healthy') throw new Error('Service dégradé');
     return { id: 'mail-tester', label: 'Mail-Tester', state: 'online' as const, detail: `API joignable · ${Date.now() - started} ms` };
   } catch {
     return { id: 'mail-tester', label: 'Mail-Tester', state: 'error' as const, detail: 'API non joignable ou clé refusée' };

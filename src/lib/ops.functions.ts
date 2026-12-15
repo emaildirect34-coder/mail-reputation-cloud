@@ -209,15 +209,15 @@ export const removePlacementSeed = createServerFn({ method: 'POST' }).middleware
   });
 export const mailTesterNew = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   await gate(context, '/dashboard/lab');
-  const r = await mt('/api/v1/tests', { method: 'POST', body: '{}' });
-  return r.configured ? { configured: true, test: r.body as { test_id: string; email: string } } : { configured: false, test: null };
+  const { createHappyTest } = await import('./mail-tester.server');
+  return createHappyTest();
 });
 export const mailTesterResult = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth])
-  .inputValidator(i => z.object({ id: z.string().regex(/^[A-Za-z0-9_-]{4,64}$/) }).parse(i))
+  .inputValidator(i => z.object({ id: z.string().regex(/^[A-Za-z0-9_-]{4,160}$/) }).parse(i))
   .handler(async ({ data, context }) => {
     await gate(context, '/dashboard/lab');
-    const r = await mt('/api/v1/tests/' + data.id + '?version=2');
-    return r.configured ? { configured: true, result: r.body as any } : { configured: false, result: null };
+    const { readHappyTest } = await import('./mail-tester.server');
+    return readHappyTest(data.id);
   });
 
 // ---- Inbox placement (seed mailboxes polled by the Mail-Tester VPS over IMAP). Contract: docs/CODEX.md §4 ----

@@ -67,7 +67,7 @@
 - [ ] Import automatique des conversions et rapprochement des paiements sponsors — nécessite le contrat API du réseau et un compte réel; actuellement saisie/import financier, pas de connexion bancaire.
 
 - [x] Mail-Tester : connecteur Lab prêt (contrat docs/CODEX.md)
-- [ ] Mail-Tester : renseigner MAILTESTER_URL et MAILTESTER_KEY quand le serveur Codex est en ligne
+- [x] Mail-Tester : paramètres HappyDeliver enregistrés ; API privée vérifiée le 15 décembre (contrat distinct du placement).
 - [x] Files KumoMTA et Traffic Shaping sur données réelles
 
 # Nouveaux modules (un par un)
@@ -212,3 +212,9 @@
 - [x] Enregistrer la clé dans le formulaire sécurisé et raccorder tous les imports navigateur/serveur, sessions et Google sans repli Cloud.
 - [x] Vérifier 305 tests, le refus des mauvais identifiants auprès du serveur cible, le dashboard protégé sans session et deux images publiques HTTP 200 ; compilation sans erreur.
 - [ ] Validation utilisateur et publication : nouvelle connexion nécessaire ; agents et tâches planifiées à vérifier après publication sur les données auto-hébergées.
+
+# HappyDeliver — 15 décembre
+- [x] Enregistrer les paramètres serveur dans le formulaire sécurisé et confirmer l’API Basic.
+- [x] Raccorder le Lab et la sonde, sans modifier Supabase ni les envois.
+- [x] Vérifier le client réel : santé, adresses distinctes, état pending et accès sans clé refusé ; tests du contrat et du score.
+- [ ] Vérifier le Lab connecté et la réception SMTP complète : attend connexion auto-hébergée du propriétaire et email réel ; navigateur de contrôle redirigé vers Connexion.
