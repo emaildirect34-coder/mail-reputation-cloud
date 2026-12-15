@@ -40,9 +40,9 @@ function Observation({ value, depth = 0 }: { value: unknown; depth?: number }) {
   if (depth > 7) return <span className="text-muted-foreground">Détail technique trop imbriqué pour cet affichage.</span>;
   const entries = Array.isArray(value) ? value.map((item, index) => [`Élément ${index + 1}`, item] as const) : Object.entries(value);
   if (!entries.length) return <span className="text-muted-foreground">Aucun élément rapporté par le testeur.</span>;
-  return <dl className="min-w-0 divide-y divide-border/60">{entries.map(([key, item]) => <div key={key} className="grid min-w-0 gap-2 py-3 sm:grid-cols-[minmax(120px,0.3fr)_minmax(0,1fr)] sm:gap-5">
-    <dt className="text-xs font-semibold text-muted-foreground wrap-anywhere">{labels[key] ?? key.replaceAll('_', ' ')}</dt>
-    <dd className="min-w-0 text-sm"><Observation value={item} depth={depth + 1} /></dd>
+  return <dl className={depth === 0 ? 'grid min-w-0 gap-3 sm:grid-cols-2 xl:grid-cols-3' : 'min-w-0 space-y-3'}>{entries.map(([key, item]) => <div key={key} className={depth === 0 ? 'min-w-0 rounded-2xl border border-border/70 bg-background/70 p-4 shadow-sm' : 'min-w-0 border-l-2 border-primary/10 pl-3'}>
+    <dt className={depth === 0 ? 'mb-3 flex items-center gap-2 text-sm font-semibold text-foreground wrap-anywhere' : 'mb-1 text-xs font-medium text-muted-foreground wrap-anywhere'}>{depth === 0 && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />}{labels[key] ?? key.replaceAll('_', ' ')}</dt>
+    <dd className="min-w-0 text-sm leading-relaxed"><Observation value={item} depth={depth + 1} /></dd>
   </div>)}</dl>;
 }
 
@@ -82,7 +82,7 @@ export function HappyDeliverReport({ report }: { report: Report }) {
       ].map(([title, text], index) => <li key={title} className="rounded-2xl bg-muted/40 p-4"><span className="text-xs font-bold text-primary">0{index + 1}</span><h3 className="mt-2 text-sm font-semibold">{title}</h3><p className="mt-2 text-xs leading-relaxed text-muted-foreground">{text}</p></li>)}</ol>
     </section>
 
-    <div className="flex items-center justify-between gap-3 px-1"><h2 className="font-display text-xl font-bold">Les contrôles en détail</h2><span className="text-xs text-muted-foreground">Observations du VPS</span></div>
+    <div className="flex flex-wrap items-end justify-between gap-3 px-1 pt-3"><div><p className="mb-1 text-[10px] font-semibold uppercase tracking-widest text-primary">Diagnostic • 12 rubriques</p><h2 className="font-display text-2xl font-bold">Les contrôles en détail</h2><p className="mt-2 text-sm text-muted-foreground">Pour chaque contrôle : les observations reçues, puis les clés pour les comprendre.</p></div><Pill>Observations du VPS</Pill></div>
     {happyReportSections.map(([key, title], index) => {
       const guide = guides[key]!;
       const Icon = guide.icon;
@@ -90,14 +90,14 @@ export function HappyDeliverReport({ report }: { report: Report }) {
       let data: unknown = null;
       let unreadable = false;
       if (raw !== undefined) { try { data = JSON.parse(raw); } catch { unreadable = true; } }
-      return <section key={key} aria-labelledby={`happy-${key}`} className="card-lux overflow-hidden rounded-3xl border border-border bg-card">
+      return <section key={key} aria-labelledby={`happy-${key}`} className="card-lux relative overflow-hidden rounded-3xl border border-border bg-card">
+        <div className="absolute inset-x-0 top-0 h-1 bg-linear-to-r from-primary/60 via-primary/20 to-transparent" />
         <div className="border-b border-border/60 bg-linear-to-r from-primary/5 to-card p-5 sm:p-6">
-          <div className="flex items-start gap-3 sm:gap-4"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-primary/10 bg-primary/10 text-primary"><Icon className="h-5 w-5" /></span><div className="min-w-0 flex-1"><p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">Contrôle {String(index + 1).padStart(2, '0')}</p><h3 id={`happy-${key}`} className="mt-1 font-display text-lg font-bold wrap-anywhere">{title}</h3><p className="mt-2 text-sm leading-relaxed text-muted-foreground">{guide.description}</p></div></div>
-          <div className="mt-3 pl-14 sm:pl-15"><Pill>{unreadable ? 'Données illisibles' : data === null ? 'Non mesuré' : 'Résultat reçu'}</Pill></div>
+          <div className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3 sm:gap-4"><span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border border-primary/10 bg-primary/10 text-primary"><Icon className="h-6 w-6" /></span><div className="min-w-0"><div className="flex flex-wrap items-center justify-between gap-2"><p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">Contrôle {String(index + 1).padStart(2, '0')}</p><Pill>{unreadable ? 'Données illisibles' : data === null ? 'Non mesuré' : 'Résultat reçu'}</Pill></div><h3 id={`happy-${key}`} className="mt-2 font-display text-xl font-bold wrap-anywhere">{title}</h3><p className="mt-2 text-sm leading-relaxed text-muted-foreground">{guide.description}</p></div></div>
         </div>
-        <div className="p-5 sm:p-6"><p className="mb-2 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">Ce que le testeur a observé</p>
-          {data === null ? <div className="rounded-2xl border border-dashed border-border bg-muted/20 p-4 text-sm leading-relaxed text-muted-foreground">{unreadable ? 'Cette rubrique ne peut pas être affichée. Relancez la consultation du rapport.' : 'HappyDeliver n’a pas fourni de mesure pour cette rubrique. Aucun succès ni échec n’est déduit.'}</div> : <Observation value={data} />}
-          <div className="mt-5 rounded-2xl border border-primary/10 bg-primary/5 p-4"><p className="flex items-center gap-2 text-xs font-semibold text-primary"><CircleHelp className="h-4 w-4" />Comment interpréter ce contrôle</p><p className="mt-2 text-sm leading-relaxed text-muted-foreground">{guide.advice}</p></div>
+        <div className="p-5 sm:p-6"><p className="mb-4 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-widest text-muted-foreground"><ScanLine className="h-4 w-4 text-primary" />Ce que le testeur a observé</p>
+          {data === null ? <div className="flex items-start gap-3 rounded-2xl border border-dashed border-border bg-muted/20 p-4 text-sm leading-relaxed text-muted-foreground"><CircleHelp className="mt-0.5 h-5 w-5 shrink-0" /><p>{unreadable ? 'Cette rubrique ne peut pas être affichée. Relancez la consultation du rapport.' : 'HappyDeliver n’a pas fourni de mesure pour cette rubrique. Aucun succès ni échec n’est déduit.'}</p></div> : <Observation value={data} />}
+          <div className="mt-5 flex items-start gap-3 rounded-2xl border border-primary/10 bg-linear-to-r from-primary/5 to-background p-4 sm:p-5"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><BookOpen className="h-4 w-4" /></span><div className="min-w-0"><p className="text-sm font-semibold text-primary">Comment interpréter ce contrôle</p><p className="mt-2 text-sm leading-relaxed text-muted-foreground">{guide.advice}</p><p className="mt-3 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Conseil de lecture · Aucun réglage modifié automatiquement</p></div></div>
         </div>
       </section>;
     })}
