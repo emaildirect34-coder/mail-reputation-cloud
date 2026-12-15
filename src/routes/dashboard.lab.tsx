@@ -10,7 +10,7 @@ import { dmarcPolicies, dmarcRecord } from "@/lib/dmarc-policy";
 import { autoFixDomain, publishExternalDmarcAuthorization, recheckDomainDns } from "@/lib/domains.functions";
 import { PageHeader, Panel, Pill, DataTable, Stat, Bar } from "@/components/dash/kit";
 import { DanePanel } from "@/components/dash/dane-panel";
-import { happyReportSections, reportScoreOnTen } from "@/lib/mail-tester";
+import { HappyDeliverReport } from "@/components/dash/happy-deliver-report";
 import { prepareBimiSvg } from "@/lib/bimi-svg";
 
 export const Route = createFileRoute("/dashboard/lab")({
@@ -634,36 +634,10 @@ function VpsTester() {
       </div>
       {test && <p className="mt-3 text-sm text-muted-foreground">Envoyez votre email à cette adresse, puis cliquez sur « Voir le résultat ». Adresse et rapport valables 24 h ; aucun email n’est envoyé automatiquement.</p>}
       {res?.status === "pending" && <p role="status" className="mt-3 text-sm text-muted-foreground">En attente de réception de l'email…</p>}
-      {res?.status === "done" && res.report && <HappyReport report={res.report} />}
+      {res?.status === "done" && res.report && <HappyDeliverReport report={res.report} />}
       <p className="mt-4 text-xs text-muted-foreground">Ce rapport technique ne prouve pas le placement en boîte principale Gmail ou Outlook et ne reproduit pas la note de mail-tester.com. Les contrôles absents restent non mesurés.</p>
     </Panel>
   );
 }
 
 
-function HappyValue({ value, depth = 0 }: { value: unknown; depth?: number }) {
-  if (value === null || value === undefined) return <span className="text-muted-foreground">Non mesuré</span>;
-  if (depth > 7) return <span className="text-muted-foreground">Détail imbriqué non affiché</span>;
-  if (typeof value === 'boolean') return <span>{value ? 'Oui' : 'Non'}</span>;
-  if (typeof value !== 'object') return <span className="whitespace-pre-wrap wrap-anywhere">{String(value)}</span>;
-  const items = Array.isArray(value) ? value.map((item, index) => [String(index + 1), item] as const) : Object.entries(value);
-  if (!items.length) return <span className="text-muted-foreground">Aucun élément rapporté</span>;
-  return <dl className="space-y-2">{items.map(([key, item]) => <div key={key} className="rounded-lg border border-border/60 bg-muted/20 p-3">
-    <dt className="mb-1 text-xs font-medium text-muted-foreground wrap-anywhere">{key.replaceAll('_', ' ')}</dt>
-    <dd className="text-sm"><HappyValue value={item} depth={depth + 1} /></dd>
-  </div>)}</dl>;
-}
-
-function HappyReport({ report }: { report: NonNullable<NonNullable<Awaited<ReturnType<typeof mailTesterResult>>['result']>['report']> }) {
-  return <div className="mt-5 space-y-4" aria-live="polite">
-    <div className="rounded-2xl border border-primary/20 bg-primary/5 p-6">
-      <p className="text-sm text-muted-foreground">Score technique HappyDeliver</p>
-      <p className="mt-2 text-4xl font-bold text-primary">{reportScoreOnTen(report.score).toFixed(1)} <span className="text-base text-muted-foreground">/ 10</span></p>
-      <p className="mt-2 text-sm">Note native : {report.score} / 100 · Classe {report.grade}</p>
-    </div>
-    {happyReportSections.map(([key, label]) => <section key={key} className="rounded-2xl border border-border bg-card p-5 shadow-sm">
-      <h3 className="mb-3 font-display text-lg font-semibold">{label}</h3>
-      <HappyValue value={report.sections[key] ? JSON.parse(report.sections[key]) : null} />
-    </section>)}
-  </div>;
-}

@@ -214,6 +214,7 @@
 - [ ] Validation utilisateur et publication : nouvelle connexion nécessaire ; agents et tâches planifiées à vérifier après publication sur les données auto-hébergées.
 
 # HappyDeliver — 15 décembre
+- [x] Moderniser les résultats en cartes explicatives pleine largeur ; affichage ordinateur/téléphone vérifié sur un rapport de démonstration isolé, sans débordement. Rapport réel connecté toujours à vérifier avec le propriétaire.
 - [x] Enregistrer les paramètres serveur dans le formulaire sécurisé et confirmer l’API Basic.
 - [x] Raccorder le Lab et la sonde, sans modifier Supabase ni les envois.
 - [x] Vérifier le client réel : santé, adresses distinctes, état pending et accès sans clé refusé ; tests du contrat et du score.
